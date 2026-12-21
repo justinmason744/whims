@@ -18,6 +18,8 @@ struct ReferencesView: View {
         let link: URL
     }
 
+    // swiftlint:disable line_length
+    // Each study is a few sentences of copy; keeping a sentence on one line keeps it readable.
     static let studies: [Study] = [
         Study(
             id: 1, kind: .reachOut,
@@ -65,6 +67,7 @@ struct ReferencesView: View {
             link: URL(string: "https://doi.org/10.1177/0146167212436400")!
         )
     ]
+    // swiftlint:enable line_length
 
     var body: some View {
         ScrollView {
