@@ -45,7 +45,7 @@ Design reviews screenshots; iOS reviews `WhimsUI`, features and widgets; backend
 A change is done when:
 
 1. **Tests**: new rules in `WhimsCore` have unit tests (Swift Testing); bugs get a test that failed before the fix.
-2. **Snapshots**: changed components have updated snapshot references across phone sizes, light and dark, and AX3 text. Re-record deliberately and review the diff images.
+2. **Snapshots**: changed components have updated snapshot references across phone sizes, light and dark, and AX3 text (`assertVariants(of:)`). Re-record deliberately with `make record-snapshots` and review the diff images; `make test-ui` checks them.
 3. **Accessibility**: checked with Dynamic Type at AX5, VoiceOver labels on every control, Reduce Motion on (boil and orbit stop, the hold still works), 44 pt touch targets.
 4. **Previews**: every new view has a `#Preview`, and new components are added to the debug Gallery.
 5. **Screenshots** are in the PR, and the Figma frame matches.

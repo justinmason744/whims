@@ -7,7 +7,7 @@ SIMULATOR  ?= iPhone 17
 # (scripts/simulator-id.sh), so the same target works locally and on CI runners.
 DERIVED    ?= .build/DerivedData
 
-.PHONY: help bootstrap project lint format test-core test clean
+.PHONY: help bootstrap project lint format test-core test test-ui record-snapshots clean
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -42,6 +42,26 @@ test: ## Build and test the app and WhimsUI on an iOS 26 simulator
 		-scheme $(SCHEME) \
 		-destination "platform=iOS Simulator,id=$$id" \
 		-derivedDataPath $(DERIVED) \
+		CODE_SIGNING_ALLOWED=NO
+
+test-ui: ## Run WhimsUI snapshot tests on an iOS simulator
+	@$(MAKE) --no-print-directory _snapshots RECORD=never
+
+record-snapshots: ## Re-record WhimsUI snapshot references, then review the diff
+	@$(MAKE) --no-print-directory _snapshots RECORD=all
+
+_snapshots:
+	@set -eo pipefail; \
+	id=$$(scripts/simulator-id.sh "$(SIMULATOR)"); \
+	xcrun simctl list devices | grep "$$id" | sed 's/^ */Simulator: /'; \
+	cd Packages/WhimsUI && \
+	TEST_RUNNER_SNAPSHOT_TESTING_RECORD=$(RECORD) \
+	TEST_RUNNER_SNAPSHOT_ARTIFACTS="$(CURDIR)/.build/snapshot-failures" \
+	xcodebuild test \
+		-scheme WhimsUI \
+		-destination "platform=iOS Simulator,id=$$id" \
+		-derivedDataPath "$(CURDIR)/$(DERIVED)-ui" \
+		-only-testing:WhimsUISnapshotTests \
 		CODE_SIGNING_ALLOWED=NO
 
 clean: ## Remove build products

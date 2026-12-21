@@ -8,7 +8,8 @@ let package = Package(
         .library(name: "WhimsUI", targets: ["WhimsUI"])
     ],
     dependencies: [
-        .package(path: "../WhimsCore")
+        .package(path: "../WhimsCore"),
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7")
     ],
     targets: [
         .target(
@@ -20,6 +21,15 @@ let package = Package(
         .testTarget(
             name: "WhimsUITests",
             dependencies: ["WhimsUI"]
+        ),
+        // Image snapshots: run on an iOS simulator with `make test-ui`, not `swift test`.
+        .testTarget(
+            name: "WhimsUISnapshotTests",
+            dependencies: [
+                "WhimsUI",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
+            ],
+            exclude: ["__Snapshots__"]
         )
     ],
     swiftLanguageModes: [.v6]
