@@ -1,0 +1,128 @@
+import SwiftUI
+import WhimsCore
+import WhimsData
+import WhimsUI
+
+enum YouRoute: Hashable {
+    case day(WhimDay)
+    case friends
+    case friend(Person)
+    case settings
+}
+
+/// You: your face, your month, and the way to friends and settings.
+struct YouView: View {
+    @Environment(\.services) private var services
+    @State private var path: [YouRoute] = []
+    @State private var me: Person = FakeBackend.alex
+    @State private var month = WhimDay(now: .now).firstOfMonth
+    @State private var marks: [WhimDay: CalendarMark] = [:]
+    @State private var hasRequests = false
+    private let today = WhimDay(now: .now)
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.xLarge) {
+                    HStack(spacing: Spacing.small) {
+                        FriendFace(size: 48) { RefImage(ref: me.avatar) }
+                        Text(me.name).whimsType(.title1)
+                    }
+                    MonthCalendar(month: $month, today: today, marks: marks) { path.append(.day($0)) }
+                }
+                .padding(.horizontal, Spacing.medium)
+                .foregroundStyle(Palette.ink)
+            }
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .background(Ground())
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { path.append(.friends) } label: {
+                        Image(systemName: "person.2")
+                            .overlay(alignment: .topTrailing) {
+                                if hasRequests {
+                                    Circle().fill(.red).frame(width: 8, height: 8).offset(x: 4, y: -3)
+                                }
+                            }
+                    }
+                    .accessibilityLabel(hasRequests ? "Friends, new request" : "Friends")
+                    Button("Settings", systemImage: "gearshape") { path.append(.settings) }
+                }
+            }
+            .navigationDestination(for: YouRoute.self) { route in
+                switch route {
+                case let .day(day): DayView(day: day)
+                case .friends: FriendsView(path: $path)
+                case let .friend(person): FriendProfileView(person: person, path: $path)
+                case .settings: SettingsView()
+                }
+            }
+        }
+        .task(id: month) { await load() }
+        .onChange(of: path) { _, new in
+            if new.isEmpty { Task { await load() } }
+        }
+    }
+
+    private func load() async {
+        me = await services.account.account().me
+        hasRequests = await !((try? services.friends.requests()) ?? []).isEmpty
+        let records = await services.days.records(from: month.firstOfMonth, through: month.lastOfMonth)
+        marks = Dictionary(uniqueKeysWithValues: records.map { record in
+            let kind = services.schedule.whim(id: record.done.whimID)?.kind ?? .stranger
+            return (record.day, CalendarMark(photo: record.note?.photo, kind: kind, feeling: record.note?.feeling?.face))
+        })
+    }
+}
+
+/// One past day: the whim, your note, and friends' notes from that day.
+struct DayView: View {
+    let day: WhimDay
+    @Environment(\.services) private var services
+    @State private var record: DayRecord?
+    @State private var friendDays: [FriendDay] = []
+    @State private var me: Person = FakeBackend.alex
+
+    var body: some View {
+        let whim = record.flatMap { services.schedule.whim(id: $0.done.whimID) } ?? services.schedule.dailyWhims(for: day).main
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.xLarge) {
+                HStack(spacing: Spacing.small) {
+                    CharacterView(kind: whim.kind, mood: .done)
+                        .frame(width: 48, height: 48)
+                    Text(whim.text).whimsType(.title2)
+                }
+                if let record {
+                    VStack(alignment: .leading, spacing: Spacing.small) {
+                        PostHeader(person: me, time: record.done.at.shortTime)
+                        if let note = record.note {
+                            NoteBody(note: note, kind: whim.kind)
+                        } else {
+                            Text("Done, no note").whimsType(.bodyMedium).foregroundStyle(Palette.inkSecondary)
+                        }
+                    }
+                }
+                ForEach(friendDays) { friendDay in
+                    if friendDay.note != nil {
+                        FriendPost(friendDay: friendDay, kind: whim.kind) {}
+                    } else {
+                        DidItRow(person: friendDay.person, kind: whim.kind)
+                    }
+                }
+            }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.bottom, Spacing.xxLarge)
+            .foregroundStyle(Palette.ink)
+        }
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .background(Ground())
+        .navigationTitle(day.longTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            me = await services.account.account().me
+            record = await services.days.record(for: day)
+            // Friends' notes for a past day open only if you were done that day.
+            friendDays = await record == nil ? [] : ((try? services.friends.friendDays(on: day)) ?? [])
+        }
+    }
+}

@@ -14,12 +14,13 @@ settings:
     SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""
 packages:
   WhimsCore:
     path: Packages/WhimsCore
   WhimsUI:
     path: Packages/WhimsUI
+  WhimsData:
+    path: Packages/WhimsData
 targets:
   Whims:
     type: application
@@ -29,9 +30,15 @@ targets:
     dependencies:
       - package: WhimsCore
       - package: WhimsUI
+      - package: WhimsData
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.justinmason.whims
+        PRODUCT_BUNDLE_IDENTIFIER: $(WHIMS_BUNDLE_ID)
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: Pick a photo for your note.
         PRODUCT_NAME: Whims
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Whims
@@ -66,5 +73,6 @@ schemes:
       targets:
         - WhimsTests
         - package: WhimsUI/WhimsUITests
+        - package: WhimsData/WhimsDataTests
     archive:
       config: Release

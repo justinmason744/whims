@@ -9,3 +9,11 @@ SUPABASE_URL =
 // Supabase anon (public) key. Safe for the client; row-level security does the protecting.
 // Never put the service_role key here.
 SUPABASE_ANON_KEY =
+
+// Your Apple team, to run on your own iPhone. A free Apple ID works (a "Personal Team").
+// Find the ID in Xcode → Settings → Accounts, or leave empty and pick the team in Signing & Capabilities.
+DEVELOPMENT_TEAM =
+
+// The bundle ID must be unique per team. With a Personal Team, change it to something only you use,
+// for example com.yourname.whims.
+WHIMS_BUNDLE_ID = com.justinmason.whims
