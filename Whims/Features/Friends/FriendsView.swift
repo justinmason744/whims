@@ -156,23 +156,23 @@ struct FriendProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.large) {
-                HStack(spacing: Spacing.small) {
-                    FriendFace(size: 56) { RefImage(ref: person.avatar) }
-                    VStack(alignment: .leading, spacing: 2) {
+                VStack(spacing: Spacing.small) {
+                    FriendFace(size: 88) { RefImage(ref: person.avatar) }
+                    HStack(spacing: 6) {
                         Text(person.name).whimsType(.title1)
-                        Text("\(recent.count) whims in the last month")
-                            .whimsType(.caption)
-                            .foregroundStyle(Palette.ink.opacity(0.55))
+                        if muted {
+                            Image(systemName: "bell.slash").foregroundStyle(Palette.ink.opacity(0.5))
+                                .accessibilityLabel("Muted")
+                        }
                     }
-                    if muted {
-                        Image(systemName: "bell.slash").foregroundStyle(Palette.ink.opacity(0.5))
-                            .accessibilityLabel("Muted")
-                    }
+                    Text("\(recent.count) whims this month").font(FeedType.meta())
                 }
+                .frame(maxWidth: .infinity)
                 Picker("Show", selection: $mode) {
                     ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .controlSize(.large)
                 switch mode {
                 case .notes: notes
                 case .calendar: MonthCalendar(month: $month, today: today, marks: marks) { _ in }

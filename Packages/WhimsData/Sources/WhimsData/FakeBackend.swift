@@ -246,7 +246,7 @@ struct Seed {
             let whim = whim(day.back, other: other)
             let lines = Seed.notesByWhim[whim.id.rawValue] ?? Seed.lines[whim.kind] ?? []
             let photos = Seed.photoByWhim[whim.id.rawValue] ?? Seed.photoByKind[whim.kind] ?? []
-            let photo = day.photo && !photos.isEmpty ? photos[(variant + salt) % photos.count] : nil
+            let photo = day.photo && !photos.isEmpty ? photos[(salt + day.back + (other ? 1 : 0)) % photos.count] : nil
             return Note(
                 id: Note.ID(),
                 day: date,

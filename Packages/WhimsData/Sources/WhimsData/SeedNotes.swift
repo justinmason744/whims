@@ -316,15 +316,14 @@ extension Seed {
     ]
 
     static let photoByWhim: [String: [String]] = [
-        "bring-a-friend-a-snack-or-a-coffee": ["n_coffee", "n_coffee2"], "invite-someone-to-get-coffee-this-week": [
-            "n_coffee2",
-            "n_coffee"
-        ],
-        "ask-a-barista-or-cashier-how-their-day-is-going": ["n_coffee"], "make-a-plan-with-a-friend-you-keep-meaning-to-see": ["n_coffee2"],
+        "bring-a-friend-a-snack-or-a-coffee": ["n_coffee", "n_coffee4", "n_coffee3"],
+        "invite-someone-to-get-coffee-this-week": ["n_coffee2", "n_coffee3", "n_coffee4", "n_coffee"],
+        "ask-a-barista-or-cashier-how-their-day-is-going": ["n_coffee4", "n_coffee"],
+        "make-a-plan-with-a-friend-you-keep-meaning-to-see": ["n_coffee2", "n_coffee3"],
         "bring-flowers-to-a-friend": ["n_flowers", "n_flowers2"], "pick-up-a-small-thing-for-someone-on-your-way": ["n_flowers2"],
         "take-a-photo-of-something-beautiful-on-your-way": ["n_sunset", "n_street"],
         "share-your-lunch-or-a-snack-with-someone": ["n_sandwich", "n_picnic"], "eat-lunch-somewhere-new": ["n_sandwich"],
-        "order-something-youve-never-tried": ["n_coffee"], "find-the-best-spot-in-a-nearby-park": ["n_picnic"],
+        "order-something-youve-never-tried": ["n_coffee3", "n_coffee"], "find-the-best-spot-in-a-nearby-park": ["n_picnic"],
         "take-a-different-route-home": ["n_street", "n_sunset"], "walk-through-a-neighborhood-youve-never-explored": ["n_street"],
         "watch-the-sunset-from-somewhere-outside": ["n_sunset", "n_street"], "sit-outside-for-ten-minutes-and-look-around": ["n_sunset"],
         "write-a-two-line-thank-you-note-and-hand-it-over": ["n_thanks", "n_thanks2"],

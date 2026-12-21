@@ -55,10 +55,14 @@ struct LockedPage: View {
                     .opacity(isCurrent ? 1 : 0)
             }
             .frame(width: 190, height: 160)
-            Text("Tomorrow's whim")
-                .whimsType(.whim)
-                .foregroundStyle(Palette.ink.opacity(0.4))
-                .frame(height: 100, alignment: .top)
+            VStack(spacing: 6) {
+                Text("Tomorrow's whim")
+                    .whimsType(.whim)
+                Text("Opens \(unlock.formatted(.dateTime.weekday(.wide))) at \(unlock.formatted(.dateTime.hour()))")
+                    .font(FeedType.meta())
+            }
+            .foregroundStyle(Palette.ink)
+            .frame(height: 100, alignment: .top)
         }
         .containerRelativeFrame(.horizontal)
         .scrollTransition(.interactive, axis: .horizontal) { content, phase in

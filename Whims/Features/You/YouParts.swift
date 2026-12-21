@@ -103,8 +103,6 @@ struct DaySheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity)
-                stats
-                feelings(whim)
                 if let record {
                     VStack(alignment: .leading, spacing: Spacing.xSmall) {
                         PostHeader(person: me, line: "You", time: record.done.at.shortTime)
@@ -112,6 +110,10 @@ struct DaySheet: View {
                             NoteBody(note: note, kind: whim.kind).padding(.leading, FeedType.column)
                         }
                     }
+                }
+                stats
+                feelings(whim)
+                if record != nil {
                     ForEach(friendDays) { friendDay in
                         if friendDay.note?.hasContent == true {
                             FriendPost(friendDay: friendDay, whim: whim) {}
@@ -130,7 +132,7 @@ struct DaySheet: View {
             .padding(.bottom, Spacing.xxLarge)
             .foregroundStyle(Palette.ink)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.78), .large])
         .presentationDragIndicator(.visible)
         .task {
             me = await services.account.account().me
@@ -144,7 +146,7 @@ struct DaySheet: View {
         HStack(alignment: .top, spacing: 0) {
             VStack(spacing: 2) {
                 Text(crowd.formatted()).whimsType(.title1)
-                Text("people did it").font(FeedType.meta()).foregroundStyle(Palette.ink.opacity(0.55))
+                Text("people did it").font(FeedType.meta())
             }
             .frame(maxWidth: .infinity)
             if !friendDays.isEmpty {
@@ -155,7 +157,7 @@ struct DaySheet: View {
                             FriendFace(size: 34) { RefImage(ref: friendDay.person.avatar) }
                         }
                     }
-                    Text(friendLine).font(FeedType.meta()).foregroundStyle(Palette.ink.opacity(0.55))
+                    Text(friendLine).font(FeedType.meta())
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -174,14 +176,14 @@ struct DaySheet: View {
     /// How it felt: the day's top feelings as characters, each drawn bigger the more people felt it.
     private func feelings(_ whim: Whim) -> some View {
         let shares = typicalShares
-        let most = shares.map(\.part).max() ?? 1
-        return VStack(alignment: .leading, spacing: Spacing.small) {
+        let sizes: [CGFloat] = [84, 58, 40]
+        return VStack(spacing: Spacing.small) {
             Text("How it felt").font(FeedType.meta(.medium)).foregroundStyle(Palette.ink.opacity(0.55))
             HStack(alignment: .bottom, spacing: 0) {
-                ForEach(shares, id: \.preset) { share in
+                ForEach(Array(shares.enumerated()), id: \.element.preset) { rank, share in
                     VStack(spacing: 4) {
                         CharacterView(kind: whim.kind, feeling: share.preset, boils: false)
-                            .frame(width: 36 + 52 * share.part / most, height: 36 + 52 * share.part / most)
+                            .frame(width: sizes[min(rank, 2)], height: sizes[min(rank, 2)])
                         Text(share.preset.rawValue.capitalized).font(FeedType.meta(.medium))
                         Text("\(Int((share.part * 100).rounded()))%")
                             .font(FeedType.meta())
@@ -191,6 +193,7 @@ struct DaySheet: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 

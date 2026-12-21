@@ -7,7 +7,9 @@ They were chosen in round 14 to read like candid camera-roll shots. Photo IDs (i
 | --- | --- |
 | n_books | 1524311583145-d5593bd3502a |
 | n_coffee | 1678068317141-13ef6a709354 |
-| n_coffee2 | 1558122104-355edad709f6 |
+| n_coffee2 | 1768711461320-bdcd460f9441 |
+| n_coffee3 | 1729190835336-47e805596032 |
+| n_coffee4 | 1704992922364-0fcfb96772b7 |
 | n_flowers | 1685293649694-3d6ff41e9436 |
 | n_flowers2 | 1583080371296-89a78a9b5bbb |
 | n_picnic | 1618031312993-f93038f30365 |

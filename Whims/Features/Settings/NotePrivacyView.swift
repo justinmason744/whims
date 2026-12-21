@@ -76,13 +76,7 @@ struct NotePrivacyView: View {
             Task { try? await services.account.setDefaultAudience(audience) }
         } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: symbol).font(.system(size: 17)).accessibilityHidden(true)
-                    Spacer()
-                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(isOn ? Palette.ink : Palette.ink.opacity(0.25))
-                        .accessibilityHidden(true)
-                }
+                Image(systemName: symbol).font(.system(size: 17)).accessibilityHidden(true)
                 Text(title).whimsType(.bodyLarge).fontWeight(.medium)
                 Text(detail)
                     .whimsType(.caption)
@@ -94,7 +88,7 @@ struct NotePrivacyView: View {
             .background(.white, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
-                    .strokeBorder(Palette.ink.opacity(isOn ? 0.9 : 0), lineWidth: 1.5)
+                    .strokeBorder(Palette.ink.opacity(isOn ? 0.9 : 0.08), lineWidth: isOn ? 1.5 : 1)
             }
         }
         .buttonStyle(.plain)

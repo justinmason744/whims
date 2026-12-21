@@ -41,7 +41,7 @@ public struct FriendFace<Photo: View>: View {
     }
 
     public var body: some View {
-        let lineWidth = max(1.5, size / 22)
+        let lineWidth = min(2.5, max(1.5, size / 22))
         let face = photo
             .frame(width: size - lineWidth * 2, height: size - lineWidth * 2)
             .clipShape(Circle())

@@ -151,31 +151,32 @@ private struct WhatAWhimIs: View {
             Color.clear.frame(height: StepLayout<EmptyView, EmptyView>.headerSpace)
             Spacer(minLength: 0)
             VStack(spacing: 0) {
-                (Text("A ") + Text("whim").fontWeight(.medium).foregroundStyle(Palette.ink)
-                    + Text(" is one small"))
-                    .whimsType(.whim)
-                    .foregroundStyle(Palette.ink.opacity(0.55))
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("A")
+                    Text("whim").fontWeight(.medium)
+                    Text("is one small")
+                }
+                .whimsType(.whim)
                 ZStack {
                     CharacterView(kind: kind, reveal: true)
                         .id(kind)
                         .transition(.blurFade)
                 }
-                .frame(width: 210, height: 210)
-                .padding(.vertical, 6)
+                .frame(width: 176, height: 176)
+                .padding(.top, 10)
                 ZStack {
                     Text(word)
                         .font(Allo.font(.medium, size: 36, relativeTo: .largeTitle))
                         .tracking(-0.6)
-                        .foregroundStyle(Palette.ink)
                         .id(word)
                         .transition(.blurFade)
                 }
                 .frame(height: 46)
                 Text("that makes someone's day.")
                     .whimsType(.whim)
-                    .foregroundStyle(Palette.ink.opacity(0.55))
-                    .padding(.top, 4)
+                    .padding(.top, 6)
             }
+            .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
             Spacer(minLength: 0)
             Color.clear.frame(height: StepLayout<EmptyView, EmptyView>.buttonSpace - 24)
@@ -203,7 +204,9 @@ private struct OtherPeople: View {
                 VStack(spacing: 10) {
                     ZStack {
                         PaintPool(Palette.greyPaint)
-                        CharacterView(kind: .sayIt, mood: .holding, grey: true, painted: false).padding(24)
+                        CharacterView(kind: .sayIt, mood: .holding, grey: true, painted: false)
+                            .padding([.horizontal, .top], 24)
+                            .padding(.bottom, 12)
                     }
                     .frame(width: 112, height: 112)
                     Text("You picture a shrug.")

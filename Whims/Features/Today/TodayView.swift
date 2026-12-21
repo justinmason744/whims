@@ -157,7 +157,7 @@ private struct TodayOpenView: View {
     private var mood: CharacterView.Mood { model.holdProgress > 0 ? .holding : .waiting }
 
     private var caption: String {
-        if isLocked { return "Opens \(model.nextUnlock.formatted(.dateTime.weekday(.wide).hour().minute()))" }
+        if isLocked { return "" }
         return model.friendDays.isEmpty ? "" : "\(model.doneNames) did it today"
     }
 }
