@@ -17,9 +17,9 @@ Status: [ ] open, [x] done, [~] in Figma for review first
 - [ ] Every screen's first-open animation plays (paths draw in, characters step up, etc.)
 - [ ] Info copy cites the institution, not "studies with thousands of people"
 - [ ] Step 3: regular-day line solid grey, not dashed; draws in on open
-- [~] Step 5 "Everyone": several layouts in Figma, emphasis on social proof / "wow, so many people"
+- [x] Step 5 "Everyone": several layouts in Figma (Screens → Round 11 — explorations; awaiting pick), emphasis on social proof / "wow, so many people"
 - [~] Step 6 widget: realistic phone render, better whim layout than white card + text
-- [ ] Decide: ask to invite friends during onboarding (Locket does)?
+- [x] Decide: invite friends in onboarding? Two placements in Figma; recommending after the first whim
 - [ ] "Into your first whim" transition much better; text not touching character
 
 ## Today

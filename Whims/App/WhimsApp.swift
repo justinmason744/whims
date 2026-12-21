@@ -23,6 +23,18 @@ struct RootView: View {
     @Environment(AppModel.self) private var app
 
     var body: some View {
+        #if DEBUG
+        if let exploration = Exploration.launched {
+            ExplorationRoot(exploration: exploration)
+        } else {
+            stages
+        }
+        #else
+        stages
+        #endif
+    }
+
+    private var stages: some View {
         ZStack {
             switch app.stage {
             case .onboarding:
