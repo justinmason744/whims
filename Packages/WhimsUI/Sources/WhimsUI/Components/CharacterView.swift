@@ -101,6 +101,10 @@ public struct CharacterView: View {
         .onChange(of: spec) {
             if animating { start(after: 0) }
         }
+        // Turning `reveal` on later (say, when scrolled into view) plays it then.
+        .onChange(of: reveal) { _, isOn in
+            if isOn, !reduceMotion { start(after: revealDelay) }
+        }
         .task(id: revealStart) {
             guard let revealStart else { return }
             try? await Task.sleep(for: .seconds(max(0, revealStart.timeIntervalSinceNow) + Self.revealDuration))

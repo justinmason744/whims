@@ -21,9 +21,10 @@ struct SettingsView: View {
                     .tint(.green)
             }
             Section("Privacy") {
-                Picker("Who sees your notes", selection: audience) {
-                    Text("Friends").tag(Audience.friends)
-                    Text("Only me").tag(Audience.onlyMe)
+                NavigationLink {
+                    NotePrivacyView()
+                } label: {
+                    LabeledContent("Who sees what", value: (account.defaultAudience ?? .friends) == .friends ? "Friends" : "Only me")
                 }
                 NavigationLink("Blocked people") { BlockedView() }
             }
@@ -64,6 +65,7 @@ struct SettingsView: View {
             await reload()
             loaded = true
         }
+        .onAppear { if loaded { Task { await reload() } } }
         .onChange(of: account.notifications) { _, new in
             guard loaded else { return }
             Task { try? await services.account.setNotifications(new) }
@@ -98,15 +100,6 @@ struct SettingsView: View {
             account.notifications.dailyWhimMinute = (parts.hour ?? 8) * 60 + (parts.minute ?? 0)
         }
     }
-
-    private var audience: Binding<Audience> {
-        Binding {
-            account.defaultAudience ?? .friends
-        } set: { new in
-            account.defaultAudience = new
-            Task { try? await services.account.setDefaultAudience(new) }
-        }
-    }
 }
 
 private struct BlockedView: View {
@@ -136,40 +129,5 @@ private struct BlockedView: View {
         .background(Ground())
         .navigationTitle("Blocked people")
         .task { blocked = await services.account.account().blocked }
-    }
-}
-
-/// Sources behind the onboarding claims live here, not inline.
-struct ReferencesView: View {
-    var body: some View {
-        List {
-            reference(
-                "Reaching out is appreciated more than we expect.",
-                "Liu, Rim, Min and Min, \"The surprise of reaching out\", 2022. About 5,900 people."
-            )
-            reference(
-                "Thank-you notes mean more to the person who gets them than the writer thinks.",
-                "Kumar and Epley, \"Undervaluing gratitude\", Psychological Science, 2018."
-            )
-            reference(
-                "Talking to a stranger feels better than people predict.",
-                "Epley and Schroeder, \"Mistakenly seeking solitude\", 2014."
-            )
-            reference(
-                "Small kind acts lift the mood of the person doing them.",
-                "Curry et al., a review of 27 studies, 2018."
-            )
-        }
-        .scrollContentBackground(.hidden)
-        .background(Ground())
-        .navigationTitle("References")
-    }
-
-    private func reference(_ title: String, _ source: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).whimsType(.bodyLarge)
-            Text(source).whimsType(.caption).foregroundStyle(Palette.inkSecondary)
-        }
-        .padding(.vertical, 2)
     }
 }

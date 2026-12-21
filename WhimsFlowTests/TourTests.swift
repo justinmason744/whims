@@ -114,4 +114,33 @@ final class TourTests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
         shot("26-note-with-custom", after: 1.5)
     }
+
+    @MainActor
+    func testYouTour() {
+        app = XCUIApplication()
+        app.launchArguments += ["-whims.onboarded", "YES"]
+        app.launch()
+        app.tabBars.buttons["You"].tap()
+        shot("30-you", after: 2.5)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Friends'")).firstMatch.tap()
+        shot("31-friends", after: 2)
+        app.staticTexts["Maya"].firstMatch.tap()
+        shot("32-friend", after: 2)
+        app.buttons["Calendar"].tap()
+        shot("32b-friend-calendar", after: 1.5)
+        app.tabBars.buttons["You"].tap()
+        app.tabBars.buttons["You"].tap()
+        _ = app.buttons["Settings"].firstMatch.waitForExistence(timeout: 4)
+        app.buttons["Settings"].firstMatch.tap()
+        shot("33-settings", after: 2)
+        app.staticTexts["Who sees what"].firstMatch.tap()
+        shot("35-privacy", after: 1.5)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.staticTexts["References"].firstMatch.tap()
+        shot("36-references", after: 3)
+        app.swipeUp(velocity: .slow)
+        shot("37-references-2", after: 2)
+        app.swipeUp(velocity: .slow)
+        shot("38-references-3", after: 2)
+    }
 }

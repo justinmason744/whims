@@ -305,10 +305,12 @@ private extension View {
 }
 
 extension WhimDay {
-    /// "Yesterday", or the weekday within the week.
-    func relativeLabel(from today: WhimDay) -> String {
+    /// "Yesterday", the weekday within the week, or the date further back.
+    func relativeLabel(from today: WhimDay, includingToday: Bool = false) -> String {
+        if includingToday, self == today { return "Today" }
         if self == today.advanced(by: -1) { return "Yesterday" }
-        return date.formatted(.dateTime.weekday(.wide))
+        if self >= today.advanced(by: -6) { return date.formatted(.dateTime.weekday(.wide)) }
+        return date.formatted(.dateTime.month(.wide).day())
     }
 }
 
@@ -383,7 +385,12 @@ private struct MyDayPost: View {
                 PostHeader(person: model.me, line: "You \(today.whim.done)", time: done.at.shortTime) {
                     Menu {
                         Button(today.note == nil ? "Add a note" : "Edit note", systemImage: "pencil") { model.sheet = .note }
-                        if today.note != nil {
+                        if let note = today.note {
+                            if note.audience == .friends {
+                                Button("Make it only mine", systemImage: "lock") { Task { await model.setAudience(.onlyMe) } }
+                            } else {
+                                Button("Share with friends", systemImage: "person.2") { Task { await model.setAudience(.friends) } }
+                            }
                             Button("Delete note", systemImage: "trash", role: .destructive) {
                                 Task { await model.deleteNote() }
                             }

@@ -19,6 +19,8 @@ struct YouView: View {
     @State private var marks: [WhimDay: CalendarMark] = [:]
     @State private var hasRequests = false
     private let today = WhimDay(now: .now)
+    /// Missed days start counting from your first done day.
+    private var firstDay: WhimDay { marks.keys.min() ?? today }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -28,7 +30,10 @@ struct YouView: View {
                         FriendFace(size: 48) { RefImage(ref: me.avatar) }
                         Text(me.name).whimsType(.title1)
                     }
-                    MonthCalendar(month: $month, today: today, marks: marks) { path.append(.day($0)) }
+                    MonthCalendar(
+                        month: $month, today: today, marks: marks,
+                        missedKind: { day in day >= firstDay ? services.schedule.dailyWhims(for: day).main.kind : nil }
+                    ) { path.append(.day($0)) }
                 }
                 .padding(.horizontal, Spacing.medium)
                 .foregroundStyle(Palette.ink)

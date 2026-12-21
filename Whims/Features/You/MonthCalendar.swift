@@ -14,6 +14,8 @@ struct MonthCalendar: View {
     @Binding var month: WhimDay
     let today: WhimDay
     let marks: [WhimDay: CalendarMark]
+    /// The day's whim kind, for a faint outline on days that were missed. Nil draws nothing.
+    var missedKind: ((WhimDay) -> Kind?)?
     let onOpen: (WhimDay) -> Void
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
@@ -47,13 +49,16 @@ struct MonthCalendar: View {
                         .frame(height: 22)
                 }
             }
-            LazyVGrid(columns: columns, spacing: 8) {
+            LazyVGrid(columns: columns, spacing: 18) {
                 ForEach(-(month.firstOfMonth.weekday - 1) ..< 0, id: \.self) { _ in
                     Color.clear.frame(height: 56)
                 }
                 ForEach(1 ... month.daysInMonth, id: \.self) { number in
                     let day = WhimDay(year: month.year, month: month.month, day: number)!
-                    DayCell(number: number, isToday: day == today, isFuture: day > today, mark: marks[day]) {
+                    DayCell(
+                        number: number, isToday: day == today, isFuture: day > today, mark: marks[day],
+                        missed: day < today && marks[day] == nil ? missedKind?(day) : nil
+                    ) {
                         onOpen(day)
                     }
                 }
@@ -73,6 +78,8 @@ private struct DayCell: View {
     let isToday: Bool
     let isFuture: Bool
     let mark: CalendarMark?
+    /// The whim's kind on a past day with nothing done: drawn as a faint grey outline.
+    let missed: Kind?
     let onTap: () -> Void
 
     var body: some View {
@@ -90,6 +97,14 @@ private struct DayCell: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Open day \(number)")
+                } else if let missed {
+                    Button(action: onTap) {
+                        CharacterView(kind: missed, mood: .waiting, boils: false, grey: true, painted: false)
+                            .padding(3)
+                            .opacity(0.45)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Day \(number), missed. Open it")
                 } else {
                     Color.clear
                 }
@@ -98,7 +113,8 @@ private struct DayCell: View {
             Text("\(number)")
                 .whimsType(.caption)
                 .fontWeight(isToday ? .medium : .regular)
-                .foregroundStyle(isFuture ? Palette.inkTertiary : Palette.ink)
+                // Only days with a whim done get dark numbers; missed and future days are the same grey.
+                .foregroundStyle(mark != nil || isToday ? Palette.ink : Palette.ink.opacity(0.32))
                 .overlay(alignment: .bottom) {
                     if isToday {
                         Capsule().fill(Palette.ink).frame(width: 12, height: 2).offset(y: 4)

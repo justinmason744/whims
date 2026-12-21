@@ -132,6 +132,14 @@ final class TodayModel {
         today = state
     }
 
+    /// Changes who sees today's note only; the default stays as it is.
+    func setAudience(_ audience: Audience) async {
+        guard let note = today?.note else { return }
+        var draft = NoteDraft(editing: note)
+        draft.audienceOverride = audience
+        await save(draft, choosing: nil)
+    }
+
     func deleteNote() async {
         guard var state = today, let services else { return }
         try? await services.days.deleteNote(on: state.day)

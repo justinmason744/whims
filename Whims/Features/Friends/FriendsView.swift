@@ -14,6 +14,21 @@ struct FriendsView: View {
 
     var body: some View {
         List {
+            Section {
+                HStack(spacing: Spacing.small) {
+                    if let invite {
+                        ShareLink(item: invite, message: Text("Do a small kind thing with me every day on Whims.")) {
+                            AddTile(symbol: "paperplane.fill", title: "Send an invite", detail: "Text them a link")
+                        }
+                    }
+                    Button { showingCode = true } label: {
+                        AddTile(symbol: "qrcode", title: "Show your code", detail: "Scan it in person")
+                    }
+                }
+                .buttonStyle(.plain)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
             ForEach(requests) { request in
                 Section {
                     VStack(alignment: .leading, spacing: Spacing.small) {
@@ -38,7 +53,7 @@ struct FriendsView: View {
             }
             Section {
                 if friends.isEmpty {
-                    Text("No friends yet. Invite someone, or show them your code.")
+                    Text("No friends yet. Your first one is a text away.")
                         .whimsType(.bodyMedium)
                         .foregroundStyle(Palette.inkSecondary)
                 }
@@ -51,37 +66,12 @@ struct FriendsView: View {
                     }
                 }
             }
-            Section {
-                HStack(spacing: Spacing.xSmall) {
-                    if let invite {
-                        ShareLink(item: invite) {
-                            Text("Invite").whimsType(.bodyMedium).frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.glass)
-                    }
-                    Button { showingCode = true } label: {
-                        Text("My code").whimsType(.bodyMedium).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glass)
-                }
-                .controlSize(.large)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
         }
         .scrollContentBackground(.hidden)
         .background(Ground())
         .foregroundStyle(Palette.ink)
         .navigationTitle("Friends")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let invite {
-                ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: invite) { Image(systemName: "plus") }
-                        .accessibilityLabel("Invite a friend")
-                }
-            }
-        }
         .fullScreenCover(isPresented: $showingCode) {
             YourCodeView(whim: services.schedule.dailyWhims(for: WhimDay(now: .now)).main)
         }
@@ -103,32 +93,81 @@ struct FriendsView: View {
     }
 }
 
-/// A friend's days. Their notes show only on days they shared with friends.
+/// One of the two ways to add a friend: a soft tile, icon on top.
+private struct AddTile: View {
+    let symbol: String
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .medium))
+                .frame(width: 40, height: 40)
+                .background(Palette.ink.opacity(0.06), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).whimsType(.bodyLarge).fontWeight(.medium)
+                Text(detail).whimsType(.caption).foregroundStyle(Palette.ink.opacity(0.55))
+            }
+        }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.medium)
+        .background(.white, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+        .contentShape(Rectangle())
+    }
+}
+
+/// A friend's days: a feed of what they did (default) or their month. Notes open only on days
+/// you did the whim too, the same rule as Today.
 struct FriendProfileView: View {
+    private enum Mode: String, CaseIterable, Identifiable {
+        case notes = "Notes", calendar = "Calendar"
+        var id: Self { self }
+    }
+
     let person: Person
     @Binding var path: [YouRoute]
     @Environment(\.services) private var services
+    @State private var mode: Mode = .notes
     @State private var month = WhimDay(now: .now).firstOfMonth
     @State private var marks: [WhimDay: CalendarMark] = [:]
+    @State private var recent: [FriendDay] = []
+    @State private var myDays: Set<WhimDay> = []
     @State private var muted = false
     @State private var confirmingRemove = false
     private let today = WhimDay(now: .now)
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.xLarge) {
+            VStack(alignment: .leading, spacing: Spacing.large) {
                 HStack(spacing: Spacing.small) {
-                    FriendFace(size: 48) { RefImage(ref: person.avatar) }
-                    Text(person.name).whimsType(.title1)
+                    FriendFace(size: 56) { RefImage(ref: person.avatar) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(person.name).whimsType(.title1)
+                        Text("\(recent.count) whims in the last month")
+                            .whimsType(.caption)
+                            .foregroundStyle(Palette.ink.opacity(0.55))
+                    }
                     if muted {
-                        Image(systemName: "bell.slash").foregroundStyle(Palette.inkSecondary)
+                        Image(systemName: "bell.slash").foregroundStyle(Palette.ink.opacity(0.5))
                             .accessibilityLabel("Muted")
                     }
                 }
-                MonthCalendar(month: $month, today: today, marks: marks) { _ in }
+                Picker("Show", selection: $mode) {
+                    ForEach(Mode.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                switch mode {
+                case .notes: notes
+                case .calendar: MonthCalendar(month: $month, today: today, marks: marks) { _ in }
+                }
             }
             .padding(.horizontal, Spacing.medium)
+            .padding(.bottom, Spacing.xxLarge)
             .foregroundStyle(Palette.ink)
+            .animation(.easeInOut(duration: 0.2), value: mode)
         }
         .background(Ground())
         .navigationBarTitleDisplayMode(.inline)
@@ -143,9 +182,9 @@ struct FriendProfileView: View {
                         confirmingRemove = true
                     }
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Image(systemName: "person.crop.circle.badge.ellipsis")
                 }
-                .accessibilityLabel("More")
+                .accessibilityLabel("Friend options")
             }
         }
         .confirmationDialog("Remove \(person.name)?", isPresented: $confirmingRemove, titleVisibility: .visible) {
@@ -158,13 +197,46 @@ struct FriendProfileView: View {
         } message: {
             Text("You won't see each other's notes anymore. \(person.name) isn't told.")
         }
-        .task(id: month) {
+        .task {
             muted = await services.account.account().muted.contains(person.id)
+            let start = today.advanced(by: -30)
+            recent = await ((try? services.friends.days(of: person.id, from: start, through: today)) ?? [])
+                .sorted { $0.done.at > $1.done.at }
+            var mine: Set<WhimDay> = []
+            for back in 0 ... 30 where await services.days.record(for: today.advanced(by: -back)) != nil {
+                mine.insert(today.advanced(by: -back))
+            }
+            myDays = mine
+        }
+        .task(id: month) {
             let days = await (try? services.friends.days(of: person.id, from: month.firstOfMonth, through: month.lastOfMonth)) ?? []
             marks = Dictionary(days.map { friendDay in
                 let kind = services.schedule.whim(id: friendDay.done.whimID)?.kind ?? .stranger
                 return (friendDay.day, CalendarMark(photo: friendDay.note?.photo, kind: kind, feeling: friendDay.note?.feeling?.face))
             }, uniquingKeysWith: { first, _ in first })
+        }
+    }
+
+    private var notes: some View {
+        LazyVStack(alignment: .leading, spacing: 30) {
+            if recent.isEmpty {
+                Text("\(person.firstName) hasn't done a whim this month yet.")
+                    .whimsType(.bodyMedium)
+                    .foregroundStyle(Palette.ink.opacity(0.6))
+            }
+            ForEach(recent) { friendDay in
+                let whim = services.schedule.whim(id: friendDay.done.whimID)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(friendDay.day.relativeLabel(from: today, includingToday: true))
+                        .whimsType(.caption)
+                        .foregroundStyle(Palette.ink.opacity(0.5))
+                    if myDays.contains(friendDay.day), friendDay.note != nil {
+                        FriendPost(friendDay: friendDay, whim: whim) {}
+                    } else {
+                        DidItRow(friendDay: friendDay, whim: whim)
+                    }
+                }
+            }
         }
     }
 }
