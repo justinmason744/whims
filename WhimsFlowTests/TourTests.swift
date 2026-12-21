@@ -64,45 +64,30 @@ final class TourTests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments += ["-whims.onboarded", "NO"]
         app.launch()
-        shot("10-onboarding-1", after: 2.5)
-        shot("10-onboarding-1b", after: 2.5)
-        for step in 2 ... 6 {
+        shot("10-onboarding-1", after: 1.0)
+        shot("10-onboarding-1b", after: 3.0)
+        for step in 2 ... 5 {
             let next = app.buttons["Next"]
             if next.waitForExistence(timeout: 4) {
                 Thread.sleep(forTimeInterval: 1.3)
                 next.tap()
             }
             shot("1\(step)-onboarding-\(step)a", after: 0.7)
-            shot("1\(step)-onboarding-\(step)b", after: 2.2)
+            shot("1\(step)-onboarding-\(step)b", after: 2.6)
         }
-        // Step 6 shares an invite, which opens the system sheet, so step 7 gets its own launch.
-        app.terminate()
-        app = XCUIApplication()
-        app.launchArguments += ["-whims.onboarded", "NO", "-whims.onboardingStep", "6"]
-        app.launch()
-        shot("17-onboarding-7a", after: 0.7)
-        shot("17-onboarding-7b", after: 2.5)
     }
 
     @MainActor
     func testInviteSheetTour() {
         app = XCUIApplication()
-        app.launchArguments += ["-whims.onboarded", "NO", "-whims.onboardingStep", "6"]
+        app.launchArguments += ["-whims.onboarded", "NO", "-whims.onboardingStep", "4"]
         app.launch()
         let skip = app.buttons["Skip"]
         _ = skip.waitForExistence(timeout: 6)
         skip.tap()
-        let hold = app.buttons["I did it"]
-        _ = hold.waitForExistence(timeout: 20)
-        // The first whim's splash plays before the hold wakes up.
-        Thread.sleep(forTimeInterval: 6)
-        app.buttons["I did it"].press(forDuration: 2.4)
-        _ = app.navigationBars["Add a note"].waitForExistence(timeout: 8)
-        Thread.sleep(forTimeInterval: 1)
-        app.swipeDown(velocity: .fast)
         let invite = app.staticTexts["Whims are better with a friend."]
-        XCTAssertTrue(invite.waitForExistence(timeout: 8))
-        shot("18-invite-sheet", after: 1.2)
+        XCTAssertTrue(invite.waitForExistence(timeout: 20))
+        shot("18-invite-sheet", after: 2.0)
     }
 
     @MainActor

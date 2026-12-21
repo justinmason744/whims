@@ -111,9 +111,56 @@ final class Pen {
         context.fill(oval, with: .color(dotColor ?? color))
     }
 
-    func blush(_ center: CGPoint, size: CGFloat) {
-        let oval = Path(ellipseIn: CGRect(x: center.x - size, y: center.y - size * 0.56, width: size * 2, height: size * 1.12))
-        context.fill(oval, with: .color(Color(red: 1, green: 96 / 255, blue: 110 / 255, opacity: 0.24)))
+    /// How a character blushes. Each body has its own, so no two read alike.
+    enum Blush {
+        /// A soft oval wash.
+        case wash
+        /// Three short pencil hatches.
+        case hatch
+        /// A few freckle dots.
+        case freckles
+        /// One slanted dash, drawn with confidence.
+        case dash
+        /// A wide, low warm glow.
+        case glow
+    }
+
+    static let blushPink = Color(red: 1, green: 96 / 255, blue: 110 / 255)
+
+    func blush(_ center: CGPoint, size: CGFloat, style: Blush = .wash, lineWidth: CGFloat = 1) {
+        let pink = Self.blushPink
+        switch style {
+        case .wash:
+            let oval = Path(ellipseIn: CGRect(x: center.x - size, y: center.y - size * 0.56, width: size * 2, height: size * 1.12))
+            context.fill(oval, with: .color(pink.opacity(0.24)))
+        case .hatch:
+            for index in -1 ... 1 {
+                let x = center.x + CGFloat(index) * size * 0.62
+                line(
+                    [CGPoint(x: x - size * 0.22, y: center.y + size * 0.34), CGPoint(x: x + size * 0.22, y: center.y - size * 0.34)],
+                    width: lineWidth * 0.62,
+                    color: pink.opacity(0.75)
+                )
+            }
+        case .freckles:
+            for (dx, dy) in [(-0.55, -0.1), (0.05, 0.25), (0.55, -0.15)] {
+                let point = CGPoint(x: center.x + dx * size, y: center.y + dy * size)
+                let radius = size * 0.25
+                context.fill(
+                    Path(ellipseIn: CGRect(x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2)),
+                    with: .color(Color(red: 0.9, green: 0.38, blue: 0.34).opacity(0.8))
+                )
+            }
+        case .dash:
+            line(
+                [CGPoint(x: center.x - size * 0.7, y: center.y + size * 0.2), CGPoint(x: center.x + size * 0.7, y: center.y - size * 0.15)],
+                width: lineWidth * 1.4,
+                color: pink.opacity(0.55)
+            )
+        case .glow:
+            let oval = Path(ellipseIn: CGRect(x: center.x - size * 1.35, y: center.y - size * 0.4, width: size * 2.7, height: size * 0.8))
+            context.fill(oval, with: .color(Color(red: 0.95, green: 0.36, blue: 0.3).opacity(0.34)))
+        }
     }
 
     /// Closed lines either overshoot their start a little or stop just short of it, as a hand does.

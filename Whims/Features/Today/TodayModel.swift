@@ -32,8 +32,9 @@ final class TodayModel {
 
     private var services: Services?
     private var askedOn: [Ask: WhimDay] = [:]
-    /// Fresh from onboarding: acts as if no friends were added yet.
+    /// Fresh from onboarding in this launch.
     var isNewcomer = false
+    private var welcomed = false
 
     func load(_ services: Services, day: WhimDay = WhimDay(now: .now)) async {
         self.services = services
@@ -176,15 +177,12 @@ final class TodayModel {
             notificationsUndecided: settings.authorizationStatus == .notDetermined,
             widgetSkippedInOnboarding: false,
             hasWidget: false,
-            hasFriends: hasFriends(services),
             asked: askedOn
         )
         guard let ask = AskPolicy.ask(at: .doneFlowFinished, given: askState) else { return }
         askedOn[ask] = state.day
         try? await Task.sleep(for: .milliseconds(500))
         switch ask {
-        case .invite:
-            sheet = .invite
         case .signIn:
             sheet = .signIn
         case .notifications:
@@ -194,9 +192,14 @@ final class TodayModel {
         }
     }
 
-    private func hasFriends(_ services: Services) async -> Bool {
-        guard !isNewcomer else { return false }
-        return await !((try? services.friends.friends()) ?? []).isEmpty
+    /// Someone fresh from onboarding lands here before their first "I did it": a short note that
+    /// whims are better with friends, once.
+    func welcomeNewcomer() async {
+        guard isNewcomer, !welcomed, today?.isDone == false else { return }
+        welcomed = true
+        try? await Task.sleep(for: .seconds(1.6))
+        guard sheet == nil else { return }
+        sheet = .invite
     }
 
     func signIn(with provider: SignInProvider) async {

@@ -79,7 +79,10 @@ public struct CharacterView: View {
         )) { timeline in
             Canvas { context, size in
                 let now = timeline.date
-                let time = now.timeIntervalSinceReferenceDate
+                let drawing = animating && progress(at: now) < 1
+                // While it draws in, the line holds still so the stroke glides at full frame rate;
+                // the low-fps boil starts once it is drawn.
+                let time = drawing ? (revealStart ?? now).timeIntervalSinceReferenceDate : now.timeIntervalSinceReferenceDate
                 let side = min(size.width, size.height)
                 CharacterRenderer.draw(
                     spec,
@@ -87,10 +90,10 @@ public struct CharacterView: View {
                     center: CGPoint(x: size.width / 2, y: size.height / 2),
                     size: side * 0.62,
                     time: (time * 3).rounded(.down) / 3,
-                    boil: boils && !reduceMotion ? Int(time * 3) % 3 : 0,
+                    boil: boils && !reduceMotion && !drawing ? Int(time * 3) % 3 : 0,
                     reveal: animating ? progress(at: now) : 1,
                     style: style,
-                    moving: boils && !reduceMotion
+                    moving: boils && !reduceMotion && !drawing
                 )
             }
         }

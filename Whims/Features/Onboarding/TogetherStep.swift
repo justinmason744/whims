@@ -5,17 +5,16 @@ import WhimsUI
 /// 5. Everyone gets the same whim. A slowly turning sphere of people's characters fades in while
 /// the count climbs, then a few of those people's notes fly out of it and land in front.
 struct TogetherStep: View {
-    let height: CGFloat
     @State private var start = Date.now
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let total = 41208
 
     var body: some View {
-        ZStack(alignment: .top) {
-            TimelineView(.animation(minimumInterval: 1.0 / 60, paused: reduceMotion)) { timeline in
+        StepLayout(design: CGSize(width: 360, height: 400)) {
+            TimelineView(.animation(paused: reduceMotion)) { timeline in
                 let elapsed = reduceMotion ? 10 : timeline.date.timeIntervalSince(start)
-                // The sphere bleeds past the screen edges without widening the layout.
+                // The sphere bleeds past the picture's edges without widening the layout.
                 Color.clear
                     .overlay {
                         CharacterSphere(elapsed: elapsed)
@@ -25,20 +24,15 @@ struct TogetherStep: View {
                             ))
                     }
                     .overlay { Postcards(elapsed: elapsed) }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 420)
-                    .padding(.top, max(30, height * 0.05))
             }
+        } words: {
             VStack(spacing: 0) {
                 CountUp(target: Self.total, start: start)
                 Text("people did today's whim.")
                     .whimsType(.bodyLarge)
-                    .foregroundStyle(Palette.ink.opacity(0.7))
+                    .foregroundStyle(Palette.ink.opacity(0.6))
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, max(36, height * 0.06) + 420)
         }
-        .foregroundStyle(Palette.ink)
         .onAppear { start = .now }
     }
 }
@@ -145,113 +139,47 @@ private struct Postcards: View {
 
     private struct Card {
         let photo: String
-        let face: String
-        let who: String
         let line: String
-        let kind: Kind
-        let feeling: FeelingPreset
-        let source: CGSize
-        let landing: CGSize
-        let angle: Double
-        let width: CGFloat
     }
 
     private static let cards: [Card] = [
-        Card(
-            photo: "n_thanks",
-            face: "a_ana",
-            who: "Ana · Lagos",
-            line: "Thanked my bus driver.",
-            kind: .sayIt,
-            feeling: .giddy,
-            source: CGSize(width: -60, height: -90),
-            landing: CGSize(width: -96, height: -76),
-            angle: -7,
-            width: 104
-        ),
-        Card(
-            photo: "n_flowers",
-            face: "a_nina",
-            who: "Nina · Lisbon",
-            line: "Flowers for the front desk.",
-            kind: .share,
-            feeling: .proud,
-            source: CGSize(width: 90, height: -40),
-            landing: CGSize(width: 100, height: -62),
-            angle: 6,
-            width: 98
-        ),
-        Card(
-            photo: "n_coffee",
-            face: "a_leo",
-            who: "Leo · Toronto",
-            line: "Paid for the next coffee.",
-            kind: .wander,
-            feeling: .lucky,
-            source: CGSize(width: 10, height: 60),
-            landing: CGSize(width: -8, height: 98),
-            angle: -3,
-            width: 112
-        )
+        Card(photo: "n_thanks", line: "Thanked my bus driver."),
+        Card(photo: "n_flowers", line: "Flowers for the front desk."),
+        Card(photo: "n_coffee", line: "Paid for the next coffee.")
     ]
 
     var body: some View {
-        ZStack {
-            ForEach(Array(Self.cards.enumerated()), id: \.offset) { index, card in
-                let begin = 1.5 + Double(index) * 0.32
-                let raw = min(1, max(0, (elapsed - begin) / 1.1))
-                let landed = spring(raw)
-                let drift = sin((elapsed + Double(index) * 1.7) * 0.9) * 3 * min(1, max(0, (elapsed - begin - 1.1) / 1.5))
+        // All three arrive together once the count has settled: one calm fade and a short lift.
+        let appear = min(1, max(0, (elapsed - 1.7) / 0.9))
+        let eased = appear * appear * (3 - 2 * appear)
+        HStack(spacing: 8) {
+            ForEach(Array(Self.cards.enumerated()), id: \.offset) { _, card in
                 postcard(card)
-                    .scaleEffect(0.2 + 0.8 * landed)
-                    .rotationEffect(.degrees(card.angle * landed))
-                    .offset(
-                        x: card.source.width + (card.landing.width - card.source.width) * landed,
-                        y: card.source.height + (card.landing.height - card.source.height) * landed + drift
-                    )
-                    .opacity(min(1, raw * 3))
-                    .shadow(color: Color(red: 0.08, green: 0.1, blue: 0.2).opacity(0.16 * raw), radius: 16, y: 10)
             }
         }
+        .opacity(eased)
+        .offset(y: 12 * (1 - eased))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Notes from people who did today's whim, like someone who thanked their bus driver.")
     }
 
-    /// A light spring: overshoots a touch, then settles.
-    private func spring(_ time: Double) -> Double {
-        // A soft, nearly critically damped spring: one gentle settle, no wobble.
-        guard time < 1 else { return 1 }
-        let omega = 9.0, zeta = 0.82
-        let damped = omega * (1 - zeta * zeta).squareRoot()
-        return 1 - exp(-zeta * omega * time) * (cos(damped * time) + zeta * omega / damped * sin(damped * time))
-    }
-
-    /// A printed photo: a thin paper border, the photo square, the line written underneath.
+    /// The photo with its line written over it.
     private func postcard(_ card: Card) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Image(card.photo)
-                .resizable()
-                .scaledToFill()
-                .frame(width: card.width, height: card.width)
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                .accessibilityHidden(true)
-            Text(card.line)
-                .font(Allo.font(.medium, size: 12, relativeTo: .footnote))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: card.width - 14, alignment: .leading)
-                .padding(.leading, 1)
-        }
-        .padding(.horizontal, 6)
-        .padding(.top, 6)
-        .padding(.bottom, 10)
-        .background(.white, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-        .overlay(alignment: .bottomTrailing) {
-            CharacterView(kind: card.kind, mood: .done, feeling: card.feeling, boils: false)
-                .drawingGroup()
-                .frame(width: 44, height: 44)
-                .offset(x: 18, y: 12)
-        }
+        Image(card.photo)
+            .resizable()
+            .scaledToFill()
+            .frame(width: 112, height: 150)
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [.clear, .black.opacity(0.5)], startPoint: .center, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottomLeading) {
+                Text(card.line)
+                    .font(Allo.font(.medium, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.white)
+                    .lineLimit(3)
+                    .padding(10)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
     }
 }

@@ -43,7 +43,10 @@ struct TodayView: View {
             .navigationBarTitleDisplayMode(.inline)
             .animation(.spring(duration: 0.45, bounce: 0.2), value: pinned)
         }
-        .task { await model.load(services) }
+        .task {
+            await model.load(services)
+            await model.welcomeNewcomer()
+        }
         .sheet(item: $model.sheet, onDismiss: {
             Task { await model.doneFlowFinished() }
         }, content: { sheet in

@@ -35,8 +35,8 @@ struct FaceDrawer {
         curve((x - wide, y), (x, y + deep), (x + wide, y))
     }
 
-    private func blush(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat) {
-        pen.blush(point(x, y), size: z * size)
+    private func blush(_ x: CGFloat, _ y: CGFloat, _ z: CGFloat, _ style: Pen.Blush = .wash) {
+        pen.blush(point(x, y), size: z * size, style: style, lineWidth: width)
     }
 
     private func mouth(
@@ -137,7 +137,8 @@ struct FaceDrawer {
                 arch(-0.13, 0, 0.05, 0.05)
                 arch(0.1, -0.01, 0.042, 0.045)
                 mouth([(-0.11, 0.07), (0.1, 0.06), (0.04, 0.21), (-0.05, 0.21)], tongue: (0, 0.18, 0.045))
-                blush(-0.24, 0.08, 0.045)
+                blush(-0.25, 0.08, 0.05, .hatch)
+                blush(0.22, 0.07, 0.045, .hatch)
             } else {
                 let lift: CGFloat = mood == .holding ? 0.015 : 0
                 eye(-0.13, -lift, 0.044)
@@ -176,6 +177,7 @@ struct FaceDrawer {
                     tongue: (0.01, 0.16, 0.045),
                     tooth: (-0.05, 0.035, 0.05, 0.045)
                 )
+                blush(0.22, 0.04, 0.05, .dash)
             case .holding:
                 eye(-0.11, -0.05, 0.038)
                 eye(0.1, -0.05, 0.038)
@@ -185,26 +187,33 @@ struct FaceDrawer {
                 arch(0.1, -0.05, 0.045, 0.035)
                 mouth([(-0.14, 0.05), (0.13, 0.02), (0.04, 0.15), (-0.05, 0.16)], tooth: (-0.05, 0.04, 0.045, 0.04))
             }
-        case .gift: // generous: big sparkly eyes, soft smile
-            if mood == .done {
-                arch(-0.1, 0, 0.045, 0.04)
-                arch(0.1, 0, 0.045, 0.04)
+        case .gift: // generous: wide-set little eyes, brows up in anticipation, a cat smile
+            switch mood {
+            case .done:
+                arch(-0.11, 0, 0.045, 0.04)
+                arch(0.11, 0, 0.045, 0.04)
                 mouth([(-0.06, 0.07), (0.06, 0.07), (0.03, 0.14), (-0.03, 0.14)], tongue: (0, 0.125, 0.03))
-            } else {
-                let z: CGFloat = mood == .holding ? 0.05 : 0.045
-                for side: CGFloat in [-1, 1] {
-                    eye(side * 0.1, 0, z)
-                    let sparkle = point(side * 0.1 - z * 0.32, -z * 0.36)
-                    let radius = z * 0.32 * size
-                    pen.context.fill(
-                        Path(ellipseIn: CGRect(x: sparkle.x - radius, y: sparkle.y - radius, width: radius * 2, height: radius * 2)),
-                        with: .color(.white)
-                    )
+            case .holding:
+                eye(-0.12, -0.005, 0.034)
+                eye(0.12, -0.005, 0.034)
+                line([(-0.17, -0.1), (-0.08, -0.115)], scale: 0.8)
+                line([(0.08, -0.115), (0.17, -0.1)], scale: 0.8)
+                let ring = (0 ..< 10).map { index -> CGPoint in
+                    let a = CGFloat(index) / 10 * .pi * 2
+                    return point(cos(a) * 0.028, 0.1 + sin(a) * 0.034)
                 }
-                curve((-0.05, 0.085), (0, 0.125), (0.05, 0.085))
+                pen.mark(ring, closed: true, width: width, color: color)
+            case .waiting:
+                eye(-0.12, 0, 0.03)
+                eye(0.12, 0, 0.03)
+                line([(-0.17, -0.085), (-0.085, -0.1)], scale: 0.8)
+                line([(0.085, -0.1), (0.17, -0.085)], scale: 0.8)
+                // A little "w": two soft cups side by side.
+                curve((-0.07, 0.08), (-0.035, 0.125), (0, 0.085))
+                curve((0, 0.085), (0.035, 0.125), (0.07, 0.08))
             }
-            blush(-0.19, 0.06, 0.04)
-            blush(0.19, 0.06, 0.04)
+            blush(-0.21, 0.07, 0.045, .freckles)
+            blush(0.21, 0.07, 0.045, .freckles)
         case .sun: // curious: looking off to the side, one brow up, whistling
             if mood == .done {
                 arch(-0.1, 0, 0.042, 0.04)
@@ -222,6 +231,8 @@ struct FaceDrawer {
                 }
                 pen.mark(ring, closed: true, width: width, color: color)
             }
+            blush(-0.21, 0.065, 0.06, .glow)
+            blush(0.21, 0.065, 0.06, .glow)
         }
     }
 

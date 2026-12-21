@@ -9,9 +9,28 @@ enum Exploration: String, CaseIterable {
     case youConstellation, youPortrait, youScrapbook, youRibbon
     case crowdCount, crowdPostcards, crowdLive, crowdNames
     case widgetWash, widgetDay, widgetMedium, widgetStep, together
+    case lineup
 
     static var launched: Exploration? {
         UserDefaults.standard.string(forKey: "whims.explore").flatMap(Exploration.init(rawValue:))
+    }
+}
+
+/// Every body in every mood, big enough to judge faces and blush.
+struct CharacterLineup: View {
+    var body: some View {
+        ZStack {
+            Ground()
+            VStack(spacing: 18) {
+                ForEach(Kind.allCases, id: \.self) { kind in
+                    HStack(spacing: 6) {
+                        ForEach([CharacterView.Mood.waiting, .holding, .done], id: \.self) { mood in
+                            CharacterView(kind: kind, mood: mood, boils: false).frame(width: 118, height: 118)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -20,6 +39,7 @@ struct ExplorationRoot: View {
 
     var body: some View {
         switch exploration {
+        case .lineup: CharacterLineup()
         case .youConstellation: YouShell { YouConstellation() }
         case .youPortrait: YouShell { YouPortrait() }
         case .youScrapbook: YouShell { YouScrapbook() }
@@ -32,9 +52,7 @@ struct ExplorationRoot: View {
         case .widgetDay: WidgetStage(style: .day)
         case .widgetMedium: WidgetStage(style: .medium)
         case .together:
-            GeometryReader { proxy in
-                OnboardingShell(step: 4) { TogetherStep(height: proxy.size.height) }
-            }
+            OnboardingShell(step: 3) { TogetherStep() }
         case .widgetStep:
             OnboardingShell(step: 5, button: "Add the widget", secondary: "Not now", prominent: true) {
                 VStack(spacing: 10) {

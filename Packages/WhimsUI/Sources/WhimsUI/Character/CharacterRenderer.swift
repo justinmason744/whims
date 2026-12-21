@@ -18,9 +18,10 @@ enum CharacterRenderer {
     ) {
         let clamp = { (value: Double) in min(1, max(0, value)) }
         let easeOut = { (value: Double) in 1 - pow(1 - value, 3) }
+        let easeInOut = { (value: Double) in value < 0.5 ? 4 * value * value * value : 1 - pow(-2 * value + 2, 3) / 2 }
         let paintIn = easeOut(clamp(reveal / 0.3))
-        let outlineIn = clamp((reveal - 0.22) / 0.33)
-        let faceIn = clamp((reveal - 0.5) / 0.22)
+        let outlineIn = easeInOut(clamp((reveal - 0.22) / 0.33))
+        let faceIn = easeInOut(clamp((reveal - 0.5) / 0.22))
         let growIn = CGFloat(easeOut(clamp((reveal - 0.66) / 0.34)))
 
         let bob = moving ? sin(time * 1.4 + Double(center.x) * 0.01) * Double(s) * 0.008 : 0

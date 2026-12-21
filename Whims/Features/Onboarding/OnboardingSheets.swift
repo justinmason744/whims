@@ -11,10 +11,10 @@ enum InfoTopic: String, Identifiable {
 
     init?(step: Int) {
         switch step {
+        case 0: self = .variety
         case 1: self = .people
         case 2: self = .you
-        case 3: self = .variety
-        case 4: self = .together
+        case 3: self = .together
         default: return nil
         }
     }

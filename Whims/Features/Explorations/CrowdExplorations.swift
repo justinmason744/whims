@@ -64,7 +64,7 @@ struct CrowdCount: View {
                 .padding(.top, 70)
             VStack(spacing: 8) {
                 Text("41,208")
-                    .font(.custom("Allo-Medium", size: 64))
+                    .font(.custom("AlloWhimsDisplay-Medium", size: 64))
                     .tracking(-2.4)
                     .monospacedDigit()
                 Text("people did today's whim.\nYou're never doing it alone.")
@@ -273,7 +273,7 @@ private struct FlowNames: View {
         WrapLayout(spacing: 10, lineSpacing: 6) {
             ForEach(Array(names.enumerated()), id: \.offset) { index, name in
                 Text(name)
-                    .font(.custom("Allo-Regular", size: index % 5 == 0 ? 30 : 24))
+                    .font(.custom("AlloWhimsDisplay-Regular", size: index % 5 == 0 ? 30 : 24))
                     .foregroundStyle(Palette.ink.opacity(index % 7 == 0 ? 0.85 : 0.22))
             }
         }

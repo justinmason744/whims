@@ -3,7 +3,7 @@ import WhimsCore
 import WhimsData
 import WhimsUI
 
-/// First run: why a whim is worth doing, in seven short steps, then today's whim. No account, no permissions.
+/// First run: why a whim is worth doing, in five short steps, then today's whim. No account, no permissions.
 ///
 /// Slow on purpose: each step's picture plays once when the step opens, and Next wakes up a
 /// beat later so people read before they tap.
@@ -15,23 +15,19 @@ struct OnboardingView: View {
     @State private var canAdvance = false
     @State private var info: InfoTopic?
     @State private var showingWidgetSteps = false
-    @State private var invite: URL?
-    private let steps = 7
-    private let inviteStep = 5
+    private let steps = 5
 
     var body: some View {
-        GeometryReader { proxy in
+        GeometryReader { _ in
             ZStack(alignment: .top) {
                 Ground()
                 Group {
                     switch step {
-                    case 0: WhatAWhimIs(height: proxy.size.height)
-                    case 1: OtherPeople(height: proxy.size.height)
-                    case 2: DayWithAWhim(height: proxy.size.height)
-                    case 3: Variety(height: proxy.size.height)
-                    case 4: TogetherStep(height: proxy.size.height)
-                    case 5: InviteFriendStep(height: proxy.size.height)
-                    default: AddWidget(height: proxy.size.height)
+                    case 0: WhatAWhimIs()
+                    case 1: OtherPeople()
+                    case 2: DayWithAWhim()
+                    case 3: TogetherStep()
+                    default: AddWidget()
                     }
                 }
                 .id(step)
@@ -96,19 +92,6 @@ struct OnboardingView: View {
                 Button { showingWidgetSteps = true } label: { primaryLabel("Add the widget") }
                     .buttonStyle(.glassProminent)
                     .foregroundStyle(.white)
-            } else if step == inviteStep, let invite {
-                ShareLink(item: invite, message: Text("Do a small kind thing with me every day on Whims.")) {
-                    primaryLabel("Invite a friend")
-                }
-                .buttonStyle(.glassProminent)
-                .foregroundStyle(.white)
-                .simultaneousGesture(TapGesture().onEnded {
-                    // The share sheet opens over the next step, so closing it lands you there.
-                    Task {
-                        try? await Task.sleep(for: .seconds(0.8))
-                        withAnimation(.easeInOut(duration: 0.6)) { step += 1 }
-                    }
-                })
             } else {
                 Button {
                     withAnimation(.easeInOut(duration: 0.6)) { step += 1 }
@@ -121,7 +104,6 @@ struct OnboardingView: View {
         .disabled(!canAdvance)
         .opacity(canAdvance ? 1 : 0.4)
         .padding(.bottom, 32)
-        .task { invite = await app.services.account.inviteLink() }
     }
 
     private func primaryLabel(_ title: String) -> some View {
@@ -148,133 +130,102 @@ private struct ProgressSegments: View {
 }
 
 /// The headline every research step shares, at the board's height (548 of 852).
-private struct Headline: View {
-    let text: String
-    let height: CGFloat
-
-    var body: some View {
-        Text(text)
-            .whimsType(.whim)
-            .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 32)
-            .frame(maxWidth: .infinity)
-            .padding(.top, height * 0.6)
-    }
-}
-
-/// change together in fixed slots, so nothing reflows.
+/// 1. "Every day, one small ___ that makes someone's day. Yours too." The word and its character
+/// change together, the word in a fixed slot so nothing reflows.
 private struct WhatAWhimIs: View {
-    let height: CGFloat
     @State private var index = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let words: [(String, Kind)] = [
-        ("dare", .stranger), ("hello", .reachOut), ("favor", .share), ("compliment", .sayIt), ("adventure", .wander)
+        ("hello", .reachOut), ("compliment", .sayIt), ("favor", .share), ("dare", .stranger), ("adventure", .wander)
     ]
 
     var body: some View {
         let (word, kind) = Self.words[index]
-        VStack(spacing: 0) {
-            (Text("A ") + Text("whim").foregroundStyle(Palette.ink) + Text(" is a small"))
-                .whimsType(.title1)
-                .foregroundStyle(Palette.ink.opacity(0.7))
+        StepLayout(design: CGSize(width: 260, height: 260)) {
             ZStack {
                 CharacterView(kind: kind, reveal: true)
                     .id(kind)
-                    .transition(.opacity.animation(.easeOut(duration: 0.16)))
+                    .transition(.blurFade)
             }
-            .frame(width: 200, height: 150)
-            .padding(.top, 14)
-            ZStack {
-                Text(word)
-                    .font(Allo.font(.medium, size: 30, relativeTo: .title))
-                    .tracking(-0.66)
-                    .foregroundStyle(Color(red: 0.02, green: 0.02, blue: 0.03))
-                    .id(word)
-                    .transition(.asymmetric(
-                        insertion: .offset(y: 14).combined(with: .opacity)
-                            .animation(.timingCurve(0.2, 0.9, 0.3, 1, duration: 0.36).delay(0.2)),
-                        removal: .offset(y: -14).combined(with: .opacity).animation(.timingCurve(0.5, 0, 0.75, 0, duration: 0.2))
-                    ))
+            .frame(width: 240, height: 240)
+        } words: {
+            VStack(spacing: 2) {
+                Text("Every day, one small")
+                    .whimsType(.title1)
+                    .foregroundStyle(Palette.ink.opacity(0.6))
+                ZStack {
+                    Text(word)
+                        .font(Allo.font(.medium, size: 34, relativeTo: .title))
+                        .tracking(-0.7)
+                        .id(word)
+                        .transition(.blurFade)
+                }
+                .frame(height: 48)
+                Text("that makes someone's day.\nYours too.")
+                    .whimsType(.title1)
+                    .foregroundStyle(Palette.ink.opacity(0.6))
             }
-            .frame(height: 56)
-            .clipped()
-            Text("that makes someone's day, including yours.")
-                .whimsType(.title1)
-                .foregroundStyle(Palette.ink.opacity(0.7))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
-                .padding(.top, 4)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, height * 0.25)
         .task {
             guard !reduceMotion else { return }
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(3.2))
-                index = (index + 1) % Self.words.count
+                try? await Task.sleep(for: .seconds(3.4))
+                withAnimation(.smooth(duration: 0.7)) { index = (index + 1) % Self.words.count }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("A whim is a small dare, hello, favor, compliment or adventure that makes someone's day, including yours.")
+        .accessibilityLabel("Every day, one small hello, compliment, favor, dare or adventure that makes someone's day. Yours too.")
     }
 }
 
-/// 2. You expect a shrug; they light up. Both pools grow in once.
+/// 2. Low on the left, what you picture: a shrug. Then, rising into place above it, what you get.
 private struct OtherPeople: View {
-    let height: CGFloat
     @State private var sparks = 0.0
 
     var body: some View {
-        ZStack(alignment: .top) {
-            GeometryReader { box in
-                let width = box.size.width
-                ZStack(alignment: .topLeading) {
+        StepLayout(design: CGSize(width: 340, height: 330)) {
+            ZStack(alignment: .topLeading) {
+                VStack(spacing: 10) {
                     ZStack {
                         PaintPool(Palette.greyPaint)
-                        CharacterView(kind: .sayIt, mood: .holding, grey: true, painted: false)
-                            .padding(26)
+                        CharacterView(kind: .sayIt, mood: .holding, grey: true, painted: false).padding(24)
                     }
-                    .frame(width: 120, height: 120)
-                    .offset(x: 6, y: 340 - 60 - 120)
-                    .growIn(0.3)
+                    .frame(width: 112, height: 112)
+                    Text("You picture a shrug.")
+                        .whimsType(.bodyMedium)
+                        .foregroundStyle(Palette.ink.opacity(0.5))
+                }
+                .frame(width: 150)
+                .offset(x: 0, y: 186)
+                .rise(0.3)
+                VStack(spacing: 10) {
                     ZStack {
                         PaintPool(Palette.ramp(for: .reachOut))
                         CharacterView(kind: .reachOut, mood: .done, painted: false).padding(12)
-                        InkSparks(grow: sparks).frame(width: 244, height: 244)
+                        InkSparks(grow: sparks).frame(width: 236, height: 236).opacity(sparks)
                     }
-                    .frame(width: 196, height: 196)
-                    .offset(x: width - 196 - 18, y: 340 - 52 - 196)
-                    .growIn(1.1, duration: 1.1)
-                    Text("You expect a shrug")
-                        .whimsType(.bodyMedium).fontWeight(.medium)
-                        .foregroundStyle(Palette.ink.opacity(0.55))
-                        .frame(width: 140)
-                        .offset(x: 0, y: 340 - 24)
-                        .growIn(0.5, duration: 0.6, from: 1, rise: 6)
-                    Text("They light up")
-                        .whimsType(.bodyMedium).fontWeight(.medium)
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 196)
-                        .offset(x: width - 196 - 18, y: 340 - 24)
-                        .growIn(1.6, duration: 0.6, from: 1, rise: 6)
+                    .frame(width: 188, height: 188)
+                    Text("You get a grin.")
+                        .whimsType(.bodyMedium)
                 }
+                .frame(width: 200)
+                .offset(x: 140, y: 0)
+                .rise(1.1, distance: 36)
             }
-            .padding(.horizontal, 20)
-            .visualBox(340, screen: height)
-            Headline(text: "People want to hear from you more than you think.", height: height)
+            .frame(width: 340, height: 330, alignment: .topLeading)
+        } words: {
+            StepHeadline(text: "People want to hear from you more than you think.")
         }
         .task {
-            try? await Task.sleep(for: .seconds(1.9))
-            withAnimation(.spring(duration: 0.6, bounce: 0.4)) { sparks = 1 }
+            try? await Task.sleep(for: .seconds(1.8))
+            withAnimation(.smooth(duration: 0.8)) { sparks = 1 }
         }
     }
 }
 
 /// 3. Two paths draw out from the left: a day with a whim climbs, a regular day sags.
 private struct DayWithAWhim: View {
-    let height: CGFloat
     @State private var drawn = 0.0
     @State private var ends = false
 
@@ -288,7 +239,7 @@ private struct DayWithAWhim: View {
     ]
 
     var body: some View {
-        ZStack(alignment: .top) {
+        StepLayout(design: CGSize(width: 353, height: 340)) {
             GeometryReader { box in
                 let size = box.size
                 ZStack(alignment: .topLeading) {
@@ -305,24 +256,23 @@ private struct DayWithAWhim: View {
                             .position(x: size.width * 0.84, y: size.height * 0.2)
                     }
                     Text("A day with a whim")
-                        .whimsType(.bodyMedium).fontWeight(.medium)
+                        .whimsType(.bodyMedium)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.trailing, 22)
                         .offset(y: size.height * 0.367)
                         .opacity(ends ? 1 : 0)
                     Text("A regular day")
-                        .whimsType(.bodyMedium).fontWeight(.medium)
-                        .foregroundStyle(Palette.ink.opacity(0.55))
+                        .whimsType(.bodyMedium)
+                        .foregroundStyle(Palette.ink.opacity(0.5))
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.trailing, 22)
                         .offset(y: size.height * 0.917)
                         .opacity(ends ? 1 : 0)
                 }
             }
-            .visualBox(360, screen: height)
-            Headline(text: "Small kind acts make your own day better, too.", height: height)
+        } words: {
+            StepHeadline(text: "Small kind acts make your own day better, too.")
         }
-        .foregroundStyle(Palette.ink)
         .task {
             try? await Task.sleep(for: .seconds(0.3))
             withAnimation(.timingCurve(0.33, 1, 0.68, 1, duration: 1.6)) { drawn = 1 }
@@ -332,75 +282,22 @@ private struct DayWithAWhim: View {
     }
 }
 
-/// 4. New characters step up one at a time; the same gift box, repeated, fades out step by step.
-private struct Variety: View {
-    let height: CGFloat
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            GeometryReader { box in
-                let unit = box.size.width / 353
-                ZStack(alignment: .topLeading) {
-                    ForEach(Array(Kind.allCases.enumerated()), id: \.offset) { index, kind in
-                        CharacterView(kind: kind, mood: index == 4 ? .done : .waiting)
-                            .frame(width: 70 * unit, height: 70 * unit)
-                            .offset(x: CGFloat(4 + index * 68) * unit, y: CGFloat(90 + (index % 2) * 10))
-                            .growIn(0.3 + Double(index) * 0.3, duration: 0.7, from: 0.8, rise: 14)
-                    }
-                    ForEach(0 ..< 5, id: \.self) { index in
-                        FadingGift(index: index)
-                            .frame(width: 70 * unit, height: 70 * unit)
-                            .offset(x: CGFloat(4 + index * 68) * unit, y: CGFloat(240 + index * 5))
-                    }
-                    Text("The same thing every day")
-                        .whimsType(.bodyMedium).fontWeight(.medium)
-                        .foregroundStyle(Palette.ink.opacity(0.55))
-                        .frame(maxWidth: .infinity)
-                        .offset(y: 326)
-                }
-            }
-            .padding(.horizontal, 20)
-            .visualBox(340, screen: height)
-            Headline(text: "Every morning, a new whim for everyone.", height: height)
-        }
-    }
-}
-
-private struct FadingGift: View {
-    let index: Int
-    @State private var faded = false
-
-    var body: some View {
-        CharacterView(kind: .share, painted: index <= 2)
-            .opacity(faded ? 1 - Double(index) * 0.2 : 1)
-            .task {
-                try? await Task.sleep(for: .seconds(0.6 + Double(index) * 0.3))
-                withAnimation(.easeOut(duration: 0.8)) { faded = true }
-            }
-    }
-}
-
-/// 6. The widget, on a real-looking phone held straight on.
+/// 5. The widget, on a real-looking phone held straight on, fading out at the bottom of the picture.
 private struct AddWidget: View {
-    let height: CGFloat
-    /// How much of the phone shows: less on short screens so the headline always fits.
-    private var phoneVisible: CGFloat { min(424, height * 0.52) }
-
     var body: some View {
-        ZStack(alignment: .top) {
-            // The top of the phone, fading into the ground before the headline.
+        StepLayout(design: CGSize(width: 320, height: 430)) {
             AngledPhone()
-                .padding(.horizontal, 40)
-                .frame(height: phoneVisible, alignment: .top)
+                .frame(width: 300, height: 613, alignment: .top)
+                .frame(width: 320, height: 430, alignment: .top)
                 .clipped()
                 .mask(LinearGradient(
-                    stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                    stops: [.init(color: .black, location: 0.72), .init(color: .clear, location: 1)],
                     startPoint: .top,
                     endPoint: .bottom
                 ))
-                .padding(.top, 42)
-                .growIn(0.2, duration: 1.2, from: 0.96, rise: 36)
-            Headline(text: "Keep your whim on your Home Screen.", height: (phoneVisible + 76) / 0.6)
+                .growIn(0.2, duration: 1.2, from: 0.97, rise: 24)
+        } words: {
+            StepHeadline(text: "Keep your whim on your Home Screen.")
         }
     }
 }
