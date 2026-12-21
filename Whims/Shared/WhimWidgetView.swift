@@ -20,12 +20,10 @@ struct WhimWidgetView: View {
     var friends: [String] = []
 
     var body: some View {
-        let ramp = Palette.ramp(for: whim.kind)
         ZStack(alignment: .topLeading) {
-            Color(white: 0.985)
-            WatercolorWash(ramp, seed: whim.text.count % 7 + 2)
-                .opacity(style == .day ? 0.5 : 0.7)
-            content(ramp)
+            // Text sits on white; the character's own paint is the only watercolor, so washes never stack.
+            Color.white
+            content
                 .padding(style == .medium ? 16 : 15)
         }
         .frame(width: style == .medium ? 364 : 170, height: 170)
@@ -33,58 +31,46 @@ struct WhimWidgetView: View {
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
-    @ViewBuilder private func content(_ ramp: Ramp) -> some View {
+    @ViewBuilder private var content: some View {
         switch style {
-        case .wash:
+        case .wash, .day:
             VStack(alignment: .leading, spacing: 0) {
-                CharacterView(kind: whim.kind, mood: .waiting, boils: false, painted: false)
-                    .frame(width: 58, height: 58)
-                    .offset(x: -8, y: -6)
+                HStack(alignment: .top) {
+                    CharacterView(kind: whim.kind, mood: .waiting, boils: false)
+                        .frame(width: 64, height: 64)
+                        .offset(x: -10, y: -10)
+                    Spacer()
+                    Text(weekday)
+                        .font(Allo.font(.regular, size: 12, relativeTo: .caption))
+                        .foregroundStyle(Palette.ink.opacity(0.45))
+                }
                 Spacer(minLength: 0)
                 Text(whim.text)
                     .font(Allo.font(.medium, size: 16, relativeTo: .headline))
                     .tracking(-0.3)
                     .lineLimit(3)
                     .minimumScaleFactor(0.85)
+                if style == .day { faces.padding(.top, 8) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        case .day:
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top) {
-                    Text(weekday)
-                        .font(Allo.font(.medium, size: 13, relativeTo: .caption))
-                        .foregroundStyle(Palette.ink.opacity(0.55))
-                    Spacer()
-                    CharacterView(kind: whim.kind, mood: .waiting, boils: false)
-                        .frame(width: 44, height: 44)
-                        .offset(x: 8, y: -10)
-                }
-                Text(whim.text)
-                    .font(Allo.font(.medium, size: 17, relativeTo: .headline))
-                    .tracking(-0.35)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.85)
-                    .offset(y: -12)
-                Spacer(minLength: 0)
-                faces
-            }
         case .medium:
-            HStack(spacing: 14) {
-                CharacterView(kind: whim.kind, mood: .waiting, boils: false, painted: false)
-                    .frame(width: 120, height: 120)
+            HStack(spacing: 10) {
+                CharacterView(kind: whim.kind, mood: .waiting, boils: false)
+                    .frame(width: 128, height: 128)
+                    .offset(x: -8)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(weekday)
-                        .font(Allo.font(.medium, size: 13, relativeTo: .caption))
-                        .foregroundStyle(Palette.ink.opacity(0.55))
+                        .font(Allo.font(.regular, size: 12, relativeTo: .caption))
+                        .foregroundStyle(Palette.ink.opacity(0.45))
                     Text(whim.text)
                         .font(Allo.font(.medium, size: 19, relativeTo: .headline))
                         .tracking(-0.4)
-                        .lineLimit(3)
-                    Spacer(minLength: 0)
-                    faces
+                        .lineLimit(4)
+                        .minimumScaleFactor(0.85)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(maxHeight: .infinity)
         }
     }
 
@@ -95,6 +81,7 @@ struct WhimWidgetView: View {
                     ForEach(friends.prefix(3), id: \.self) { name in
                         Image(name)
                             .resizable()
+                            .accessibilityHidden(true)
                             .scaledToFill()
                             .frame(width: 22, height: 22)
                             .clipShape(Circle())

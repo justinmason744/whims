@@ -22,14 +22,14 @@ struct InviteAfterFirst: View {
                     .offset(y: 26)
                 }
                 .padding(.top, 8)
-                Text("You did your first whim.").whimsType(.whim)
-                Text("Who would do tomorrow's with you? Friends see your notes once they've done the whim too.")
+                Text("Whims are better with a friend.").whimsType(.whim)
+                Text("You did your first one. Who would do tomorrow's with you?")
                     .whimsType(.bodyLarge)
                     .foregroundStyle(Palette.ink.opacity(0.7))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 12)
                 Button {} label: {
-                    Text("Send an invite").whimsType(.bodyLarge).foregroundStyle(.white)
+                    Text("Invite a friend").whimsType(.bodyLarge).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).frame(height: 40)
                 }
                 .buttonStyle(.glassProminent)

@@ -111,25 +111,18 @@ struct HomeScreenMock: View {
                         Image(systemName: "wifi")
                         Image(systemName: "battery.100")
                     }
+                    .accessibilityHidden(true)
                     .font(.system(size: 15, weight: .semibold))
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 38)
                 .padding(.top, 20)
-                HStack(alignment: .top, spacing: 0) {
-                    VStack(spacing: 6) {
-                        WhimWidgetView(whim: whim, style: .wash)
-                            .scaleEffect(164 / 170)
-                            .frame(width: 164, height: 164)
-                        label("Whims")
-                    }
-                    Spacer()
-                    VStack(spacing: 6) {
-                        softWidget
-                        label("Calendar")
-                    }
+                VStack(spacing: 6) {
+                    WhimWidgetView(whim: whim, style: .medium, weekday: WhimDay(now: .now).date.formatted(.dateTime.weekday(.wide)))
+                        .scaleEffect(352 / 364)
+                        .frame(width: 352, height: 164)
+                    label("Whims")
                 }
-                .padding(.horizontal, 26)
                 .padding(.top, 30)
                 LazyVGrid(columns: Array(repeating: GridItem(.fixed(64), spacing: 34), count: 4), spacing: 22) {
                     ForEach(Array(Self.tints.enumerated()), id: \.offset) { _, tint in
@@ -145,22 +138,6 @@ struct HomeScreenMock: View {
                 .padding(.top, 22)
             }
         }
-    }
-
-    private var softWidget: some View {
-        RoundedRectangle(cornerRadius: 23, style: .continuous)
-            .fill(.white)
-            .frame(width: 164, height: 164)
-            .overlay(alignment: .topLeading) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Capsule().fill(Color.red.opacity(0.75)).frame(width: 52, height: 8)
-                    Capsule().fill(Color.black.opacity(0.8)).frame(width: 34, height: 22)
-                    Spacer()
-                    Capsule().fill(Color.black.opacity(0.18)).frame(width: 110, height: 8)
-                }
-                .padding(16)
-                .blur(radius: 2.4)
-            }
     }
 
     private func label(_ text: String) -> some View {

@@ -9,7 +9,7 @@ enum Exploration: String, CaseIterable {
     case youConstellation, youPortrait, youScrapbook, youRibbon
     case crowdCount, crowdPostcards, crowdLive, crowdNames
     case inviteAfterFirst, inviteStep
-    case widgetWash, widgetDay, widgetMedium, widgetStep
+    case widgetWash, widgetDay, widgetMedium, widgetStep, together
 
     static var launched: Exploration? {
         UserDefaults.standard.string(forKey: "whims.explore").flatMap(Exploration.init(rawValue:))
@@ -33,6 +33,10 @@ struct ExplorationRoot: View {
         case .widgetWash: WidgetStage(style: .wash)
         case .widgetDay: WidgetStage(style: .day)
         case .widgetMedium: WidgetStage(style: .medium)
+        case .together:
+            GeometryReader { proxy in
+                OnboardingShell(step: 4) { TogetherStep(height: proxy.size.height) }
+            }
         case .widgetStep:
             OnboardingShell(step: 5, button: "Add the widget", secondary: "Not now", prominent: true) {
                 VStack(spacing: 10) {
@@ -42,7 +46,7 @@ struct ExplorationRoot: View {
                 .padding(.horizontal, 32)
                 .padding(.top, 500)
             }
-        case .inviteStep: OnboardingShell(step: 5, steps: 7, button: "Send an invite", secondary: "Later") { InviteStep() }
+        case .inviteStep: OnboardingShell(step: 5, steps: 7, button: "Invite a friend", secondary: "Later") { InviteStep() }
         }
     }
 }

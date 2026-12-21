@@ -26,7 +26,7 @@ struct OnboardingView: View {
                     case 1: OtherPeople(height: proxy.size.height)
                     case 2: DayWithAWhim(height: proxy.size.height)
                     case 3: Variety(height: proxy.size.height)
-                    case 4: Together(height: proxy.size.height)
+                    case 4: TogetherStep(height: proxy.size.height)
                     default: AddWidget(height: proxy.size.height)
                     }
                 }
@@ -365,79 +365,6 @@ private struct FadingGift: View {
                 try? await Task.sleep(for: .seconds(0.6 + Double(index) * 0.3))
                 withAnimation(.easeOut(duration: 0.8)) { faded = true }
             }
-    }
-}
-
-/// 5. Everyone, same whim: friends' faces and characters orbit today's character.
-private struct Together: View {
-    let height: CGFloat
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private struct Orbiter {
-        enum Face { case photo(String), character(Kind) }
-        let face: Face
-        let size: CGFloat
-        let angle: Double
-        let radiusX: CGFloat
-        let radiusY: CGFloat
-        let speed: Double
-    }
-
-    private static let orbiters: [Orbiter] = [
-        Orbiter(face: .photo("a_maya"), size: 52, angle: 0.1, radiusX: 112, radiusY: 104, speed: 1),
-        Orbiter(face: .character(.reachOut), size: 30, angle: 0.55, radiusX: 168, radiusY: 140, speed: 0.5),
-        Orbiter(face: .photo("a_jordan"), size: 40, angle: 1.0, radiusX: 150, radiusY: 132, speed: 1.2),
-        Orbiter(face: .character(.sayIt), size: 34, angle: 1.55, radiusX: 104, radiusY: 128, speed: 0.6),
-        Orbiter(face: .photo("a_sam"), size: 46, angle: 2.35, radiusX: 160, radiusY: 120, speed: 0.9),
-        Orbiter(face: .character(.share), size: 28, angle: 2.9, radiusX: 120, radiusY: 96, speed: 0.7),
-        Orbiter(face: .photo("a_priya"), size: 56, angle: 3.5, radiusX: 168, radiusY: 140, speed: 1.1),
-        Orbiter(face: .character(.wander), size: 32, angle: 4.2, radiusX: 130, radiusY: 140, speed: 0.5),
-        Orbiter(face: .photo("a_alex"), size: 38, angle: 4.75, radiusX: 108, radiusY: 116, speed: 0.8),
-        Orbiter(face: .character(.stranger), size: 30, angle: 5.5, radiusX: 164, radiusY: 134, speed: 0.6)
-    ]
-
-    var body: some View {
-        ZStack(alignment: .top) {
-            TimelineView(.animation(paused: reduceMotion)) { timeline in
-                let time = timeline.date.timeIntervalSinceReferenceDate
-                ZStack {
-                    ForEach(Array(Self.orbiters.enumerated()), id: \.offset) { index, orbiter in
-                        let angle = orbiter.angle + time * 0.12 * orbiter.speed
-                        face(orbiter)
-                            .offset(x: cos(angle) * orbiter.radiusX, y: sin(angle) * orbiter.radiusY * 0.92)
-                            .growIn(0.2 + Double(index) * 0.12, duration: 0.7, from: 0.3)
-                    }
-                    CharacterView(kind: .stranger, reveal: true, revealDelay: 0.2)
-                        .frame(width: 152, height: 112)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .visualBox(330, screen: height)
-            VStack(spacing: 10) {
-                Text("You're never doing it alone.")
-                    .whimsType(.whim)
-                Text("41,208 people did today's whim")
-                    .whimsType(.bodyMedium)
-                    .foregroundStyle(Palette.ink.opacity(0.62))
-            }
-            .multilineTextAlignment(.center)
-            .padding(.top, height * 0.62)
-        }
-        .foregroundStyle(Palette.ink)
-    }
-
-    @ViewBuilder private func face(_ orbiter: Orbiter) -> some View {
-        switch orbiter.face {
-        case let .photo(name):
-            FriendFace(size: orbiter.size) { Image(name).resizable().scaledToFill() }
-        case let .character(kind):
-            FriendFace(size: orbiter.size) {
-                ZStack {
-                    Color.white.opacity(0.5)
-                    CharacterView(kind: kind, mood: .done, boils: false).padding(2)
-                }
-            }
-        }
     }
 }
 

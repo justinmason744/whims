@@ -311,7 +311,21 @@ struct Seed {
         Day(back: 13, photo: true, line: true, feeling: .giddy),
         Day(back: 16, line: true, feeling: .relieved),
         Day(back: 18, photo: true, feeling: .lucky)
-    ]
+    ] + olderDays
+
+    /// About three more months before that: done on roughly two days in three, mostly with a feeling,
+    /// sometimes a line. Feelings lean giddy, then proud and relieved, so the all-time chart has a shape.
+    static let olderDays: [Day] = {
+        let feelings: [FeelingPreset] = [
+            .giddy, .proud, .giddy, .relieved, .brave, .giddy, .proud, .lucky,
+            .relieved, .giddy, .awkward, .proud, .brave, .giddy, .relieved, .lucky
+        ]
+        return (19 ... 110).compactMap { back in
+            guard (back * 37) % 100 < 68 else { return nil }
+            let feeling = (back * 13) % 9 == 0 ? nil : feelings[(back * 7) % feelings.count]
+            return Day(back: back, photo: back % 9 == 0, line: back % 4 == 0, feeling: feeling)
+        }
+    }()
 
     /// Friends: a busy week. Today Maya, Jordan, Leo and Nina shared notes and Sam is done with no note.
     static let friendEntries: [FriendEntry] = {

@@ -18,27 +18,43 @@ struct YouView: View {
     @State private var month = WhimDay(now: .now).firstOfMonth
     @State private var marks: [WhimDay: CalendarMark] = [:]
     @State private var hasRequests = false
+    @State private var view: YouMode = .calendar
+    @State private var entries: [YouList.Entry] = []
+    @State private var feelings: [(feeling: FeelingPreset, count: Int)] = []
+    @State private var firstEver: WhimDay?
     private let today = WhimDay(now: .now)
     /// Missed days start counting from your first done day.
-    private var firstDay: WhimDay { marks.keys.min() ?? today }
-
-    private func missedKind(on day: WhimDay) -> Kind? {
-        day >= firstDay ? services.schedule.dailyWhims(for: day).main.kind : nil
-    }
+    private var firstDay: WhimDay { firstEver ?? marks.keys.min() ?? today }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xLarge) {
+                VStack(alignment: .leading, spacing: Spacing.large) {
                     HStack(spacing: Spacing.small) {
                         FriendFace(size: 48) { RefImage(ref: me.avatar) }
                         Text(me.name).whimsType(.title1)
                     }
-                    MonthCalendar(
-                        month: $month, today: today, marks: marks,
-                        missedKind: missedKind(on:)
-                    ) { path.append(.day($0)) }
+                    FeelingsSummary(counts: feelings)
+                        .padding(.top, Spacing.xSmall)
+                    Picker("View", selection: $view.animation(.easeOut(duration: 0.15))) {
+                        Text("Calendar").tag(YouMode.calendar)
+                        Text("List").tag(YouMode.list)
+                    }
+                    .pickerStyle(.segmented)
+                    .controlSize(.large)
+                    Group {
+                        switch view {
+                        case .calendar:
+                            ConstellationCalendar(month: $month, today: today, marks: marks, firstDay: firstDay) {
+                                path.append(.day($0))
+                            }
+                        case .list:
+                            YouList(entries: entries) { path.append(.day($0)) }
+                        }
+                    }
+                    .transition(.opacity)
                 }
+                .padding(.bottom, Spacing.xxLarge)
                 .padding(.horizontal, Spacing.medium)
                 .foregroundStyle(Palette.ink)
             }
@@ -68,8 +84,13 @@ struct YouView: View {
             }
         }
         .task(id: month) { await load() }
+        .task { await loadAllTime() }
+        .sensoryFeedback(.selection, trigger: view)
         .onChange(of: path) { _, new in
-            if new.isEmpty { Task { await load() } }
+            if new.isEmpty { Task {
+                await load()
+                await loadAllTime()
+            } }
         }
     }
 
@@ -81,6 +102,26 @@ struct YouView: View {
             let kind = services.schedule.whim(id: record.done.whimID)?.kind ?? .stranger
             return (record.day, CalendarMark(photo: record.note?.photo, kind: kind, feeling: record.note?.feeling?.face))
         })
+    }
+}
+
+enum YouMode: Hashable { case calendar, list }
+
+extension YouView {
+    /// Everything you've done, for the feelings bar and the list.
+    func loadAllTime() async {
+        let records = await services.days.records(from: today.advanced(by: -730), through: today)
+        let sorted = records.sorted { $0.day > $1.day }
+        entries = sorted.compactMap { record in
+            services.schedule.whim(id: record.done.whimID).map { YouList.Entry(record: record, whim: $0) }
+        }
+        firstEver = records.map(\.day).min()
+        var tally: [FeelingPreset: Int] = [:]
+        for record in records {
+            if let face = record.note?.feeling?.face { tally[face, default: 0] += 1 }
+        }
+        feelings = tally.map { (feeling: $0.key, count: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.feeling.rawValue < $1.feeling.rawValue }
     }
 }
 

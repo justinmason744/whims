@@ -116,6 +116,28 @@ final class TourTests: XCTestCase {
     }
 
     @MainActor
+    func testYouPageTour() {
+        for style in ["faces", "inline", "legend", "sentence"] {
+            app = XCUIApplication()
+            app.launchArguments += ["-whims.onboarded", "YES", "-whims.feelingsKey", style]
+            app.launch()
+            app.tabBars.buttons["You"].tap()
+            shot("40-you-\(style)", after: 3)
+            if style == "faces" {
+                app.buttons["List"].firstMatch.tap()
+                shot("41-you-list-pop", after: 0.25)
+                shot("41-you-list", after: 1.5)
+                app.swipeUp()
+                shot("41-you-list-2", after: 1.5)
+                app.swipeDown()
+                app.buttons["Calendar"].firstMatch.tap()
+                shot("42-you-calendar-pop", after: 0.2)
+            }
+            app.terminate()
+        }
+    }
+
+    @MainActor
     func testYouTour() {
         app = XCUIApplication()
         app.launchArguments += ["-whims.onboarded", "YES"]
