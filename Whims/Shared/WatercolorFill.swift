@@ -49,10 +49,11 @@ struct WatercolorFill: View {
     }
 
     private static let washes: [Wash] = [
-        Wash(x: 0.5, y: 0.62, scale: 1.5, angle: 0, tone: 0, alpha: 0.85),
-        Wash(x: 0.2, y: 0.95, scale: 0.7, angle: -18, tone: 1, alpha: 0.4),
-        Wash(x: 0.85, y: 0.2, scale: 0.55, angle: 24, tone: 1, alpha: 0.3),
-        Wash(x: 0.55, y: 1.0, scale: 0.4, angle: 8, tone: 2, alpha: 0.16)
+        // A tint of the whim's paint over paper, not a flood of it.
+        Wash(x: 0.5, y: 0.7, scale: 1.4, angle: 0, tone: 0, alpha: 0.42),
+        Wash(x: 0.15, y: 1.0, scale: 0.6, angle: -18, tone: 1, alpha: 0.22),
+        Wash(x: 0.9, y: 0.12, scale: 0.45, angle: 24, tone: 1, alpha: 0.14),
+        Wash(x: 0.55, y: 1.02, scale: 0.36, angle: 8, tone: 2, alpha: 0.08)
     ]
 
     private func color(_ tone: Int) -> Color {

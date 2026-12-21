@@ -42,7 +42,18 @@ enum CharacterRenderer {
         let step = max(1, Int((Double(outline.count) / 16).rounded()))
         let sparse = outline.enumerated().filter { $0.offset % step == 0 }.map(\.element)
         if outlineIn < 1 {
-            pen.line(Array(sparse.prefix(max(2, Int((Double(sparse.count) * outlineIn).rounded(.up))))), width: width)
+            // Glide, don't step: whole points up to the pen's position, then a point part-way
+            // along the next segment, so the line grows smoothly at any frame rate.
+            let ring = sparse + [sparse[0]]
+            let along = Double(ring.count - 1) * outlineIn
+            let whole = Int(along)
+            let part = CGFloat(along - Double(whole))
+            var drawn = Array(ring.prefix(whole + 1))
+            if whole + 1 < ring.count {
+                let from = ring[whole], to = ring[whole + 1]
+                drawn.append(CGPoint(x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part))
+            }
+            if drawn.count >= 2 { pen.line(drawn, width: width) }
             return
         }
         pen.mark(sparse, closed: true, width: width)

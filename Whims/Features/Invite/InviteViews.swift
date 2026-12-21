@@ -7,7 +7,6 @@ import WhimsUI
 /// and the button say the same thing, so it reads even if the line in between is skipped.
 struct InviteSheet: View {
     let whim: Whim?
-    @Environment(\.dismiss) private var dismiss
     @Environment(AppModel.self) private var app
     @State private var link: URL?
 
@@ -28,27 +27,21 @@ struct InviteSheet: View {
                 .whimsType(.bodyLarge)
                 .foregroundStyle(Palette.ink.opacity(0.6))
                 .padding(.horizontal, Spacing.small)
-            Spacer(minLength: 0)
+                .fixedSize(horizontal: false, vertical: true)
             ShareLink(item: link ?? URL(string: "https://whims.app")!, message: Text("Do a small kind thing with me every day on Whims.")) {
-                Text("Invite a friend").whimsType(.bodyLarge).frame(maxWidth: .infinity).frame(height: 40)
+                Text("Invite a friend").font(Allo.font(.medium, size: 18, relativeTo: .body)).frame(maxWidth: .infinity).frame(height: 44)
             }
             .buttonStyle(.glassProminent)
             .controlSize(.large)
             .foregroundStyle(.white)
+            .padding(.top, Spacing.small)
         }
         .multilineTextAlignment(.center)
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, 24)
-        .padding(.bottom, 12)
-        .overlay(alignment: .topTrailing) {
-            Button("Close", systemImage: "xmark") { dismiss() }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .padding(16)
-        }
-        .presentationDetents([.height(410)])
-        .presentationBackground(.regularMaterial)
+        .padding(.bottom, 8)
+        // A small invitation, not a task: drag it away, no close button.
+        .fitSheet()
         .task { link = await app.services.account.inviteLink() }
     }
 

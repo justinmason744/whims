@@ -11,13 +11,13 @@ struct SignInSheet: View {
     var body: some View {
         VStack(spacing: Spacing.large) {
             CharacterView(kind: .reachOut, mood: .done, reveal: true, revealDelay: 0.35)
-                .frame(width: 96, height: 80)
-                .padding(.top, Spacing.large)
+                .frame(width: 150, height: 130)
+                .padding(.top, Spacing.medium)
             VStack(spacing: Spacing.small) {
                 Text("Let friends see your notes")
-                    .whimsType(.title2)
+                    .whimsType(.whim)
                     .multilineTextAlignment(.center)
-                Text("Right now your notes are only on this phone.")
+                Text("It takes one tap, and your days stay safe if you switch phones.")
                     .whimsType(.bodyMedium)
                     .foregroundStyle(Palette.ink.opacity(0.65))
                     .multilineTextAlignment(.center)
@@ -29,9 +29,9 @@ struct SignInSheet: View {
                     signIn(.apple)
                 } label: {
                     Label("Continue with Apple", systemImage: "apple.logo")
-                        .whimsType(.bodyLarge)
+                        .font(Allo.font(.medium, size: 18, relativeTo: .body))
                         .frame(maxWidth: .infinity)
-                        .frame(height: 30)
+                        .frame(height: 44)
                 }
                 .buttonStyle(.glassProminent)
                 .tint(Palette.ink)
@@ -45,14 +45,14 @@ struct SignInSheet: View {
                             .frame(width: 18, height: 18)
                             .accessibilityHidden(true)
                         Text("Continue with Google")
-                            .whimsType(.bodyLarge)
+                            .font(Allo.font(.medium, size: 18, relativeTo: .body))
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 30)
+                    .frame(height: 44)
                 }
                 .buttonStyle(.glass)
                 .foregroundStyle(Palette.ink)
-                Button("Not now, keep it on this phone") { dismiss() }
+                Button("Not now") { dismiss() }
                     .whimsType(.bodyMedium)
                     .foregroundStyle(Palette.ink.opacity(0.6))
                     .padding(.top, Spacing.xxSmall)
@@ -60,9 +60,8 @@ struct SignInSheet: View {
             .controlSize(.large)
         }
         .padding(.horizontal, Spacing.xLarge)
-        .presentationDetents([.height(500)])
-        .presentationBackground(.regularMaterial)
-        .presentationDragIndicator(.visible)
+        .padding(.bottom, Spacing.small)
+        .fitSheet()
     }
 
     private func signIn(_ provider: SignInProvider) {

@@ -28,22 +28,12 @@ struct TodayView: View {
             }
             .animation(.easeInOut(duration: 0.6), value: model.isDone)
             .toolbar {
-                // The date, until you scroll past a day's whim; then that whim, in full.
+                // The date, centered in the bar. The whim you've scrolled into floats just under it.
                 ToolbarItem(placement: .principal) {
-                    ZStack {
-                        if let pinned {
-                            PinnedWhimTitle(pinned: pinned)
-                                .padding(.bottom, 4)
-                                .id(pinned.id)
-                                .transition(.blurFade)
-                        } else {
-                            Text(model.today?.day.longTitle ?? "")
-                                .font(FeedType.whim)
-                                .transition(.blurFade)
-                        }
-                    }
-                    .frame(width: 260, height: 40)
-                    .animation(.smooth(duration: 0.45), value: pinned)
+                    Text(model.today?.day.longTitle ?? "")
+                        .font(FeedType.whim)
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 220)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Your code", systemImage: "qrcode") { model.sheet = .code }
@@ -84,6 +74,7 @@ private struct TodayOpenView: View {
     @State private var page: Int? = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var wind: CGFloat = 0
     private var current: Int { page ?? 0 }
     private var isLocked: Bool { current == 2 }
 
@@ -91,17 +82,29 @@ private struct TodayOpenView: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             ZStack(alignment: .top) {
-                OrbitFaces(people: model.friendDays.map(\.person))
+                OrbitFaces(people: model.friendDays.map(\.person), wind: wind, hold: model.holdProgress)
                     .frame(height: 220)
                     .opacity(isLocked ? 0 : 1)
                     .animation(.smooth(duration: 0.4), value: isLocked)
                 // Native paging: the swipe follows your finger and settles on a page.
                 ScrollView(.horizontal) {
                     HStack(spacing: 0) {
-                        WhimPage(whim: today.daily.main, isCurrent: current == 0, mood: mood, blooming: model.blooming)
-                            .id(0)
-                        WhimPage(whim: today.daily.other, isCurrent: current == 1, mood: mood, blooming: model.blooming)
-                            .id(1)
+                        WhimPage(
+                            whim: today.daily.main,
+                            isCurrent: current == 0,
+                            mood: mood,
+                            hold: model.holdProgress,
+                            blooming: model.blooming
+                        )
+                        .id(0)
+                        WhimPage(
+                            whim: today.daily.other,
+                            isCurrent: current == 1,
+                            mood: mood,
+                            hold: model.holdProgress,
+                            blooming: model.blooming
+                        )
+                        .id(1)
                         LockedPage(isCurrent: current == 2, unlock: model.nextUnlock)
                             .id(2)
                     }
@@ -110,6 +113,14 @@ private struct TodayOpenView: View {
                 .scrollTargetBehavior(.paging)
                 .scrollIndicators(.hidden)
                 .scrollPosition(id: $page)
+                // How far the swipe is between pages, -0.5...0.5: the friends feel it go past.
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    let width = max(1, geometry.containerSize.width)
+                    let pages = geometry.contentOffset.x / width
+                    return pages - pages.rounded()
+                } action: { _, new in
+                    wind = new
+                }
                 .padding(.top, 40)
                 PageDots(count: 3, selected: current)
                     .padding(.top, 40 + 160 + 28 + 100 + 18)
@@ -158,27 +169,6 @@ struct PinnedWhim: Hashable, Identifiable {
     let label: String
     let whim: Whim
     var id: String { label + whim.id.rawValue }
-}
-
-/// The pinned whim in the bar: its character and the whole whim, on up to two lines.
-private struct PinnedWhimTitle: View {
-    let pinned: PinnedWhim
-
-    var body: some View {
-        HStack(spacing: 6) {
-            CharacterView(kind: pinned.whim.kind, mood: .done, boils: false)
-                .frame(width: 30, height: 30)
-            Text(pinned.whim.text)
-                .font(FeedType.meta(.medium))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.85)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: 252)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(pinned.label): \(pinned.whim.text)")
-    }
 }
 
 private struct SectionTop: Equatable {
@@ -230,7 +220,18 @@ private struct TodayDoneView: View {
             .padding(.bottom, 80)
         }
         .coordinateSpace(name: "feed")
-        .scrollEdgeEffectStyle(.hard, for: .top)
+        .scrollEdgeEffectStyle(.soft, for: .top)
+        .overlay(alignment: .top) {
+            ZStack {
+                if let pinned {
+                    PinnedWhimTitle(pinned: pinned)
+                        .id(pinned.id)
+                        .transition(.blurFade)
+                }
+            }
+            .animation(.smooth(duration: 0.45), value: pinned)
+            .allowsHitTesting(false)
+        }
         .overlay(alignment: .top) {
             // A wash of the ground under the bar, so posts fade out before they reach the pinned whim.
             GeometryReader { proxy in

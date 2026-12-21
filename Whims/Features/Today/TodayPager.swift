@@ -8,12 +8,16 @@ struct WhimPage: View {
     let whim: Whim
     let isCurrent: Bool
     let mood: CharacterView.Mood
+    var hold: Double = 0
     let blooming: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 28) {
             CharacterView(kind: whim.kind, mood: mood, reveal: isCurrent)
+                // Swells smoothly with the hold instead of only snapping between poses.
+                .scaleEffect(1 + hold * 0.08)
+                .animation(.smooth(duration: 0.3), value: hold)
                 .frame(width: 190, height: 160)
                 .opacity(isCurrent ? 1 : 0)
                 .scaleEffect(blooming && !reduceMotion ? 1.18 : 1)
@@ -89,6 +93,10 @@ struct PageDots: View {
 /// Friends who are done today drift around the character, above the whim. Never over text.
 struct OrbitFaces: View {
     let people: [Person]
+    /// The pager's swipe, -0.5...0.5 between pages: faces get blown the other way and spring back.
+    var wind: CGFloat = 0
+    /// The hold, 0...1: faces lean in toward the character as it fills.
+    var hold: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Centers relative to the top-center of a 220-tall band that holds only the character.
@@ -97,15 +105,22 @@ struct OrbitFaces: View {
     ]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+        TimelineView(.animation(paused: reduceMotion)) { context in
             let time = context.date.timeIntervalSinceReferenceDate
             ZStack(alignment: .top) {
                 Color.clear
                 ForEach(Array(people.prefix(4).enumerated()), id: \.element.id) { index, person in
                     let (x, y, size) = slots[index]
                     let drift = reduceMotion ? 0 : CGFloat(sin(time / 3 + Double(index) * 1.7)) * 5
+                    let bob = reduceMotion ? 0 : CGFloat(cos(time / 3.4 + Double(index))) * 4
+                    // Smaller faces are lighter and get blown further.
+                    let gust = reduceMotion ? 0 : -wind * (150 - size * 1.6)
+                    let lean = reduceMotion ? 0 : CGFloat(hold) * -x * 0.12
                     FriendFace(size: size) { RefImage(ref: person.avatar) }
-                        .offset(x: x + drift, y: y + CGFloat(cos(time / 3.4 + Double(index))) * (reduceMotion ? 0 : 4))
+                        .rotationEffect(.degrees(Double(-wind) * 22))
+                        .offset(x: x + drift + gust + lean, y: y + bob)
+                        .animation(.spring(response: 0.55, dampingFraction: 0.55).delay(Double(index) * 0.03), value: wind)
+                        .animation(.smooth(duration: 0.4), value: hold)
                         .accessibilityLabel("\(person.name) did it")
                 }
             }
@@ -140,5 +155,39 @@ struct Bloom: View {
             withAnimation(Motion.holdBloom.animation(reduceMotion: reduceMotion)) { grown = true }
         }
         .transition(.opacity.animation(.easeOut(duration: 0.5)))
+    }
+}
+
+/// The whim you've scrolled into, floating under the bar on a wash of the ground: its character and
+/// the whole whim, centered, so you always know what the notes below are about.
+struct PinnedWhimTitle: View {
+    let pinned: PinnedWhim
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CharacterView(kind: pinned.whim.kind, mood: .done, boils: false)
+                .frame(width: 40, height: 40)
+            Text(pinned.whim.text)
+                .font(FeedType.whim)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, Spacing.xLarge)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 22)
+        .padding(.bottom, 12)
+        .background {
+            // Solid behind the words, then a short fade into the feed below them.
+            VStack(spacing: 0) {
+                Color(white: 0.975)
+                LinearGradient(colors: [Color(white: 0.975), Color(white: 0.975).opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+            }
+            .padding(.top, -60)
+            .padding(.bottom, -28)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(pinned.label): \(pinned.whim.text)")
     }
 }

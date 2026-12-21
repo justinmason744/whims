@@ -19,9 +19,11 @@ struct FirstWhimSplash: View {
                     .foregroundStyle(Palette.inkSecondary)
                     .opacity(phase >= 1 ? 1 : 0)
                     .padding(.bottom, 20)
-                CharacterView(kind: whim.kind, reveal: phase >= 2)
-                    .frame(width: 200, height: 160)
-                    .opacity(phase >= 2 ? 1 : 0)
+                // Bigger, and drawn in place: no fade fighting the line as it draws.
+                ZStack {
+                    if phase >= 2 { CharacterView(kind: whim.kind, reveal: true) }
+                }
+                .frame(width: 260, height: 220)
                 Text(whim.text)
                     .whimsType(.whim)
                     .multilineTextAlignment(.center)
@@ -36,7 +38,7 @@ struct FirstWhimSplash: View {
                     .scaleEffect(phase >= 4 ? 1 : 0.92)
                     .padding(.bottom, 120)
             }
-            .padding(.top, 180)
+            .padding(.top, 150)
             .foregroundStyle(Palette.ink)
         }
         .task {

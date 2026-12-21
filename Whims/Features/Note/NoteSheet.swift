@@ -207,7 +207,7 @@ private struct PhotoSlot: View {
     }
 }
 
-/// The six preset feelings, then "Something else" to make your own. Tapping the selected one clears it.
+/// "Draw one" to make your own first, then the six preset feelings. Tapping the selected one clears it.
 private struct FeelingPicker: View {
     @Binding var selection: Feeling?
     let kind: Kind
@@ -216,26 +216,6 @@ private struct FeelingPicker: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.xSmall) {
-                ForEach(FeelingPreset.allCases, id: \.self) { preset in
-                    let isOn = selection == .preset(preset)
-                    Button {
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
-                            selection = isOn ? nil : .preset(preset)
-                        }
-                    } label: {
-                        VStack(spacing: Spacing.xxSmall) {
-                            CharacterView(kind: kind, feeling: preset, boils: isOn)
-                                .frame(width: 52, height: 52)
-                                .scaleEffect(isOn ? 1.15 : 1)
-                            Text(preset.rawValue.capitalized)
-                                .whimsType(.caption)
-                                .fontWeight(isOn ? .medium : .regular)
-                        }
-                        .frame(width: 66)
-                        .opacity(isDimmed(preset: preset) ? 0.4 : 1)
-                    }
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
                 Button(action: onCustom) {
                     VStack(spacing: Spacing.xxSmall) {
                         ZStack {
@@ -245,16 +225,36 @@ private struct FeelingPicker: View {
                                 Circle()
                                     .fill(Palette.ink.opacity(0.06))
                                     .padding(6)
-                                Image(systemName: "plus").font(.system(size: 15)).accessibilityHidden(true)
+                                Image(systemName: "plus").font(.system(size: 18)).accessibilityHidden(true)
                             }
                         }
-                        .frame(width: 52, height: 52)
-                        Text(customName ?? "Something else")
+                        .frame(width: 68, height: 68)
+                        Text(customName ?? "Draw one")
                             .whimsType(.caption)
                             .lineLimit(1)
                     }
-                    .frame(width: 66)
+                    .frame(width: 78)
                     .opacity(isDimmed(custom: true) ? 0.4 : 1)
+                }
+                ForEach(FeelingPreset.allCases, id: \.self) { preset in
+                    let isOn = selection == .preset(preset)
+                    Button {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
+                            selection = isOn ? nil : .preset(preset)
+                        }
+                    } label: {
+                        VStack(spacing: Spacing.xxSmall) {
+                            CharacterView(kind: kind, feeling: preset, boils: isOn)
+                                .frame(width: 68, height: 68)
+                                .scaleEffect(isOn ? 1.12 : 1)
+                            Text(preset.rawValue.capitalized)
+                                .whimsType(.caption)
+                                .fontWeight(isOn ? .medium : .regular)
+                        }
+                        .frame(width: 78)
+                        .opacity(isDimmed(preset: preset) ? 0.4 : 1)
+                    }
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
             .padding(.vertical, Spacing.xSmall)

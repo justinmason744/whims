@@ -48,7 +48,7 @@ final class TourTests: XCTestCase {
         shot("04d-audience", after: 1.5)
         app.buttons["Save note"].firstMatch.tap()
         shot("04e-after-save", after: 2.5)
-        let notNow = app.buttons["Not now, keep it on this phone"]
+        let notNow = app.buttons["Not now"]
         if notNow.waitForExistence(timeout: 4) {
             shot("05-sign-in", after: 1.2)
             notNow.tap()
@@ -117,10 +117,7 @@ final class TourTests: XCTestCase {
         hold.press(forDuration: 2.2)
         _ = app.navigationBars["Add a note"].waitForExistence(timeout: 6)
         Thread.sleep(forTimeInterval: 1)
-        let custom = app.buttons["Something else"].firstMatch
-        app.buttons["Proud"].firstMatch.swipeLeft(velocity: .fast)
-        app.buttons["Awkward"].firstMatch.swipeLeft(velocity: .fast)
-        Thread.sleep(forTimeInterval: 1)
+        let custom = app.buttons["Draw one"].firstMatch
         custom.tap()
         _ = app.navigationBars["Draw a feeling"].waitForExistence(timeout: 4)
         shot("20-custom-face", after: 1.5)

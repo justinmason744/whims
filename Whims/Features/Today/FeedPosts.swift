@@ -157,22 +157,34 @@ struct DidItRow: View {
     var showsName = true
 
     var body: some View {
-        // Status only, so nothing sits at the trailing edge where hearts live: the feeling rides next to the time.
-        HStack(alignment: .center, spacing: 10) {
+        // Says what they did, in the whim's own words: "Sam complimented a stranger."
+        HStack(alignment: .top, spacing: 10) {
             FriendFace(size: 36) { RefImage(ref: friendDay.person.avatar) }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(showsName ? "\(friendDay.person.firstName) did it too" : "Did it").font(FeedType.meta(.medium))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(sentence)
+                    .font(FeedType.meta(.medium))
                     .foregroundStyle(Palette.ink)
-                Text(friendDay.done.at.relative()).font(FeedType.meta()).foregroundStyle(Palette.ink.opacity(0.4))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    Text(friendDay.done.at.relative()).foregroundStyle(Palette.ink.opacity(0.4))
+                    if let feeling = friendDay.note?.feeling {
+                        CharacterView(kind: whim?.kind ?? .stranger, wearing: feeling, boils: false)
+                            .frame(width: 22, height: 22)
+                            .accessibilityHidden(true)
+                        Text("Feeling \(feeling.name)").foregroundStyle(Palette.ink.opacity(0.55))
+                    }
+                }
+                .font(FeedType.meta())
             }
-            .lineLimit(1)
-            if let feeling = friendDay.note?.feeling {
-                CharacterView(kind: whim?.kind ?? .stranger, wearing: feeling, boils: false)
-                    .frame(width: 26, height: 26)
-                    .accessibilityLabel("Feeling \(feeling.name)")
-            }
+            .padding(.top, 8)
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 40)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sentence: String {
+        let did = whim.flatMap { $0.done.isEmpty ? nil : $0.done } ?? "did the whim"
+        let line = showsName ? "\(friendDay.person.firstName) \(did)" : did.prefix(1).uppercased() + did.dropFirst()
+        return line + "."
     }
 }

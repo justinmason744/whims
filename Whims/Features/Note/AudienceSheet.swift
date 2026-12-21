@@ -24,9 +24,9 @@ struct AudienceSheet: View {
                 onSave(choice)
             } label: {
                 Text("Save note")
-                    .whimsType(.bodyLarge)
+                    .font(Allo.font(.medium, size: 18, relativeTo: .body))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 30)
+                    .frame(height: 44)
             }
             .buttonStyle(.glassProminent)
             .tint(Palette.ink)
@@ -36,9 +36,8 @@ struct AudienceSheet: View {
         }
         .padding(.horizontal, Spacing.xLarge)
         .padding(.top, Spacing.large)
-        .presentationDetents([.height(372)])
-        .presentationBackground(Color(white: 0.985))
-        .presentationDragIndicator(.visible)
+        .padding(.bottom, Spacing.small)
+        .fitSheet()
         .sensoryFeedback(.selection, trigger: choice)
     }
 
@@ -60,18 +59,18 @@ struct AudienceSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
-                    .foregroundStyle(isOn ? Palette.ink : Palette.ink.opacity(0.25))
-                    .accessibilityHidden(true)
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, Spacing.medium)
             .padding(.vertical, 14)
-            .background(.white, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+            // The outline alone marks the choice: no radio circles.
+            .background(
+                Color.white.opacity(isOn ? 0.8 : 0.35),
+                in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+            )
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                    .strokeBorder(Palette.ink.opacity(isOn ? 0.9 : 0.08), lineWidth: isOn ? 1.5 : 1)
+                    .strokeBorder(Palette.ink.opacity(isOn ? 0.9 : 0), lineWidth: 1.5)
             }
         }
         .buttonStyle(.plain)
