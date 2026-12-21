@@ -56,6 +56,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "8B857535665805E47B8D9E67"
+               BuildableName = "WhimsFlowTests.xctest"
+               BlueprintName = "WhimsFlowTests"
+               ReferencedContainer = "container:Whims.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "WhimsUITests"
                BuildableName = "WhimsUITests"
                BlueprintName = "WhimsUITests"

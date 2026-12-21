@@ -10,7 +10,7 @@ struct FakeBackendTests {
         let backend = await FakeBackend.seededReady(today: today)
         #expect(await backend.record(for: today) == nil)
         #expect(await backend.records(from: today.advanced(by: -30), through: today).count > 5)
-        #expect(await backend.friendDays(on: today).count == 3)
+        #expect(await backend.friendDays(on: today).count == 5)
         #expect(await backend.requests().count == 1)
     }
 

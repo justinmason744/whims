@@ -108,9 +108,8 @@ public struct HoldToConfirm: View {
         guard pressing else { return }
         pressing = false
         holdTask?.cancel()
-        if progress < 1 {
-            withAnimation(.easeOut(duration: 0.3)) { progress = 0 }
-        }
+        // The fill's model value is already 1 while it animates up, so always drain on an early release.
+        withAnimation(.easeOut(duration: 0.35)) { progress = 0 }
     }
 
     private func finish() {

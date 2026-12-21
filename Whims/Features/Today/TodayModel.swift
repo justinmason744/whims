@@ -18,7 +18,9 @@ final class TodayModel {
 
     private(set) var today: Today?
     private(set) var friendDays: [FriendDay] = []
-    private(set) var me: Person = FakeBackend.alex
+    /// The six days before today, newest first, for the feed under today.
+    private(set) var pastDays: [FeedDay] = []
+    private(set) var me: Person = FakeBackend.justin
     private(set) var defaultAudience: Audience?
     private(set) var dailyWhimMinute = 8 * 60
     var sheet: Sheet?
@@ -40,6 +42,27 @@ final class TodayModel {
         defaultAudience = account.defaultAudience
         dailyWhimMinute = account.notifications.dailyWhimMinute
         friendDays = await (try? services.friends.friendDays(on: day)) ?? []
+        var past: [FeedDay] = []
+        for back in 1 ... 6 {
+            let earlier = day.advanced(by: -back)
+            let friends = await (try? services.friends.friendDays(on: earlier)) ?? []
+            await past.append(FeedDay(
+                day: earlier,
+                whim: services.schedule.dailyWhims(for: earlier).main,
+                mine: services.days.record(for: earlier),
+                friends: friends.sorted { $0.done.at > $1.done.at }
+            ))
+        }
+        pastDays = past
+    }
+
+    func whimByID(_ id: Whim.ID) -> Whim? {
+        services?.schedule.whim(id: id)
+    }
+
+    /// The whim a friend did (the day's main whim or its other one).
+    func whim(for friendDay: FriendDay) -> Whim? {
+        services?.schedule.whim(id: friendDay.done.whimID)
     }
 
     // MARK: Derived
@@ -117,7 +140,14 @@ final class TodayModel {
     }
 
     func toggleNice(_ friendDay: FriendDay) async {
-        guard let index = friendDays.firstIndex(where: { $0.id == friendDay.id }), let services else { return }
+        guard let services else { return }
+        if let pastIndex = pastDays.firstIndex(where: { $0.friends.contains { $0.id == friendDay.id } }),
+           let index = pastDays[pastIndex].friends.firstIndex(where: { $0.id == friendDay.id }) {
+            pastDays[pastIndex].friends[index].isNicedByMe.toggle()
+            try? await services.friends.nice(friendDay.id, on: pastDays[pastIndex].friends[index].isNicedByMe)
+            return
+        }
+        guard let index = friendDays.firstIndex(where: { $0.id == friendDay.id }) else { return }
         friendDays[index].isNicedByMe.toggle()
         try? await services.friends.nice(friendDay.id, on: friendDays[index].isNicedByMe)
     }
@@ -153,4 +183,16 @@ final class TodayModel {
     func signIn(with provider: SignInProvider) async {
         try? await services?.account.signIn(with: provider)
     }
+}
+
+/// One earlier day in the feed: its whim, your record and friends who did it.
+struct FeedDay: Identifiable {
+    let day: WhimDay
+    let whim: Whim
+    let mine: DayRecord?
+    var friends: [FriendDay]
+
+    var id: WhimDay { day }
+    /// You read friends' notes only from days you did the whim too (ADR 0002, extended to the week).
+    var notesOpen: Bool { mine != nil }
 }

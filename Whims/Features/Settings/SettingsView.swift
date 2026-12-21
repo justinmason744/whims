@@ -6,7 +6,7 @@ import WhimsUI
 struct SettingsView: View {
     @Environment(\.services) private var services
     @Environment(AppModel.self) private var app
-    @State private var account = Account(me: FakeBackend.alex)
+    @State private var account = Account(me: FakeBackend.justin)
     @State private var loaded = false
     @State private var confirmingDelete = false
     @State private var showingWidgetSteps = false

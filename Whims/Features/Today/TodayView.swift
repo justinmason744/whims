@@ -6,6 +6,8 @@ import WhimsUI
 struct TodayView: View {
     @Bindable var model: TodayModel
     @Environment(\.services) private var services
+    /// The day whose whim is pinned in the bar while you scroll the feed; nil while the top is in view.
+    @State private var pinned: PinnedWhim?
 
     var body: some View {
         NavigationStack {
@@ -13,7 +15,7 @@ struct TodayView: View {
                 Ground(holdGlow: model.holdProgress)
                 if let today = model.today {
                     if today.isDone {
-                        TodayDoneView(model: model, today: today)
+                        TodayDoneView(model: model, today: today, pinned: $pinned)
                             .transition(.opacity)
                     } else {
                         TodayOpenView(model: model, today: today)
@@ -24,25 +26,22 @@ struct TodayView: View {
                     Bloom()
                 }
             }
-            .animation(.easeInOut(duration: 0.5), value: model.isDone)
+            .animation(.easeInOut(duration: 0.6), value: model.isDone)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        if model.canUndo() {
-                            Button("I didn't do it", systemImage: "arrow.uturn.backward") {
-                                Task { await model.undoDone() }
-                            }
-                        }
-                        Button("Keep on Lock Screen", systemImage: "iphone") {}
-                        Button("Show my code", systemImage: "qrcode") { model.sheet = .code }
-                    } label: {
-                        Image(systemName: "ellipsis")
+                if let pinned {
+                    ToolbarItem(placement: .principal) {
+                        PinnedWhimPill(pinned: pinned)
+                            .id(pinned.id)
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    .accessibilityLabel("More")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Your code", systemImage: "qrcode") { model.sheet = .code }
                 }
             }
-            .navigationTitle(model.today?.day.longTitle ?? "")
+            .navigationTitle(pinned == nil ? (model.today?.day.longTitle ?? "") : "")
             .navigationBarTitleDisplayMode(.inline)
+            .animation(.spring(duration: 0.45, bounce: 0.2), value: pinned)
         }
         .task { await model.load(services) }
         .sheet(item: $model.sheet, onDismiss: {
@@ -54,7 +53,7 @@ struct TodayView: View {
             case .signIn:
                 SignInSheet(model: model)
             case .code:
-                YourCodeView(whim: model.whim)
+                YourCodeView(whim: model.whim, me: model.me)
             }
         })
     }
@@ -66,42 +65,49 @@ private struct TodayOpenView: View {
     @Bindable var model: TodayModel
     let today: Today
     @State private var dragOffset: CGFloat = 0
+    /// +1 when the next whim comes in from the right, -1 from the left.
+    @State private var direction: CGFloat = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            ZStack {
+            ZStack(alignment: .top) {
                 OrbitFaces(people: model.friendDays.map(\.person))
-                VStack(spacing: Spacing.large) {
-                    CharacterView(kind: today.whim.kind, mood: model.holdProgress > 0 ? .holding : .waiting)
-                        .frame(width: 132, height: 132)
+                    .frame(height: 220)
+                VStack(spacing: 28) {
+                    CharacterView(kind: today.whim.kind, mood: model.holdProgress > 0 ? .holding : .waiting, reveal: true)
+                        .id(today.whim.id)
+                        .frame(width: 190, height: 160)
                         .scaleEffect(model.blooming && !reduceMotion ? 1.18 : 1)
                         .animation(Motion.holdSpring.standard, value: model.blooming)
+                        .transition(.opacity)
                     Text(today.whim.text)
                         .whimsType(.whim)
                         .foregroundStyle(Palette.ink)
                         .multilineTextAlignment(.center)
-                        .frame(maxWidth: 270, minHeight: 66)
+                        .frame(maxWidth: 300, minHeight: 66, alignment: .top)
                         .id(today.whim.id)
                         .transition(.asymmetric(
-                            insertion: .move(edge: .bottom).combined(with: .opacity),
-                            removal: .move(edge: .top).combined(with: .opacity)
+                            insertion: .offset(x: reduceMotion ? 0 : 48 * direction).combined(with: .opacity),
+                            removal: .offset(x: reduceMotion ? 0 : -48 * direction).combined(with: .opacity)
                         ))
                     PageDots(count: 2, selected: today.whim.id == today.daily.main.id ? 0 : 1)
                 }
-                .offset(x: dragOffset * 0.25)
+                .padding(.top, 40)
+                .offset(x: dragOffset * 0.2)
             }
-            .frame(height: 400)
+            .frame(height: 420)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 20)
                     .onChanged { dragOffset = $0.translation.width }
                     .onEnded { value in
-                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                            if abs(value.translation.width) > 60 { model.switchWhim() }
-                            dragOffset = 0
+                        if abs(value.translation.width) > 60 {
+                            direction = value.translation.width < 0 ? 1 : -1
+                            withAnimation(.easeInOut(duration: 0.45)) { model.switchWhim() }
                         }
+                        withAnimation(.spring(duration: 0.4)) { dragOffset = 0 }
                     }
             )
             .accessibilityAction(named: "Show the other whim") { model.switchWhim() }
@@ -119,6 +125,7 @@ private struct TodayOpenView: View {
             .padding(.bottom, Spacing.xxLarge)
         }
         .padding(.horizontal, Spacing.xLarge)
+        .sensoryFeedback(.selection, trigger: today.whim.id)
     }
 }
 
@@ -139,24 +146,26 @@ private struct PageDots: View {
     }
 }
 
-/// Friends who are done today circle slowly around the whim.
+/// Friends who are done today drift around the character, above the whim. Never over text.
 private struct OrbitFaces: View {
     let people: [Person]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Centers relative to the top-center of a 220-tall band that holds only the character.
     private let slots: [(CGFloat, CGFloat, CGFloat)] = [
-        (-130, -120, 52), (125, -132, 48), (138, 40, 50), (-140, 52, 42), (20, -175, 40)
+        (-138, 58, 50), (134, 40, 46), (150, 150, 40), (-152, 160, 42), (0, -6, 0)
     ]
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
             let time = context.date.timeIntervalSinceReferenceDate
-            ZStack {
-                ForEach(Array(people.prefix(slots.count).enumerated()), id: \.element.id) { index, person in
+            ZStack(alignment: .top) {
+                Color.clear
+                ForEach(Array(people.prefix(4).enumerated()), id: \.element.id) { index, person in
                     let (x, y, size) = slots[index]
-                    let drift = reduceMotion ? 0 : CGFloat(sin(time / 3 + Double(index) * 1.7)) * 6
+                    let drift = reduceMotion ? 0 : CGFloat(sin(time / 3 + Double(index) * 1.7)) * 5
                     FriendFace(size: size) { RefImage(ref: person.avatar) }
-                        .offset(x: x + drift, y: y + CGFloat(cos(time / 3.4 + Double(index))) * (reduceMotion ? 0 : 5))
+                        .offset(x: x + drift, y: y + CGFloat(cos(time / 3.4 + Double(index))) * (reduceMotion ? 0 : 4))
                         .accessibilityLabel("\(person.name) did it")
                 }
             }
@@ -194,42 +203,173 @@ private struct Bloom: View {
     }
 }
 
-// MARK: Done
+// MARK: Done: the week's feed
+
+/// The whim pinned in the bar while scrolling, so you always know what people were doing.
+struct PinnedWhim: Hashable, Identifiable {
+    let label: String
+    let whim: Whim
+    var id: String { label + whim.id.rawValue }
+}
+
+private struct PinnedWhimPill: View {
+    let pinned: PinnedWhim
+
+    var body: some View {
+        HStack(spacing: 6) {
+            CharacterView(kind: pinned.whim.kind, mood: .done, boils: false)
+                .frame(width: 30, height: 30)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(pinned.label)
+                    .font(Allo.font(.medium, size: 11, relativeTo: .caption2))
+                    .foregroundStyle(Palette.ink.opacity(0.55))
+                Text(pinned.whim.text)
+                    .font(Allo.font(.medium, size: 14, relativeTo: .footnote))
+                    .tracking(-0.2)
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.trailing, 6)
+        .frame(maxWidth: 250, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct SectionTop: Equatable {
+    let day: WhimDay
+    let minY: CGFloat
+}
 
 private struct TodayDoneView: View {
     @Bindable var model: TodayModel
     let today: Today
+    @Binding var pinned: PinnedWhim?
+    @State private var tops: [WhimDay: CGFloat] = [:]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.xLarge) {
-                HStack(spacing: Spacing.small) {
-                    CharacterView(kind: today.whim.kind, mood: .done)
-                        .frame(width: 48, height: 48)
-                    Text(today.whim.text)
-                        .whimsType(.title2)
-                        .foregroundStyle(Palette.ink)
-                }
-                .padding(.top, Spacing.xSmall)
-
-                MyDayPost(model: model, today: today)
-
-                ForEach(model.visibleFriendDays) { friendDay in
-                    if friendDay.note != nil {
-                        FriendPost(friendDay: friendDay, kind: today.whim.kind) {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                DayHeader(label: nil, whim: today.whim, done: true)
+                    .padding(.top, Spacing.xSmall)
+                    .reportTop(today.day, into: $tops)
+                VStack(alignment: .leading, spacing: 28) {
+                    MyDayPost(model: model, today: today)
+                    ForEach(model.visibleFriendDays) { friendDay in
+                        FriendPost(friendDay: friendDay, whim: model.whim(for: friendDay)) {
                             Task { await model.toggleNice(friendDay) }
                         }
-                    } else {
-                        DidItRow(person: friendDay.person, kind: today.whim.kind)
                     }
                 }
+                .padding(.top, 20)
 
-                EndOfFriends(hasFriends: !model.friendDays.isEmpty, tomorrow: model.tomorrowTime)
+                ForEach(model.pastDays) { feedDay in
+                    PastDaySection(model: model, feedDay: feedDay)
+                        .reportTop(feedDay.day, into: $tops)
+                        .padding(.top, 48)
+                }
+
+                CaughtUp(hasFriends: !model.friendDays.isEmpty, tomorrow: model.tomorrowTime)
+                    .padding(.top, 56)
             }
             .padding(.horizontal, Spacing.medium)
-            .padding(.bottom, Spacing.xxLarge)
+            .padding(.bottom, 80)
         }
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .coordinateSpace(name: "feed")
+        .scrollEdgeEffectStyle(.hard, for: .top)
+        .onChange(of: tops) { updatePinned() }
+        .onDisappear { pinned = nil }
+    }
+
+    /// Pins the last day whose header has scrolled under the bar, once today's header is out of view.
+    private func updatePinned() {
+        let passed = tops.filter { $0.value < 40 }.keys.sorted(by: >)
+        guard let day = passed.last, (tops[today.day] ?? 0) < -40 else {
+            pinned = nil
+            return
+        }
+        if day == today.day {
+            pinned = PinnedWhim(label: "Today", whim: today.whim)
+        } else if let feedDay = model.pastDays.first(where: { $0.day == day }) {
+            pinned = PinnedWhim(label: feedDay.day.relativeLabel(from: today.day), whim: feedDay.whim)
+        }
+    }
+}
+
+private extension View {
+    func reportTop(_ day: WhimDay, into tops: Binding<[WhimDay: CGFloat]>) -> some View {
+        onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("feed")).minY } action: { minY in
+            tops.wrappedValue[day] = (minY / 8).rounded() * 8
+        }
+    }
+}
+
+extension WhimDay {
+    /// "Yesterday", or the weekday within the week.
+    func relativeLabel(from today: WhimDay) -> String {
+        if self == today.advanced(by: -1) { return "Yesterday" }
+        return date.formatted(.dateTime.weekday(.wide))
+    }
+}
+
+/// A day's whim at the top of its part of the feed.
+private struct DayHeader: View {
+    let label: String?
+    let whim: Whim
+    let done: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let label {
+                Text(label)
+                    .whimsType(.bodyMedium)
+                    .fontWeight(.medium)
+                    .foregroundStyle(Palette.ink.opacity(0.55))
+            }
+            HStack(alignment: .center, spacing: Spacing.small) {
+                CharacterView(kind: whim.kind, mood: done ? .done : .waiting, grey: !done)
+                    .frame(width: 64, height: 64)
+                Text(whim.text)
+                    .whimsType(.title2)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+private struct PastDaySection: View {
+    @Bindable var model: TodayModel
+    let feedDay: FeedDay
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            DayHeader(
+                label: feedDay.day.relativeLabel(from: model.today?.day ?? feedDay.day),
+                whim: feedDay.whim,
+                done: feedDay.mine != nil
+            )
+            if let mine = feedDay.mine {
+                VStack(alignment: .leading, spacing: Spacing.small) {
+                    PostHeader(person: model.me, line: "You \(model.whimDone(mine.done.whimID))", time: mine.done.at.relative())
+                    if let note = mine.note { NoteBody(note: note, kind: feedDay.whim.kind) }
+                }
+            }
+            ForEach(feedDay.friends) { friendDay in
+                if feedDay.notesOpen {
+                    FriendPost(friendDay: friendDay, whim: model.whim(for: friendDay)) {
+                        Task { await model.toggleNice(friendDay) }
+                    }
+                } else {
+                    DidItRow(friendDay: friendDay, whim: model.whim(for: friendDay))
+                }
+            }
+            if !feedDay.notesOpen, !feedDay.friends.isEmpty {
+                Label("Notes open on days you did the whim too.", systemImage: "lock")
+                    .whimsType(.caption)
+                    .foregroundStyle(Palette.ink.opacity(0.55))
+            }
+        }
     }
 }
 
@@ -238,204 +378,98 @@ private struct MyDayPost: View {
     let today: Today
 
     var body: some View {
-        if let note = today.note {
+        if let done = today.done {
             VStack(alignment: .leading, spacing: Spacing.small) {
-                PostHeader(person: model.me, time: today.done?.at.shortTime ?? "") {
+                PostHeader(person: model.me, line: "You \(today.whim.done)", time: done.at.shortTime) {
                     Menu {
-                        Button("Edit note", systemImage: "pencil") { model.sheet = .note }
-                        Button("Delete note", systemImage: "trash", role: .destructive) {
-                            Task { await model.deleteNote() }
+                        Button(today.note == nil ? "Add a note" : "Edit note", systemImage: "pencil") { model.sheet = .note }
+                        if today.note != nil {
+                            Button("Delete note", systemImage: "trash", role: .destructive) {
+                                Task { await model.deleteNote() }
+                            }
+                        }
+                        if model.canUndo() {
+                            Button("I didn't do it", systemImage: "arrow.uturn.backward") {
+                                Task { await model.undoDone() }
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis")
-                            .frame(width: 32, height: 32)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(Palette.ink.opacity(0.4))
+                            .frame(width: 36, height: 36)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
                     .accessibilityLabel("Note options")
                 }
-                NoteBody(note: note, kind: today.whim.kind)
-                if note.audience == .onlyMe {
-                    Label("Only you can see this note", systemImage: "lock")
-                        .whimsType(.caption)
-                        .foregroundStyle(Palette.inkSecondary)
-                }
-            }
-        } else {
-            Button {
-                model.sheet = .note
-            } label: {
-                HStack(spacing: Spacing.small) {
-                    Image(systemName: "plus").accessibilityHidden(true)
-                    Text("Add a note")
-                        .whimsType(.bodyLarge)
-                    Spacer()
-                    Text("Photo, one line, a feeling")
-                        .whimsType(.caption)
-                        .foregroundStyle(Palette.inkSecondary)
-                }
-                .padding(Spacing.medium)
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.glass)
-            .foregroundStyle(Palette.ink)
-        }
-    }
-}
-
-struct PostHeader<Trailing: View>: View {
-    let person: Person
-    let time: String
-    @ViewBuilder var trailing: Trailing
-
-    var body: some View {
-        HStack(spacing: Spacing.xSmall) {
-            FriendFace(size: 30) { RefImage(ref: person.avatar) }
-            Text(person.name == FakeBackend.alex.name ? "You" : person.name)
-                .whimsType(.bodyMedium)
-                .fontWeight(.medium)
-                .foregroundStyle(Palette.ink)
-            Text(time)
-                .whimsType(.caption)
-                .foregroundStyle(Palette.inkSecondary)
-            Spacer()
-            trailing
-        }
-    }
-}
-
-extension PostHeader where Trailing == EmptyView {
-    init(person: Person, time: String) {
-        self.init(person: person, time: time) { EmptyView() }
-    }
-}
-
-/// A note's line and photo, or its card when there's no photo.
-struct NoteBody: View {
-    let note: Note
-    let kind: Kind
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
-            if let line = note.line {
-                Text(line)
-                    .whimsType(.bodyLarge)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let photo = note.photo {
-                RefImage(ref: photo)
-                    .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
-                    .overlay(alignment: .bottomTrailing) {
-                        if let feeling = note.feeling {
-                            CharacterView(kind: kind, feeling: feeling.face, boils: false)
-                                .frame(width: 56, height: 56)
-                                .padding(Spacing.xSmall)
-                        }
+                if let note = today.note {
+                    NoteBody(note: note, kind: today.whim.kind)
+                    if note.audience == .onlyMe {
+                        Label("Only you can see this note", systemImage: "lock")
+                            .whimsType(.caption)
+                            .foregroundStyle(Palette.ink.opacity(0.55))
                     }
-            } else if let feeling = note.feeling {
-                NoteCard(feeling: feeling)
-            }
-        }
-    }
-}
-
-/// The auto-made card when a note has a feeling but no photo: the feeling's paint, its face.
-struct NoteCard: View {
-    let feeling: Feeling
-
-    var body: some View {
-        let ramp = Palette.ramp(for: feeling)
-        HStack(spacing: Spacing.small) {
-            CharacterView(kind: .stranger, feeling: feeling.face, boils: false)
-                .frame(width: 44, height: 44)
-            Text("Felt \(feeling.name)")
-                .whimsType(.bodyMedium)
-                .foregroundStyle(ramp.deep)
-            Spacer()
-        }
-        .padding(Spacing.small)
-        .background(ramp.wash, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-    }
-}
-
-struct FriendPost: View {
-    let friendDay: FriendDay
-    let kind: Kind
-    let onNice: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
-            PostHeader(person: friendDay.person, time: friendDay.done.at.relative())
-            if let note = friendDay.note {
-                NoteBody(note: note, kind: kind)
-            }
-            HStack(spacing: Spacing.xSmall) {
-                Button(action: onNice) {
-                    Image(systemName: friendDay.isNicedByMe ? "heart.fill" : "heart")
-                        .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 22, height: 22)
+                } else {
+                    Button {
+                        model.sheet = .note
+                    } label: {
+                        Label("Add a note", systemImage: "plus")
+                            .whimsType(.bodyLarge)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 30)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .foregroundStyle(Palette.ink)
                 }
-                .buttonStyle(.glass)
-                .accessibilityLabel(friendDay.isNicedByMe ? "Nice sent" : "Send a nice")
-                .sensoryFeedback(.impact(weight: .light), trigger: friendDay.isNicedByMe)
-                Button {} label: {
-                    Label("Reply", systemImage: "arrowshape.turn.up.left")
-                        .whimsType(.caption)
-                }
-                .buttonStyle(.glass)
             }
-            .foregroundStyle(Palette.ink)
         }
     }
 }
 
-struct DidItRow: View {
-    let person: Person
-    let kind: Kind
-
-    var body: some View {
-        HStack(spacing: Spacing.xSmall) {
-            FriendFace(size: 30) { RefImage(ref: person.avatar) }
-            Text("\(person.name) did it, no note")
-                .whimsType(.bodyMedium)
-                .foregroundStyle(Palette.ink)
-            Spacer()
-            CharacterView(kind: kind, mood: .done, boils: false)
-                .frame(width: 32, height: 32)
-        }
-    }
-}
-
-private struct EndOfFriends: View {
+/// The end of the week's feed: a small celebration, with every character coming to life.
+private struct CaughtUp: View {
     let hasFriends: Bool
     let tomorrow: String
     @Environment(\.services) private var services
     @State private var invite: URL?
+    @State private var shown = false
 
     var body: some View {
-        VStack(spacing: Spacing.small) {
-            if hasFriends {
-                Text("That's everyone. Tomorrow's whim comes at \(tomorrow).")
-                    .whimsType(.caption)
-                    .foregroundStyle(Palette.inkSecondary)
-            } else {
-                Text("Whims is better with a few friends.")
-                    .whimsType(.bodyMedium)
-                    .foregroundStyle(Palette.ink)
-                if let invite {
-                    ShareLink(item: invite) {
-                        Text("Invite friends").whimsType(.bodyLarge).padding(.horizontal, Spacing.small)
-                    }
-                    .buttonStyle(.glassProminent)
-                    .foregroundStyle(.white)
+        VStack(spacing: Spacing.medium) {
+            HStack(spacing: -6) {
+                ForEach(Array(Kind.allCases.enumerated()), id: \.offset) { index, kind in
+                    CharacterView(kind: kind, mood: .done, reveal: shown, revealDelay: Double(index) * 0.18)
+                        .frame(width: 72, height: 72)
+                        .offset(y: index % 2 == 0 ? 0 : -10)
+                        .opacity(shown ? 1 : 0)
                 }
             }
+            if hasFriends {
+                Text("You're all caught up.")
+                    .whimsType(.title2)
+                Text("Tomorrow's whim comes at \(tomorrow).")
+                    .whimsType(.bodyMedium)
+                    .foregroundStyle(Palette.ink.opacity(0.6))
+            } else {
+                Text("Whims is better with friends.")
+                    .whimsType(.title2)
+            }
+            if let invite {
+                ShareLink(item: invite) {
+                    Text("Invite a friend").whimsType(.bodyLarge).padding(.horizontal, Spacing.small)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
+                .foregroundStyle(Palette.ink)
+                .padding(.top, 4)
+            }
         }
+        .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity)
         .multilineTextAlignment(.center)
-        .padding(.top, Spacing.medium)
+        .onAppear { shown = true }
+        .sensoryFeedback(.success, trigger: shown)
         .task { invite = await services.account.inviteLink() }
     }
 }

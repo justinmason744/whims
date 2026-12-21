@@ -1,0 +1,9 @@
+# The character renderer is drawing math ported from the round 10 board (chars.js): short geometric
+# names (s for size, u and v for unit vectors) and many-argument draw calls read better than the
+# app-code rules allow. Keep this relaxation to drawing code only.
+disabled_rules:
+  - identifier_name
+  - function_parameter_count
+  - large_tuple
+  - function_body_length
+  - cyclomatic_complexity

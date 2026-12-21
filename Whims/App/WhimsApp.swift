@@ -49,7 +49,7 @@ struct MainTabs: View {
 
     var body: some View {
         TabView(selection: $selection) {
-            Tab("Today", systemImage: "sparkles", value: .today) {
+            Tab("Today", systemImage: "sun.max", value: .today) {
                 TodayView(model: today)
             }
             Tab("You", systemImage: "person.crop.circle", value: .you) {

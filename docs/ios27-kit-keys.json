@@ -1,0 +1,23 @@
+{
+  "_note": "Apple iOS and iPadOS 27 library component-set keys, read from instances on Page 5 of the whims Figma file (2026-12-20). Use figma.importComponentSetByKeyAsync(key), except Text Field which is a single component (importComponentByKeyAsync).",
+  "Tab Bar - iPhone": "971f4862d60ea7fb60429ff57f4e51dc42758f6a",
+  "Toolbar - Top - iPhone": "5a5c7f4643552b05f680c5ee9b1c085a942881cc",
+  "Accessory Bar - iPhone/Toolbar": "ddc4a2baa488ac2e2db5e84a99a4c6f10289e235",
+  "Accessory Bar - iPhone/Search": "a59b05a17571936ea6a3597f23f6045fb67f8a6d",
+  "Button - Liquid Glass - Text": "ef3d6a20d3f2a68057fe34363705c157e0b806c4",
+  "Button - Liquid Glass - Symbol": "36df7438d67ed37c94488fd11d425899f1a902ba",
+  "Button - Content Area": "bba76d7e88d66c8704a07953ccc6056a185022b0",
+  "Sheet - iPhone": "b638240e95811750ac62526a67cc8e1d81a2c820",
+  "Status Bar - iPhone": "5dee83f81147a0100c0e9733155b809913c9cd38",
+  "Home Indicator": "db1fd2b84f66cfc75ab693b5b0b77b90ae471e38",
+  "Row": "da6c778eb113a68c7fd6f3828741ab33c3ec8f12",
+  "Row - Button": "45ed50208fa4615f3e847bf037f8e5f47922c87b",
+  "Menu": "05a77c017ecd555207ab56a1cf529b6cc0b7b54d",
+  "Context Menu": "ee88c78643c8bffe0f91ed336c77a2fd9f555b4d",
+  "Segmented Control": "f508912e2177f4744038dc6591e976abf1040806",
+  "Alert": "f4cc12bab154ac2830f85336b02b62532f4fd980",
+  "Text Field": "40780a8428f474dbd66cff48d0aa7b8b91d2a969",
+  "Toggle - Switch": "62c79e1affadacf2e24597674ca46f1806d32ffc",
+  "Keyboard - iPhone": "69590385da35b3bf05f28c7ab8acffdb44cebf58",
+  "Keyboard - foldable (not for iPhone screens)": "9b20c4f2235d1af097cff9ccde6b34fdf359e5a8"
+}

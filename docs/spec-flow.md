@@ -84,7 +84,7 @@ The whole app on most days. Centered single moment.
 
 ### 2.2 The other whim
 
-- Swiping crossfades the whim text with a horizontal slide (section 14), character stays (same kind).
+- Swiping fades the whim text left or right (section 14) and brings the other whim's own character, which comes to life again (round 11).
 - Free to switch back and forth until done; then the page dots hide.
 - Stranger days: the other whim is the gentler one; no "easier" label.
 
@@ -343,7 +343,7 @@ Join step, `ActiveHomeView`, `ReflectionSheet` questions, `Feeling` as stored ra
 
 Test behavior at the domain layer, not views:
 - Day resolution: local date, 4 am grace, time zone edges.
-- Schedule: deterministic by date, no kind twice in a row, other whim is same kind.
+- Schedule: deterministic by date, no kind twice in a row, other whim has its own kind.
 - Choice: switch freely until done, locked after.
 - Done and notes: done needs no note; a note needs done; undo within 10 minutes only.
 - Friends today gate: locked before done, unlocked after; finite, ordered.

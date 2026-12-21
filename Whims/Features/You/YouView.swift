@@ -14,7 +14,7 @@ enum YouRoute: Hashable {
 struct YouView: View {
     @Environment(\.services) private var services
     @State private var path: [YouRoute] = []
-    @State private var me: Person = FakeBackend.alex
+    @State private var me: Person = FakeBackend.justin
     @State private var month = WhimDay(now: .now).firstOfMonth
     @State private var marks: [WhimDay: CalendarMark] = [:]
     @State private var hasRequests = false
@@ -81,7 +81,7 @@ struct DayView: View {
     @Environment(\.services) private var services
     @State private var record: DayRecord?
     @State private var friendDays: [FriendDay] = []
-    @State private var me: Person = FakeBackend.alex
+    @State private var me: Person = FakeBackend.justin
 
     var body: some View {
         let whim = record.flatMap { services.schedule.whim(id: $0.done.whimID) } ?? services.schedule.dailyWhims(for: day).main
@@ -94,19 +94,18 @@ struct DayView: View {
                 }
                 if let record {
                     VStack(alignment: .leading, spacing: Spacing.small) {
-                        PostHeader(person: me, time: record.done.at.shortTime)
+                        PostHeader(person: me, line: "You \(whim.done)", time: record.done.at.shortTime)
                         if let note = record.note {
                             NoteBody(note: note, kind: whim.kind)
-                        } else {
-                            Text("Done, no note").whimsType(.bodyMedium).foregroundStyle(Palette.inkSecondary)
                         }
                     }
                 }
                 ForEach(friendDays) { friendDay in
+                    let friendWhim = services.schedule.whim(id: friendDay.done.whimID)
                     if friendDay.note != nil {
-                        FriendPost(friendDay: friendDay, kind: whim.kind) {}
+                        FriendPost(friendDay: friendDay, whim: friendWhim) {}
                     } else {
-                        DidItRow(person: friendDay.person, kind: whim.kind)
+                        DidItRow(friendDay: friendDay, whim: friendWhim)
                     }
                 }
             }

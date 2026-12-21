@@ -25,12 +25,15 @@ public struct Whim: Identifiable, Hashable, Codable, Sendable {
     public let kind: Kind
     /// The note's placeholder line, such as "Whose pet was it?".
     public let linePrompt: String
+    /// What someone did, for a feed line after a name: "complimented a stranger".
+    public let done: String
 
-    public init(id: ID, text: String, kind: Kind, linePrompt: String) {
+    public init(id: ID, text: String, kind: Kind, linePrompt: String, done: String = "") {
         self.id = id
         self.text = text
         self.kind = kind
         self.linePrompt = linePrompt
+        self.done = done.isEmpty ? "did today's whim" : done
     }
 }
 

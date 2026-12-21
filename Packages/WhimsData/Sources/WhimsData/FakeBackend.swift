@@ -13,7 +13,7 @@ public actor FakeBackend: DayRepository, FriendsRepository, AccountService {
     private var pending: [FriendRequest]
 
     /// An empty backend: no friends, no days. The cold start.
-    public init(me: Person = FakeBackend.alex) {
+    public init(me: Person = FakeBackend.justin) {
         acct = Account(me: me)
         mine = [:]
         friendList = []
@@ -150,7 +150,13 @@ public actor FakeBackend: DayRepository, FriendsRepository, AccountService {
 }
 
 public extension FakeBackend {
+    /// You, in the prototype.
+    static let justin = Person(id: .init("me"), name: "Justin", avatar: ImageRef("a_justin"))
     static let alex = Person(id: .init("alex"), name: "Alex", avatar: ImageRef("a_alex"))
+    static let leo = Person(id: .init("leo"), name: "Leo", avatar: ImageRef("a_leo"))
+    static let theo = Person(id: .init("theo"), name: "Theo", avatar: ImageRef("a_theo"))
+    static let nina = Person(id: .init("nina"), name: "Nina", avatar: ImageRef("a_nina"))
+    static let ana = Person(id: .init("ana"), name: "Ana", avatar: ImageRef("a_ana"))
     static let maya = Person(id: .init("maya"), name: "Maya", avatar: ImageRef("a_maya"))
     static let jordan = Person(id: .init("jordan"), name: "Jordan", avatar: ImageRef("a_jordan"))
     static let sam = Person(id: .init("sam"), name: "Sam", avatar: ImageRef("a_sam"))
@@ -170,15 +176,29 @@ struct Seed {
         mine = Self.myDays.map { entry in
             DayRecord(
                 done: maker.done(entry.back, hour: 9 + entry.back % 9, minute: (entry.back * 7) % 60),
-                note: maker.note(entry, variant: entry.back)
+                note: maker.note(entry, variant: 2)
             )
         }
-        friends = [FakeBackend.maya, FakeBackend.jordan, FakeBackend.sam]
-        friendDays = Self.friendEntries.enumerated().map { index, entry in
-            FriendDay(
+        friends = [
+            FakeBackend.maya,
+            FakeBackend.jordan,
+            FakeBackend.sam,
+            FakeBackend.alex,
+            FakeBackend.leo,
+            FakeBackend.theo,
+            FakeBackend.nina,
+            FakeBackend.ana
+        ]
+        // Within a day, every third friend did the other whim, and each friend gets a different line.
+        var seenOnDay: [Int: Int] = [:]
+        friendDays = Self.friendEntries.map { entry in
+            let position = seenOnDay[entry.day.back, default: 0]
+            seenOnDay[entry.day.back] = position + 1
+            let other = position % 3 == 2
+            return FriendDay(
                 person: entry.person,
-                done: maker.done(entry.day.back, hour: entry.hour, minute: entry.minute),
-                note: maker.note(entry.day, variant: entry.day.back + index + 1)
+                done: maker.done(entry.day.back, hour: entry.hour, minute: entry.minute, other: other),
+                note: maker.note(entry.day, variant: other ? position / 3 : position - position / 3, other: other)
             )
         }
         requests = [FriendRequest(from: FakeBackend.priya, createdAt: now.addingTimeInterval(-3600 * 5))]
@@ -206,24 +226,31 @@ struct Seed {
         let now: Date
         let schedule: Schedule
 
-        func done(_ back: Int, hour: Int, minute: Int = 0) -> Done {
-            let day = today.advanced(by: -back)
-            let offset = -back * 86400 + (hour - 12) * 3600 + minute * 60
-            return Done(day: day, whimID: schedule.dailyWhims(for: day).main.id, at: now.addingTimeInterval(TimeInterval(offset)))
+        func whim(_ back: Int, other: Bool) -> Whim {
+            let daily = schedule.dailyWhims(for: today.advanced(by: -back))
+            // Today's other whim stays the main one, so today's feed matches what you see on Today.
+            return other && back > 0 ? daily.other : daily.main
         }
 
-        func note(_ day: Day, variant: Int) -> Note? {
+        func done(_ back: Int, hour: Int, minute: Int = 0, other: Bool = false) -> Done {
+            let day = today.advanced(by: -back)
+            let offset = -back * 86400 + (hour - 12) * 3600 + minute * 60
+            return Done(day: day, whimID: whim(back, other: other).id, at: now.addingTimeInterval(TimeInterval(offset)))
+        }
+
+        func note(_ day: Day, variant: Int, other: Bool = false) -> Note? {
             guard day.hasNote else { return nil }
             let date = today.advanced(by: -day.back)
-            let kind = schedule.dailyWhims(for: date).main.kind
-            let lines = Seed.lines[kind] ?? []
-            let photos = Seed.photos[kind] ?? []
+            let whim = whim(day.back, other: other)
+            let lines = Seed.notesByWhim[whim.id.rawValue] ?? Seed.lines[whim.kind] ?? []
+            let photos = Seed.photoByWhim[whim.id.rawValue] ?? []
             let photo = day.photo && !photos.isEmpty ? photos[variant % photos.count] : nil
             return Note(
                 id: Note.ID(),
                 day: date,
                 media: photo.map { .photo(ImageRef($0)) } ?? .card,
-                line: day.line && !lines.isEmpty ? lines[variant % lines.count] : nil,
+                // Past the written lines a friend shares just a photo or a feeling, never a repeat.
+                line: day.line && variant < lines.count ? lines[variant] : nil,
                 feeling: day.feeling.map(Feeling.preset),
                 audience: .friends,
                 delivery: .sent
@@ -286,22 +313,35 @@ struct Seed {
         Day(back: 18, photo: true, feeling: .lucky)
     ]
 
-    /// Friends: today Maya and Jordan shared notes and Sam is done with no note. Older days are scattered.
-    static let friendEntries: [FriendEntry] = [
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 0, photo: true, line: true, feeling: .giddy), hour: 9),
-        FriendEntry(person: FakeBackend.jordan, day: Day(back: 0, photo: true, line: true, feeling: .proud), hour: 10, minute: 40),
-        FriendEntry(person: FakeBackend.sam, day: Day(back: 0), hour: 11, minute: 30),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 1, photo: true, line: true), hour: 18),
-        FriendEntry(person: FakeBackend.jordan, day: Day(back: 1, line: true), hour: 12),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 2, line: true), hour: 10),
-        FriendEntry(person: FakeBackend.sam, day: Day(back: 3, photo: true), hour: 16),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 4, photo: true, line: true), hour: 13),
-        FriendEntry(person: FakeBackend.jordan, day: Day(back: 6, photo: true, line: true), hour: 11),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 7, photo: true, line: true), hour: 9),
-        FriendEntry(person: FakeBackend.sam, day: Day(back: 7), hour: 15),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 10, photo: true, line: true), hour: 17),
-        FriendEntry(person: FakeBackend.jordan, day: Day(back: 12, line: true), hour: 8),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 13, photo: true, line: true), hour: 19),
-        FriendEntry(person: FakeBackend.maya, day: Day(back: 17, photo: true), hour: 12)
-    ]
+    /// Friends: a busy week. Today Maya, Jordan, Leo and Nina shared notes and Sam is done with no note.
+    static let friendEntries: [FriendEntry] = {
+        // swiftlint:disable identifier_name
+        // One letter per friend keeps the week readable as a grid: person, days back, hour, note.
+        let m = FakeBackend.maya, j = FakeBackend.jordan, s = FakeBackend.sam, a = FakeBackend.alex
+        let l = FakeBackend.leo, t = FakeBackend.theo, n = FakeBackend.nina, o = FakeBackend.ana
+        // swiftlint:enable identifier_name
+        func e(
+            _ person: Person,
+            _ back: Int,
+            _ hour: Int,
+            photo: Bool = false,
+            line: Bool = true,
+            _ feeling: FeelingPreset? = nil
+        ) -> FriendEntry {
+            let day = Day(back: back, photo: photo, line: line, feeling: feeling)
+            return FriendEntry(person: person, day: day, hour: hour, minute: (hour * 13) % 60)
+        }
+        return [
+            e(m, 0, 9, photo: true, .giddy), e(j, 0, 10, photo: true, .proud), e(s, 0, 11, line: false),
+            e(l, 0, 8, .brave), e(n, 0, 7, photo: true, .lucky),
+            e(m, 1, 18, photo: true, .relieved), e(j, 1, 12, .awkward), e(t, 1, 16, photo: true, .giddy),
+            e(o, 1, 9, .proud), e(a, 1, 20, line: false, .lucky),
+            e(m, 2, 10, .brave), e(s, 2, 16, photo: true), e(l, 2, 13, photo: true, .giddy), e(n, 2, 19, .relieved),
+            e(j, 3, 11, photo: true, .proud), e(t, 3, 15, .awkward), e(o, 3, 8, photo: true, .lucky), e(a, 3, 17, photo: true),
+            e(m, 4, 13, photo: true, .giddy), e(s, 4, 9, .brave), e(n, 4, 14, photo: true, .proud),
+            e(j, 5, 11, photo: true), e(l, 5, 18, .relieved), e(o, 5, 12, photo: true, .giddy), e(t, 5, 10, line: false),
+            e(m, 6, 9, photo: true, .lucky), e(a, 6, 15, .brave), e(n, 6, 17, photo: true),
+            e(m, 7, 9, photo: true), e(s, 7, 15, line: false), e(j, 10, 8), e(m, 12, 19, photo: true), e(m, 17, 12, photo: true)
+        ]
+    }()
 }

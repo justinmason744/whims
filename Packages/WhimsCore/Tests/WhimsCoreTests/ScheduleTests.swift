@@ -93,11 +93,12 @@ struct ScheduleTests {
         }
     }
 
-    @Test func bundledOtherWhimIsTheSameKindButDifferent() {
+    /// Swiping to the other whim brings a different character (round 11).
+    @Test func bundledOtherWhimHasItsOwnCharacter() {
         var day = Self.start
         for _ in 0 ..< 60 {
             let today = Schedule.bundled.dailyWhims(for: day)
-            #expect(today.other.kind == today.main.kind)
+            #expect(today.other.kind != today.main.kind)
             #expect(today.other.id != today.main.id)
             day = day.next
         }

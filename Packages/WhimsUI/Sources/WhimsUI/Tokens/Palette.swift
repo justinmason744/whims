@@ -19,6 +19,11 @@ public enum Palette {
     /// The "I did it" pebble's paint while holding.
     public static let hold = Ramp(0x5A78E6, 0x8FA8FF, 0xC3CEFF, 0xE5E9FF, 0xF8F9FF)
 
+    /// Faded paint for "before" states, such as a regular day in onboarding.
+    public static let greyPaint = Ramp(0x9AA1AC, 0xB9BEC7, 0xD3D7DE, 0xE6E9EE, 0xF5F6F8)
+    /// The line for "before" states.
+    public static let greyLine = Color(hex: 0x9CA2AC)
+
     /// The paint for a kind of whim: its character, its Today tint and its card.
     public static func ramp(for kind: Kind) -> Ramp {
         switch kind {
@@ -53,7 +58,7 @@ public struct Ramp: Hashable, Sendable {
     /// The stops as `0xRRGGBB`, deepest first.
     public let hexes: [UInt32]
 
-    init(_ deep: UInt32, _ strong: UInt32, _ mid: UInt32, _ soft: UInt32, _ wash: UInt32) {
+    public init(_ deep: UInt32, _ strong: UInt32, _ mid: UInt32, _ soft: UInt32, _ wash: UInt32) {
         hexes = [deep, strong, mid, soft, wash]
     }
 
