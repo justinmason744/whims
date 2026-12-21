@@ -54,6 +54,8 @@ struct TodayView: View {
                 SignInSheet(model: model)
             case .code:
                 YourCodeView(whim: model.whim, me: model.me)
+            case .invite:
+                InviteSheet(whim: model.whim)
             }
         })
     }

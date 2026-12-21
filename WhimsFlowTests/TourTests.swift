@@ -75,6 +75,34 @@ final class TourTests: XCTestCase {
             shot("1\(step)-onboarding-\(step)a", after: 0.7)
             shot("1\(step)-onboarding-\(step)b", after: 2.2)
         }
+        // Step 6 shares an invite, which opens the system sheet, so step 7 gets its own launch.
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments += ["-whims.onboarded", "NO", "-whims.onboardingStep", "6"]
+        app.launch()
+        shot("17-onboarding-7a", after: 0.7)
+        shot("17-onboarding-7b", after: 2.5)
+    }
+
+    @MainActor
+    func testInviteSheetTour() {
+        app = XCUIApplication()
+        app.launchArguments += ["-whims.onboarded", "NO", "-whims.onboardingStep", "6"]
+        app.launch()
+        let skip = app.buttons["Skip"]
+        _ = skip.waitForExistence(timeout: 6)
+        skip.tap()
+        let hold = app.buttons["I did it"]
+        _ = hold.waitForExistence(timeout: 20)
+        // The first whim's splash plays before the hold wakes up.
+        Thread.sleep(forTimeInterval: 6)
+        app.buttons["I did it"].press(forDuration: 2.4)
+        _ = app.navigationBars["Add a note"].waitForExistence(timeout: 8)
+        Thread.sleep(forTimeInterval: 1)
+        app.swipeDown(velocity: .fast)
+        let invite = app.staticTexts["Whims are better with a friend."]
+        XCTAssertTrue(invite.waitForExistence(timeout: 8))
+        shot("18-invite-sheet", after: 1.2)
     }
 
     @MainActor
@@ -117,21 +145,21 @@ final class TourTests: XCTestCase {
 
     @MainActor
     func testYouPageTour() {
-        for style in ["faces", "inline", "legend", "sentence"] {
+        for wrap in ["fade", "swoop"] {
             app = XCUIApplication()
-            app.launchArguments += ["-whims.onboarded", "YES", "-whims.feelingsKey", style]
+            app.launchArguments += ["-whims.onboarded", "YES", "-whims.wrapStyle", wrap]
             app.launch()
             app.tabBars.buttons["You"].tap()
-            shot("40-you-\(style)", after: 3)
-            if style == "faces" {
+            shot("40-you-\(wrap)", after: 3)
+            if wrap == "fade" {
+                app.swipeUp(velocity: .slow)
+                shot("40-you-scrolled", after: 1.2)
+                app.swipeUp(velocity: .slow)
+                shot("40-you-scrolled-2", after: 1.2)
+                app.swipeDown(velocity: .fast)
+                app.swipeDown(velocity: .fast)
                 app.buttons["List"].firstMatch.tap()
-                shot("41-you-list-pop", after: 0.25)
                 shot("41-you-list", after: 1.5)
-                app.swipeUp()
-                shot("41-you-list-2", after: 1.5)
-                app.swipeDown()
-                app.buttons["Calendar"].firstMatch.tap()
-                shot("42-you-calendar-pop", after: 0.2)
             }
             app.terminate()
         }

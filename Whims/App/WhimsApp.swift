@@ -56,6 +56,7 @@ struct RootView: View {
 struct MainTabs: View {
     enum TabID: Hashable { case today, you }
 
+    @Environment(AppModel.self) private var app
     @State private var selection: TabID = .today
     @State private var today = TodayModel()
 
@@ -63,6 +64,7 @@ struct MainTabs: View {
         TabView(selection: $selection) {
             Tab("Today", systemImage: "sun.max", value: .today) {
                 TodayView(model: today)
+                    .onAppear { today.isNewcomer = app.cameThroughOnboarding }
             }
             Tab("You", systemImage: "person.crop.circle", value: .you) {
                 YouView()

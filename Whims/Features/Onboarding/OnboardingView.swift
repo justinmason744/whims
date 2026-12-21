@@ -3,18 +3,21 @@ import WhimsCore
 import WhimsData
 import WhimsUI
 
-/// First run: why a whim is worth doing, in six short steps, then today's whim. No account, no permissions.
+/// First run: why a whim is worth doing, in seven short steps, then today's whim. No account, no permissions.
 ///
 /// Slow on purpose: each step's picture plays once when the step opens, and Next wakes up a
 /// beat later so people read before they tap.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var step = 0
+    /// Tours can start on a later step with `-whims.onboardingStep N`.
+    @State private var step = UserDefaults.standard.integer(forKey: "whims.onboardingStep")
     @State private var canAdvance = false
     @State private var info: InfoTopic?
     @State private var showingWidgetSteps = false
-    private let steps = 6
+    @State private var invite: URL?
+    private let steps = 7
+    private let inviteStep = 5
 
     var body: some View {
         GeometryReader { proxy in
@@ -27,6 +30,7 @@ struct OnboardingView: View {
                     case 2: DayWithAWhim(height: proxy.size.height)
                     case 3: Variety(height: proxy.size.height)
                     case 4: TogetherStep(height: proxy.size.height)
+                    case 5: InviteFriendStep(height: proxy.size.height)
                     default: AddWidget(height: proxy.size.height)
                     }
                 }
@@ -71,10 +75,13 @@ struct OnboardingView: View {
                 }
                 Spacer()
                 if step > 0 {
-                    Button("Skip") { app.finishOnboarding() }
-                        .whimsType(.bodyLarge)
-                        .foregroundStyle(Palette.ink)
-                        .frame(height: 44)
+                    Button("Skip") {
+                        if step == steps - 1 { app.widgetSkippedInOnboarding = true }
+                        app.finishOnboarding()
+                    }
+                    .whimsType(.bodyLarge)
+                    .foregroundStyle(Palette.ink)
+                    .frame(height: 44)
                 }
             }
             .padding(.horizontal, 12)
@@ -82,38 +89,43 @@ struct OnboardingView: View {
         }
     }
 
-    @ViewBuilder private var bottomButtons: some View {
-        if step == steps - 1 {
-            VStack(spacing: 4) {
-                Button { showingWidgetSteps = true } label: {
-                    Text("Add the widget").whimsType(.bodyLarge).frame(maxWidth: .infinity).frame(height: 40)
+    /// One main action per step. Skipping lives in the top corner, so there is no "Not now" here.
+    private var bottomButtons: some View {
+        Group {
+            if step == steps - 1 {
+                Button { showingWidgetSteps = true } label: { primaryLabel("Add the widget") }
+                    .buttonStyle(.glassProminent)
+                    .foregroundStyle(.white)
+            } else if step == inviteStep, let invite {
+                ShareLink(item: invite, message: Text("Do a small kind thing with me every day on Whims.")) {
+                    primaryLabel("Invite a friend")
                 }
                 .buttonStyle(.glassProminent)
                 .foregroundStyle(.white)
-                Button("Not now") {
-                    app.widgetSkippedInOnboarding = true
-                    app.finishOnboarding()
-                }
-                .whimsType(.bodyLarge)
-                .foregroundStyle(Palette.ink)
-                .frame(height: 40)
+                .simultaneousGesture(TapGesture().onEnded {
+                    // The share sheet opens over the next step, so closing it lands you there.
+                    Task {
+                        try? await Task.sleep(for: .seconds(0.8))
+                        withAnimation(.easeInOut(duration: 0.6)) { step += 1 }
+                    }
+                })
+            } else {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.6)) { step += 1 }
+                } label: { primaryLabel("Next") }
+                    .buttonStyle(.glass)
+                    .foregroundStyle(Palette.ink)
             }
-            .controlSize(.large)
-            .disabled(!canAdvance)
-            .opacity(canAdvance ? 1 : 0.4)
-        } else {
-            Button {
-                withAnimation(.easeInOut(duration: 0.6)) { step += 1 }
-            } label: {
-                Text("Next").whimsType(.bodyLarge).frame(maxWidth: .infinity).frame(height: 40)
-            }
-            .buttonStyle(.glass)
-            .controlSize(.large)
-            .foregroundStyle(Palette.ink)
-            .disabled(!canAdvance)
-            .opacity(canAdvance ? 1 : 0.4)
-            .padding(.bottom, 32)
         }
+        .controlSize(.large)
+        .disabled(!canAdvance)
+        .opacity(canAdvance ? 1 : 0.4)
+        .padding(.bottom, 32)
+        .task { invite = await app.services.account.inviteLink() }
+    }
+
+    private func primaryLabel(_ title: String) -> some View {
+        Text(title).whimsType(.bodyLarge).frame(maxWidth: .infinity).frame(height: 40)
     }
 }
 

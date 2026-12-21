@@ -1,5 +1,7 @@
 /// Something the app may ask for, at most once.
 public enum Ask: String, CaseIterable, Codable, Hashable, Sendable {
+    /// "Whims are better with a friend": right after the first whim, if you have no friends yet.
+    case invite
     case signIn
     case notifications
     case widget
@@ -23,6 +25,7 @@ public struct AskState: Hashable, Sendable {
     public var notificationsUndecided: Bool
     public var widgetSkippedInOnboarding: Bool
     public var hasWidget: Bool
+    public var hasFriends: Bool
     /// The whim day each ask was shown on.
     public var asked: [Ask: WhimDay]
 
@@ -33,6 +36,7 @@ public struct AskState: Hashable, Sendable {
         notificationsUndecided: Bool,
         widgetSkippedInOnboarding: Bool,
         hasWidget: Bool,
+        hasFriends: Bool = false,
         asked: [Ask: WhimDay] = [:]
     ) {
         self.today = today
@@ -41,6 +45,7 @@ public struct AskState: Hashable, Sendable {
         self.notificationsUndecided = notificationsUndecided
         self.widgetSkippedInOnboarding = widgetSkippedInOnboarding
         self.hasWidget = hasWidget
+        self.hasFriends = hasFriends
         self.asked = asked
     }
 }
@@ -48,8 +53,8 @@ public struct AskState: Hashable, Sendable {
 /// When to ask for sign-in, notifications and the widget.
 ///
 /// - Never at launch, and at most one ask per whim day.
-/// - Sign-in after the first done day, notifications on the second, the widget on the
-///   third (only if it was skipped in onboarding and still isn't added). Each ask shows once.
+/// - An invite after the first done day (only with no friends yet), then sign-in, notifications
+///   and the widget on the following done days (only if it was skipped in onboarding and still isn't added). Each ask shows once.
 /// - If an ask is missed on its day, it moves to the next done day and the rest follow.
 /// - Opening friends while signed out always needs sign-in: that is a gate the person
 ///   asked for, not a prompt, so the daily cap does not apply.
@@ -74,6 +79,7 @@ public enum AskPolicy {
 private extension Ask {
     var earliestDoneDay: Int {
         switch self {
+        case .invite: 1
         case .signIn: 1
         case .notifications: 2
         case .widget: 3
@@ -82,6 +88,7 @@ private extension Ask {
 
     func isRelevant(in state: AskState) -> Bool {
         switch self {
+        case .invite: !state.hasFriends
         case .signIn: !state.isSignedIn
         case .notifications: state.notificationsUndecided
         case .widget: state.widgetSkippedInOnboarding && !state.hasWidget

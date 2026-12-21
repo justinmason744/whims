@@ -20,18 +20,20 @@ struct TogetherStep: View {
                     .overlay {
                         CharacterSphere(elapsed: elapsed)
                             .frame(width: 460, height: 460)
+                            .mask(RadialGradient(
+                                colors: [.white, .white, .white.opacity(0.35)], center: .center, startRadius: 0, endRadius: 230
+                            ))
                     }
                     .overlay { Postcards(elapsed: elapsed) }
                     .frame(maxWidth: .infinity)
                     .frame(height: 420)
                     .padding(.top, max(30, height * 0.05))
             }
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
                 CountUp(target: Self.total, start: start)
-                Text("people did today's whim.\nYou're never doing it alone.")
+                Text("people did today's whim.")
                     .whimsType(.bodyLarge)
                     .foregroundStyle(Palette.ink.opacity(0.7))
-                    .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, max(36, height * 0.06) + 420)
@@ -48,7 +50,7 @@ private struct CountUp: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(paused: reduceMotion)) { timeline in
             let progress = reduceMotion ? 1 : min(1, max(0, (timeline.date.timeIntervalSince(start) - 0.2) / 1.8))
             let eased = 1 - pow(1 - progress, 3)
             Text(Int(Double(target) * eased).formatted())
@@ -61,9 +63,11 @@ private struct CountUp: View {
 }
 
 /// About 150 characters on a slowly turning sphere: near ones big and clear, far ones small and faint.
-/// Drawn as Canvas symbols so it stays smooth at 60fps.
+/// Each look is painted once into a bitmap, then the Canvas only places bitmaps, so it holds 60fps+.
 private struct CharacterSphere: View {
     let elapsed: Double
+    @State private var sprites: [Image] = []
+    @Environment(\.displayScale) private var displayScale
 
     private static let count = 230
     private static let looks: [(Kind, FeelingPreset?)] = Kind.allCases.flatMap { kind in
@@ -105,21 +109,33 @@ private struct CharacterSphere: View {
             for item in placed.sorted(by: { $0.depth < $1.depth }) {
                 let (index, position, depth, size) = (item.index, item.position, item.depth, item.size)
                 let near = (depth + 1) / 2
-                guard let symbol = context.resolveSymbol(id: index % Self.looks.count) else { continue }
+                guard !sprites.isEmpty else { continue }
+                let sprite = sprites[index % sprites.count]
                 let side = 34 * size * (0.45 + 0.6 * near)
                 var layer = context
-                layer.opacity = (0.18 + 0.82 * near) * appear
-                layer.draw(symbol, in: CGRect(x: position.x - side / 2, y: position.y - side / 2, width: side, height: side))
-            }
-        } symbols: {
-            ForEach(Array(Self.looks.enumerated()), id: \.offset) { index, look in
-                CharacterView(kind: look.0, mood: .done, feeling: look.1, boils: false)
-                    .frame(width: 48, height: 48)
-                    .tag(index)
+                // The back of the sphere sinks into the ground.
+                layer.opacity = (0.04 + 0.96 * pow(near, 1.8)) * appear
+                layer.draw(sprite, in: CGRect(x: position.x - side / 2, y: position.y - side / 2, width: side, height: side))
             }
         }
         .scaleEffect(0.9 + 0.1 * (1 - pow(1 - appear, 3)))
+        .onAppear(perform: paintSprites)
         .accessibilityHidden(true)
+    }
+}
+
+@MainActor
+private extension CharacterSphere {
+    func paintSprites() {
+        guard sprites.isEmpty else { return }
+        sprites = Self.looks.compactMap { look in
+            let renderer = ImageRenderer(
+                content: CharacterView(kind: look.0, mood: .done, feeling: look.1, boils: false)
+                    .frame(width: 48, height: 48)
+            )
+            renderer.scale = displayScale
+            return renderer.uiImage.map { Image(uiImage: $0) }
+        }
     }
 }
 
@@ -149,9 +165,9 @@ private struct Postcards: View {
             kind: .sayIt,
             feeling: .giddy,
             source: CGSize(width: -60, height: -90),
-            landing: CGSize(width: -96, height: -70),
+            landing: CGSize(width: -96, height: -76),
             angle: -7,
-            width: 124
+            width: 104
         ),
         Card(
             photo: "n_flowers",
@@ -161,9 +177,9 @@ private struct Postcards: View {
             kind: .share,
             feeling: .proud,
             source: CGSize(width: 90, height: -40),
-            landing: CGSize(width: 100, height: -20),
+            landing: CGSize(width: 100, height: -62),
             angle: 6,
-            width: 116
+            width: 98
         ),
         Card(
             photo: "n_coffee",
@@ -173,9 +189,9 @@ private struct Postcards: View {
             kind: .wander,
             feeling: .lucky,
             source: CGSize(width: 10, height: 60),
-            landing: CGSize(width: -14, height: 96),
+            landing: CGSize(width: -8, height: 98),
             angle: -3,
-            width: 132
+            width: 112
         )
     ]
 
@@ -183,9 +199,9 @@ private struct Postcards: View {
         ZStack {
             ForEach(Array(Self.cards.enumerated()), id: \.offset) { index, card in
                 let begin = 1.5 + Double(index) * 0.32
-                let raw = min(1, max(0, (elapsed - begin) / 0.9))
+                let raw = min(1, max(0, (elapsed - begin) / 1.1))
                 let landed = spring(raw)
-                let drift = sin((elapsed + Double(index) * 1.7) * 0.9) * 3 * min(1, max(0, elapsed - begin - 0.9))
+                let drift = sin((elapsed + Double(index) * 1.7) * 0.9) * 3 * min(1, max(0, (elapsed - begin - 1.1) / 1.5))
                 postcard(card)
                     .scaleEffect(0.2 + 0.8 * landed)
                     .rotationEffect(.degrees(card.angle * landed))
@@ -198,56 +214,44 @@ private struct Postcards: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Notes from people who did today's whim, like Ana in Lagos who thanked her bus driver.")
+        .accessibilityLabel("Notes from people who did today's whim, like someone who thanked their bus driver.")
     }
 
     /// A light spring: overshoots a touch, then settles.
     private func spring(_ time: Double) -> Double {
+        // A soft, nearly critically damped spring: one gentle settle, no wobble.
         guard time < 1 else { return 1 }
-        return 1 - exp(-6 * time) * cos(9 * time)
+        let omega = 9.0, zeta = 0.82
+        let damped = omega * (1 - zeta * zeta).squareRoot()
+        return 1 - exp(-zeta * omega * time) * (cos(damped * time) + zeta * omega / damped * sin(damped * time))
     }
 
+    /// A printed photo: a thin paper border, the photo square, the line written underneath.
     private func postcard(_ card: Card) -> some View {
-        Image(card.photo)
-            .resizable()
-            .scaledToFill()
-            .frame(width: card.width, height: card.width * 1.18)
-            .overlay(alignment: .bottom) {
-                LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
-            }
-            .overlay(alignment: .bottomLeading) {
-                Text(card.line)
-                    .font(Allo.font(.medium, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.white)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 10)
-                    .padding(.bottom, 10)
-                    .padding(.trailing, 18)
-            }
-            .overlay(alignment: .topLeading) {
-                HStack(spacing: 5) {
-                    Image(card.face)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 18, height: 18)
-                        .clipShape(Circle())
-                        .accessibilityHidden(true)
-                    Text(card.who)
-                        .font(Allo.font(.regular, size: 11, relativeTo: .caption2))
-                        .foregroundStyle(.white)
-                }
-                .padding(.leading, 3)
-                .padding(.trailing, 8)
-                .padding(.vertical, 3)
-                .background(.black.opacity(0.32), in: .capsule)
-                .padding(7)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(alignment: .bottomTrailing) {
-                CharacterView(kind: card.kind, mood: .done, feeling: card.feeling, boils: false)
-                    .frame(width: 46, height: 46)
-                    .offset(x: 18, y: 14)
-            }
+        VStack(alignment: .leading, spacing: 7) {
+            Image(card.photo)
+                .resizable()
+                .scaledToFill()
+                .frame(width: card.width, height: card.width)
+                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+                .accessibilityHidden(true)
+            Text(card.line)
+                .font(Allo.font(.medium, size: 12, relativeTo: .footnote))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: card.width - 14, alignment: .leading)
+                .padding(.leading, 1)
+        }
+        .padding(.horizontal, 6)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
+        .background(.white, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .overlay(alignment: .bottomTrailing) {
+            CharacterView(kind: card.kind, mood: .done, feeling: card.feeling, boils: false)
+                .drawingGroup()
+                .frame(width: 44, height: 44)
+                .offset(x: 18, y: 12)
+        }
     }
 }

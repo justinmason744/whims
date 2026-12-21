@@ -12,6 +12,7 @@ final class TodayModel {
         case note
         case signIn
         case code
+        case invite
 
         var id: Self { self }
     }
@@ -31,6 +32,8 @@ final class TodayModel {
 
     private var services: Services?
     private var askedOn: [Ask: WhimDay] = [:]
+    /// Fresh from onboarding: acts as if no friends were added yet.
+    var isNewcomer = false
 
     func load(_ services: Services, day: WhimDay = WhimDay(now: .now)) async {
         self.services = services
@@ -166,19 +169,22 @@ final class TodayModel {
         let account = await services.account.account()
         let doneDays = await Set(services.days.records(from: state.day.advanced(by: -365), through: state.day).map(\.day))
         let settings = await UNUserNotificationCenter.current().notificationSettings()
-        let askState = AskState(
+        let askState = await AskState(
             today: state.day,
             doneDays: doneDays,
             isSignedIn: account.isSignedIn,
             notificationsUndecided: settings.authorizationStatus == .notDetermined,
             widgetSkippedInOnboarding: false,
             hasWidget: false,
+            hasFriends: hasFriends(services),
             asked: askedOn
         )
         guard let ask = AskPolicy.ask(at: .doneFlowFinished, given: askState) else { return }
         askedOn[ask] = state.day
         try? await Task.sleep(for: .milliseconds(500))
         switch ask {
+        case .invite:
+            sheet = .invite
         case .signIn:
             sheet = .signIn
         case .notifications:
@@ -186,6 +192,11 @@ final class TodayModel {
         case .widget:
             break
         }
+    }
+
+    private func hasFriends(_ services: Services) async -> Bool {
+        guard !isNewcomer else { return false }
+        return await !((try? services.friends.friends()) ?? []).isEmpty
     }
 
     func signIn(with provider: SignInProvider) async {

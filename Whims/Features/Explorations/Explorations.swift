@@ -8,7 +8,6 @@ import WhimsUI
 enum Exploration: String, CaseIterable {
     case youConstellation, youPortrait, youScrapbook, youRibbon
     case crowdCount, crowdPostcards, crowdLive, crowdNames
-    case inviteAfterFirst, inviteStep
     case widgetWash, widgetDay, widgetMedium, widgetStep, together
 
     static var launched: Exploration? {
@@ -29,7 +28,6 @@ struct ExplorationRoot: View {
         case .crowdPostcards: OnboardingShell(step: 4) { CrowdPostcards() }
         case .crowdLive: OnboardingShell(step: 4) { CrowdLive() }
         case .crowdNames: OnboardingShell(step: 4) { CrowdNames() }
-        case .inviteAfterFirst: InviteAfterFirst()
         case .widgetWash: WidgetStage(style: .wash)
         case .widgetDay: WidgetStage(style: .day)
         case .widgetMedium: WidgetStage(style: .medium)
@@ -46,7 +44,6 @@ struct ExplorationRoot: View {
                 .padding(.horizontal, 32)
                 .padding(.top, 500)
             }
-        case .inviteStep: OnboardingShell(step: 5, steps: 7, button: "Invite a friend", secondary: "Later") { InviteStep() }
         }
     }
 }

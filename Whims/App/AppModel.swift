@@ -49,8 +49,13 @@ final class AppModel {
 
     var today: WhimDay { WhimDay(now: .now) }
 
+    /// Set when this launch went through onboarding. The prototype's friends are seeded, so this
+    /// lets the first done flow behave as it would for someone brand new, with no friends yet.
+    private(set) var cameThroughOnboarding = false
+
     func finishOnboarding() {
         defaults.set(true, forKey: Keys.onboarded)
+        cameThroughOnboarding = true
         stage = .firstWhim
     }
 

@@ -15,16 +15,26 @@ struct YouView: View {
     @Environment(\.services) private var services
     @State private var path: [YouRoute] = []
     @State private var me: Person = FakeBackend.justin
-    @State private var month = WhimDay(now: .now).firstOfMonth
     @State private var marks: [WhimDay: CalendarMark] = [:]
     @State private var hasRequests = false
     @State private var view: YouMode = .calendar
     @State private var entries: [YouList.Entry] = []
-    @State private var feelings: [(feeling: FeelingPreset, count: Int)] = []
     @State private var firstEver: WhimDay?
     private let today = WhimDay(now: .now)
     /// Missed days start counting from your first done day.
     private var firstDay: WhimDay { firstEver ?? marks.keys.min() ?? today }
+
+    /// This month first, then back to the month of your first whim.
+    private var months: [WhimDay] {
+        let first = firstDay.firstOfMonth
+        var result: [WhimDay] = []
+        var month = today.firstOfMonth
+        while month >= first, result.count < 36 {
+            result.append(month)
+            month = month.addingMonths(-1)
+        }
+        return result.isEmpty ? [today.firstOfMonth] : result
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -34,19 +44,25 @@ struct YouView: View {
                         FriendFace(size: 48) { RefImage(ref: me.avatar) }
                         Text(me.name).whimsType(.title1)
                     }
-                    FeelingsSummary(counts: feelings)
-                        .padding(.top, Spacing.xSmall)
-                    Picker("View", selection: $view.animation(.easeOut(duration: 0.15))) {
-                        Text("Calendar").tag(YouMode.calendar)
-                        Text("List").tag(YouMode.list)
-                    }
-                    .pickerStyle(.segmented)
-                    .controlSize(.large)
+                    GlassSegmented(selection: $view, segments: [
+                        .init(value: .calendar, title: "Calendar", symbol: "calendar"),
+                        .init(value: .list, title: "List", symbol: "list.bullet")
+                    ])
                     Group {
                         switch view {
                         case .calendar:
-                            ConstellationCalendar(month: $month, today: today, marks: marks, firstDay: firstDay) {
-                                path.append(.day($0))
+                            // Months run back in time as you scroll, each fading in and out at the edges.
+                            LazyVStack(alignment: .leading, spacing: Spacing.xxLarge) {
+                                ForEach(Array(months.enumerated()), id: \.element) { index, month in
+                                    ConstellationCalendar(
+                                        month: month, showWeekdays: index == 0, today: today, marks: marks, firstDay: firstDay
+                                    ) { path.append(.day($0)) }
+                                        .scrollTransition(.interactive, axis: .vertical) { content, phase in
+                                            content
+                                                .opacity(phase.isIdentity ? 1 : 0.25)
+                                                .offset(y: phase.value * 14)
+                                        }
+                                }
                             }
                         case .list:
                             YouList(entries: entries) { path.append(.day($0)) }
@@ -83,8 +99,10 @@ struct YouView: View {
                 }
             }
         }
-        .task(id: month) { await load() }
-        .task { await loadAllTime() }
+        .task {
+            await load()
+            await loadAllTime()
+        }
         .sensoryFeedback(.selection, trigger: view)
         .onChange(of: path) { _, new in
             if new.isEmpty { Task {
@@ -97,7 +115,7 @@ struct YouView: View {
     private func load() async {
         me = await services.account.account().me
         hasRequests = await !((try? services.friends.requests()) ?? []).isEmpty
-        let records = await services.days.records(from: month.firstOfMonth, through: month.lastOfMonth)
+        let records = await services.days.records(from: today.advanced(by: -1100), through: today)
         marks = Dictionary(uniqueKeysWithValues: records.map { record in
             let kind = services.schedule.whim(id: record.done.whimID)?.kind ?? .stranger
             return (record.day, CalendarMark(photo: record.note?.photo, kind: kind, feeling: record.note?.feeling?.face))
@@ -116,12 +134,6 @@ extension YouView {
             services.schedule.whim(id: record.done.whimID).map { YouList.Entry(record: record, whim: $0) }
         }
         firstEver = records.map(\.day).min()
-        var tally: [FeelingPreset: Int] = [:]
-        for record in records {
-            if let face = record.note?.feeling?.face { tally[face, default: 0] += 1 }
-        }
-        feelings = tally.map { (feeling: $0.key, count: $0.value) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.feeling.rawValue < $1.feeling.rawValue }
     }
 }
 

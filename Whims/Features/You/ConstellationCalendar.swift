@@ -6,7 +6,27 @@ import WhimsUI
 /// line of light that runs into the characters' own outlines, which light up gold. Missed days are
 /// a quiet dot. Tapping a done or missed day opens it.
 struct ConstellationCalendar: View {
-    @Binding var month: WhimDay
+    /// How a run carries on from Saturday to the next Sunday, a row down.
+    enum Wrap: String {
+        /// The light runs out past Saturday and fades, then fades back in before Sunday.
+        case fade
+        /// The light swoops down between the rows, from Saturday back to Sunday.
+        case swoop
+
+        static var current: Wrap {
+            UserDefaults.standard.string(forKey: "whims.wrapStyle").flatMap(Wrap.init(rawValue:)) ?? .fade
+        }
+    }
+
+    private struct Link {
+        let points: [CGPoint]
+        /// Which end fades away, for a run that carries on to the next row.
+        var fades: Edge?
+    }
+
+    let month: WhimDay
+    var showWeekdays = false
+    var wrap: Wrap = .current
     let today: WhimDay
     let marks: [WhimDay: CalendarMark]
     /// The first day you could have done a whim; missed dots start here.
@@ -20,8 +40,8 @@ struct ConstellationCalendar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
-            header
-            weekdays
+            Text(title).whimsType(.title2)
+            if showWeekdays { weekdays }
             GeometryReader { proxy in
                 let column = proxy.size.width / 7
                 ZStack(alignment: .topLeading) {
@@ -36,8 +56,11 @@ struct ConstellationCalendar: View {
                 }
             }
             .frame(height: CGFloat(rows) * rowHeight - rowGap)
-            .id(month)
         }
+    }
+
+    private var title: String {
+        month.year == today.year ? month.date.formatted(.dateTime.month(.wide)) : month.date.formatted(.dateTime.month(.wide).year())
     }
 
     // MARK: Layout
@@ -59,15 +82,11 @@ struct ConstellationCalendar: View {
         return CGPoint(x: column * (CGFloat(index % 7) + 0.5), y: CGFloat(index / 7) * rowHeight + cell / 2)
     }
 
-    /// Done days in a row, split at week ends so each chain stays on its own line.
+    /// Done days in a row, including across a weekend into the next week's row.
     private var runs: [[WhimDay]] {
         var result: [[WhimDay]] = []
         var current: [WhimDay] = []
         for day in days {
-            if slot(of: day) % 7 == 0 {
-                if current.count > 1 { result.append(current) }
-                current = []
-            }
             if marks[day] != nil {
                 current.append(day)
             } else {
@@ -82,31 +101,6 @@ struct ConstellationCalendar: View {
     private var litDays: Set<WhimDay> { Set(runs.flatMap(\.self)) }
 
     // MARK: Pieces
-
-    private var header: some View {
-        HStack {
-            Text(month.monthTitle).whimsType(.title2)
-            Spacer()
-            GlassEffectContainer {
-                HStack(spacing: Spacing.xSmall) {
-                    Button("Previous month", systemImage: "chevron.left") { shift(-1) }
-                        .labelStyle(.iconOnly)
-                        .frame(width: 36, height: 36)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                    Button("Next month", systemImage: "chevron.right") { shift(1) }
-                        .labelStyle(.iconOnly)
-                        .frame(width: 36, height: 36)
-                        .glassEffect(.regular.interactive(), in: .circle)
-                        .disabled(month.firstOfMonth >= today.firstOfMonth)
-                        .opacity(month.firstOfMonth >= today.firstOfMonth ? 0.35 : 1)
-                }
-            }
-        }
-    }
-
-    private func shift(_ months: Int) {
-        month = month.addingMonths(months)
-    }
 
     private var weekdays: some View {
         HStack(spacing: 0) {
@@ -162,32 +156,67 @@ struct ConstellationCalendar: View {
         return missed ? "\(date), missed" : date
     }
 
-    /// Every link between neighbors in a run: from the right edge of one character to the left edge of the next.
-    private func links(column: CGFloat) -> [[CGPoint]] {
+    /// Every link between neighbors in a run: from the right edge of one character to the left edge of
+    /// the next. A run that wraps from Saturday to Sunday either fades out and back in, or swoops.
+    private func links(column: CGFloat, width: CGFloat) -> [Link] {
         let reach = cell * 0.62 * 0.5
         return runs.flatMap { run in
-            zip(run, run.dropFirst()).map { left, right in
+            zip(run, run.dropFirst()).flatMap { left, right -> [Link] in
                 let start = center(of: left, column: column)
                 let end = center(of: right, column: column)
                 let from = CGPoint(x: start.x + reach, y: start.y + 1)
                 let to = CGPoint(x: end.x - reach, y: end.y + 1)
-                let middle = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - 2.5)
-                return [
-                    from,
-                    CGPoint(x: (from.x + middle.x) / 2, y: (from.y + middle.y) / 2 - 0.6),
-                    middle,
-                    CGPoint(x: (middle.x + to.x) / 2, y: (middle.y + to.y) / 2 - 0.6),
-                    to
-                ]
+                guard start.y != end.y else { return [Link(points: arc(from, to, lift: 2.5))] }
+                switch wrap {
+                case .fade:
+                    let outEnd = CGPoint(x: min(width + 6, from.x + column * 0.75), y: from.y - 3)
+                    let inStart = CGPoint(x: max(-6, to.x - column * 0.75), y: to.y - 3)
+                    return [
+                        Link(points: arc(from, outEnd, lift: 1.5), fades: .trailing),
+                        Link(points: arc(inStart, to, lift: 1.5), fades: .leading)
+                    ]
+                case .swoop:
+                    // Down past Saturday's number, back along the gap between rows, then up into Sunday.
+                    let gapY = start.y + cell / 2 + numberGap + 16 + rowGap / 2
+                    return [Link(points: [
+                        from,
+                        CGPoint(x: from.x + 10, y: from.y + 14),
+                        CGPoint(x: from.x + 2, y: gapY - 4),
+                        CGPoint(x: from.x - column * 0.6, y: gapY),
+                        CGPoint(x: (from.x + to.x) / 2, y: gapY + 3),
+                        CGPoint(x: to.x + column * 0.6, y: gapY),
+                        CGPoint(x: to.x - 2, y: gapY + 6),
+                        CGPoint(x: to.x - 10, y: to.y - 12),
+                        to
+                    ])]
+                }
             }
         }
     }
 
+    private func arc(_ from: CGPoint, _ to: CGPoint, lift: CGFloat) -> [CGPoint] {
+        let middle = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - lift)
+        return [
+            from,
+            CGPoint(x: (from.x + middle.x) / 2, y: (from.y + middle.y) / 2 - lift * 0.25),
+            middle,
+            CGPoint(x: (middle.x + to.x) / 2, y: (middle.y + to.y) / 2 - lift * 0.25),
+            to
+        ]
+    }
+
     private func light(column: CGFloat, size: CGSize) -> some View {
-        let paths = links(column: column)
+        let paths = links(column: column, width: size.width)
         let shape = ZStack {
-            ForEach(Array(paths.enumerated()), id: \.offset) { index, points in
-                InkStroke(points, width: 2.6, seed: index * 13 + 5, color: .white)
+            ForEach(Array(paths.enumerated()), id: \.offset) { index, link in
+                InkStroke(link.points, width: 2.6, seed: index * 13 + 5, color: .white)
+                    .mask {
+                        if let edge = link.fades {
+                            fadeMask(edge, points: link.points)
+                        } else {
+                            Color.white
+                        }
+                    }
             }
         }
         .frame(width: size.width, height: size.height)
@@ -200,9 +229,24 @@ struct ConstellationCalendar: View {
         .popIn(min(days.count, 12), from: 1)
     }
 
+    /// Fades a stub toward its open end.
+    private func fadeMask(_ edge: Edge, points: [CGPoint]) -> some View {
+        let xs = points.map(\.x)
+        return GeometryReader { proxy in
+            let lo = (xs.min() ?? 0) / max(1, proxy.size.width)
+            let hi = (xs.max() ?? 0) / max(1, proxy.size.width)
+            LinearGradient(
+                stops: edge == .trailing
+                    ? [.init(color: .white, location: lo + (hi - lo) * 0.25), .init(color: .clear, location: hi)]
+                    : [.init(color: .clear, location: lo), .init(color: .white, location: lo + (hi - lo) * 0.75)],
+                startPoint: .leading, endPoint: .trailing
+            )
+        }
+    }
+
     private func sparkles(column: CGFloat) -> some View {
-        let points = links(column: column).enumerated().flatMap { index, link -> [(CGPoint, CGFloat, Double)] in
-            let middle = link[2]
+        let points = links(column: column, width: column * 7).enumerated().flatMap { index, link -> [(CGPoint, CGFloat, Double)] in
+            let middle = link.points[link.points.count / 2]
             return [
                 (CGPoint(x: middle.x - 4, y: middle.y - 9), 9, Double(index) * 0.37),
                 (CGPoint(x: middle.x + 6, y: middle.y + 8), 6, Double(index) * 0.37 + 0.5)

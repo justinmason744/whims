@@ -12,9 +12,22 @@ struct AngledPhone: View {
         ZStack {
             RoundedRectangle(cornerRadius: 86, style: .continuous)
                 .fill(LinearGradient(
-                    colors: [Color(white: 0.93), Color(white: 0.72), Color(white: 0.86), Color(white: 0.66)],
+                    stops: [
+                        .init(color: Color(white: 0.95), location: 0),
+                        .init(color: Color(white: 0.74), location: 0.18),
+                        .init(color: Color(white: 0.9), location: 0.42),
+                        .init(color: Color(white: 0.7), location: 0.7),
+                        .init(color: Color(white: 0.84), location: 1)
+                    ],
                     startPoint: .topLeading, endPoint: .bottomTrailing
                 ))
+            // A long highlight down the left edge, where light hits the band.
+            RoundedRectangle(cornerRadius: 86, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(colors: [.white, .white.opacity(0)], startPoint: .leading, endPoint: .center),
+                    lineWidth: 3
+                )
+                .blur(radius: 0.6)
             RoundedRectangle(cornerRadius: 86, style: .continuous)
                 .strokeBorder(LinearGradient(
                     colors: [.white.opacity(0.95), .white.opacity(0.2), .white.opacity(0.7)],
@@ -124,18 +137,16 @@ struct HomeScreenMock: View {
                     label("Whims")
                 }
                 .padding(.top, 30)
-                LazyVGrid(columns: Array(repeating: GridItem(.fixed(64), spacing: 34), count: 4), spacing: 22) {
-                    ForEach(Array(Self.tints.enumerated()), id: \.offset) { _, tint in
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(64), spacing: 27), count: 4), spacing: 20) {
+                    ForEach(Self.apps, id: \.name) { app in
                         VStack(spacing: 6) {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(tint.gradient)
-                                .frame(width: 64, height: 64)
-                            Capsule().fill(.white.opacity(0.7)).frame(width: 40, height: 6)
+                            AppIcon(app: app)
+                            label(app.name)
                         }
-                        .blur(radius: 2.4)
                     }
                 }
-                .padding(.top, 22)
+                .padding(.top, 24)
+                .padding(.horizontal, 30)
             }
         }
     }
@@ -147,10 +158,53 @@ struct HomeScreenMock: View {
             .shadow(color: .black.opacity(0.25), radius: 2)
     }
 
-    static let tints: [Color] = [
-        Color(hex6: 0xF4F4F4), Color(hex6: 0xF2A33A), Color(hex6: 0xF5F5F5), Color(hex6: 0xF4475B),
-        Color(hex6: 0x4FB0F0), Color(hex6: 0xF7F7F7), Color(hex6: 0x2A2A2E), Color(hex6: 0x8E8E93)
+    struct App {
+        let name: String
+        let symbol: String
+        let top: Color
+        let bottom: Color
+        var glyph: Color = .white
+    }
+
+    /// Everyday apps, drawn as plain icons of our own: a gradient tile and a symbol.
+    static let apps: [App] = [
+        App(name: "Weather", symbol: "cloud.sun.fill", top: Color(hex6: 0x4BA3F2), bottom: Color(hex6: 0x1D5FD0)),
+        App(name: "Notes", symbol: "note.text", top: .white, bottom: Color(hex6: 0xF2F2F2), glyph: Color(hex6: 0xE9B10A)),
+        App(name: "Calendar", symbol: "calendar", top: .white, bottom: Color(hex6: 0xF4F4F4), glyph: Color(hex6: 0xE5413B)),
+        App(name: "Music", symbol: "music.note", top: Color(hex6: 0xFA5B6E), bottom: Color(hex6: 0xE5243F)),
+        App(name: "Maps", symbol: "map.fill", top: Color(hex6: 0x7DD87F), bottom: Color(hex6: 0x34A853)),
+        App(name: "Photos", symbol: "camera.macro", top: .white, bottom: Color(hex6: 0xF3F3F3), glyph: Color(hex6: 0xF29D38)),
+        App(name: "Podcasts", symbol: "mic.fill", top: Color(hex6: 0xC07BF3), bottom: Color(hex6: 0x8A3FD9)),
+        App(name: "Clock", symbol: "clock.fill", top: Color(hex6: 0x2B2B2F), bottom: Color(hex6: 0x0E0E10))
     ]
+}
+
+/// A Home Screen icon: a continuous squircle with a soft top light, like iOS 26's.
+private struct AppIcon: View {
+    let app: HomeScreenMock.App
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+        ZStack {
+            shape.fill(LinearGradient(colors: [app.top, app.bottom], startPoint: .top, endPoint: .bottom))
+            Image(systemName: app.symbol)
+                .font(.system(size: 30, weight: .medium))
+                .foregroundStyle(app.glyph)
+                .symbolRenderingMode(.monochrome)
+            // The glassy rim iOS 26 gives every icon.
+            shape.strokeBorder(
+                LinearGradient(
+                    colors: [.white.opacity(0.7), .white.opacity(0.05), .white.opacity(0.3)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ),
+                lineWidth: 1
+            )
+        }
+        .frame(width: 64, height: 64)
+        .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
+        .accessibilityHidden(true)
+    }
 }
 
 /// The medium Whims widget: today's whim on its own paint, with its character.
