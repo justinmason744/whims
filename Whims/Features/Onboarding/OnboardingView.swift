@@ -150,22 +150,22 @@ private struct WhatAWhimIs: View {
             }
             .frame(width: 240, height: 240)
         } words: {
-            VStack(spacing: 2) {
+            // One size throughout, like every other step; the changing word is the only ink at full strength.
+            VStack(spacing: 0) {
                 Text("Every day, one small")
-                    .whimsType(.title1)
-                    .foregroundStyle(Palette.ink.opacity(0.6))
+                    .foregroundStyle(Palette.ink.opacity(0.5))
                 ZStack {
                     Text(word)
-                        .font(Allo.font(.medium, size: 34, relativeTo: .title))
-                        .tracking(-0.7)
+                        .fontWeight(.medium)
                         .id(word)
                         .transition(.blurFade)
                 }
-                .frame(height: 48)
-                Text("that makes someone's day.\nYours too.")
-                    .whimsType(.title1)
-                    .foregroundStyle(Palette.ink.opacity(0.6))
+                .frame(maxWidth: .infinity)
+                Text("that makes someone's day.")
+                    .foregroundStyle(Palette.ink.opacity(0.5))
             }
+            .whimsType(.whim)
+            .multilineTextAlignment(.center)
         }
         .task {
             guard !reduceMotion else { return }
