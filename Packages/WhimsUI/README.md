@@ -6,6 +6,11 @@ Shared SwiftUI pieces for the app and, later, the widgets: the Allo typeface and
 
 | Type | What it does |
 | --- | --- |
+| `Palette` | `ink`, `inkSecondary`, `inkTertiary`, `separator`; `ground` and `hold` ramps; `ramp(for: Kind)` and `ramp(for: FeelingPreset / Feeling)`. Values from `docs/round10/board/src/pal.js`. Light values only until the Figma foundations add dark. |
+| `Ramp` | Five stops of one paint, `deep` → `wash`, plus `stops` for gradients and `hexes` for tests. |
+| `Typography` | The Allo scale: `whim` (26), `title1` (28), `title2` (22), `bodyLarge` (17), `bodyMedium` (15), `caption` (13), `tab` (10). Regular and Medium only, tracking about -2%, Dynamic Type via `relativeTo:`. Apply with `.whimsType(.whim)`, which scales the tracking too. |
+| `Motion` | Named animations from the board's motion table: `swapWordOut/In`, `comeAlivePaint/Outline/Face/Limbs`, `holdFill`, `holdBloom`, `holdSpring`, `holdSettle`. Each has `standard` and `reduced` (no travel, no bounce, a 0.2 s ease; `holdFill` keeps its pace). Use `.whimsAnimation(.holdBloom, value:)` to follow Reduce Motion automatically. |
+| `Radius`, `Spacing` | Corner radii (`small` 12, `medium` 18, `large` 20, `sheet` 44) and a 4 pt spacing scale (`xxSmall` 4 … `xxLarge` 32). |
 | `Allo` | Registers the bundled Allo fonts (Regular and Medium) from the package bundle at runtime and makes Dynamic Type–aware fonts: `Allo.font(.medium, size: 26, relativeTo: .title)`. |
 
 ## Fonts

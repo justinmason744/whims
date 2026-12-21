@@ -9,10 +9,10 @@ struct TodayPlaceholderView: View {
 
     var body: some View {
         Text(schedule.dailyWhims(for: day).main.text)
-            .font(Allo.font(.medium, size: 26, relativeTo: .title))
-            .tracking(-0.52)
+            .whimsType(.whim)
+            .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 32)
+            .padding(.horizontal, Spacing.xxLarge)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
