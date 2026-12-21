@@ -153,13 +153,16 @@ struct HeartButton: View {
 struct DidItRow: View {
     let friendDay: FriendDay
     let whim: Whim?
+    /// On a friend's own profile their name is already the title.
+    var showsName = true
 
     var body: some View {
         // Status only, so nothing sits at the trailing edge where hearts live: the feeling rides next to the time.
         HStack(alignment: .center, spacing: 10) {
             FriendFace(size: 36) { RefImage(ref: friendDay.person.avatar) }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(friendDay.person.firstName) did it too").font(FeedType.meta(.medium)).foregroundStyle(Palette.ink)
+                Text(showsName ? "\(friendDay.person.firstName) did it too" : "Did it").font(FeedType.meta(.medium))
+                    .foregroundStyle(Palette.ink)
                 Text(friendDay.done.at.relative()).font(FeedType.meta()).foregroundStyle(Palette.ink.opacity(0.4))
             }
             .lineLimit(1)

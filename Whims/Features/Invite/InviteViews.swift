@@ -47,7 +47,7 @@ struct InviteSheet: View {
                 .buttonBorderShape(.circle)
                 .padding(16)
         }
-        .presentationDetents([.height(470)])
+        .presentationDetents([.height(410)])
         .presentationBackground(.regularMaterial)
         .task { link = await app.services.account.inviteLink() }
     }

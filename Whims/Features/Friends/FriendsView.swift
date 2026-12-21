@@ -247,7 +247,7 @@ struct FriendProfileView: View {
                     if myDays.contains(friendDay.day), friendDay.note != nil {
                         FriendPost(friendDay: friendDay, whim: whim) {}
                     } else {
-                        DidItRow(friendDay: friendDay, whim: whim)
+                        DidItRow(friendDay: friendDay, whim: whim, showsName: false)
                     }
                 }
             }
