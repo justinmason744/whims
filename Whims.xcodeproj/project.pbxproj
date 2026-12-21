@@ -1,0 +1,468 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		41C7D011F6747A1F9290E233 /* WhimsCore in Frameworks */ = {isa = PBXBuildFile; productRef = EFFFD09A86C65ED7597DD756 /* WhimsCore */; };
+		43A6FFA531BA0B90D0AB5F3E /* WhimsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F9CE4E8B70B00AA80E3822 /* WhimsApp.swift */; };
+		997BBCCD4CEF75FFEE9B62AA /* TodayPlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D983FE20469D517FA9836D53 /* TodayPlaceholderView.swift */; };
+		B7EE03B30ACBBE1E68A4CEB4 /* TodayPlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47396D2D7D26241A6FBBFBCF /* TodayPlaceholderTests.swift */; };
+		FEB193B5305313E48CFF9456 /* WhimsUI in Frameworks */ = {isa = PBXBuildFile; productRef = A48C42D37122D1B88FDC6088 /* WhimsUI */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D8F6528BE65FD2B812F26918 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EDCE48D40A74B31F11A07118 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4EB137E38FC3EC96D72414C8;
+			remoteInfo = Whims;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		32E5132B989FE8FFF2CEDAA9 /* WhimsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WhimsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F05C2038DAED17DF9752DE6 /* Whims.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Whims.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		47396D2D7D26241A6FBBFBCF /* TodayPlaceholderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayPlaceholderTests.swift; sourceTree = "<group>"; };
+		84C631481E2B32242E0D2358 /* WhimsCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WhimsCore; path = Packages/WhimsCore; sourceTree = SOURCE_ROOT; };
+		B7F9CE4E8B70B00AA80E3822 /* WhimsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhimsApp.swift; sourceTree = "<group>"; };
+		CD56A03BE582227851547313 /* WhimsUI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WhimsUI; path = Packages/WhimsUI; sourceTree = SOURCE_ROOT; };
+		D983FE20469D517FA9836D53 /* TodayPlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayPlaceholderView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4017E5B2EF68A7BBC0B0498C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				41C7D011F6747A1F9290E233 /* WhimsCore in Frameworks */,
+				FEB193B5305313E48CFF9456 /* WhimsUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		23E5EFB55A376B9BB0280AEE /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3F05C2038DAED17DF9752DE6 /* Whims.app */,
+				32E5132B989FE8FFF2CEDAA9 /* WhimsTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		49EA9ED43E8E349D8C263DBF /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				84C631481E2B32242E0D2358 /* WhimsCore */,
+				CD56A03BE582227851547313 /* WhimsUI */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		87B9F420F8F1870DF9F3DD72 /* Whims */ = {
+			isa = PBXGroup;
+			children = (
+				D983FE20469D517FA9836D53 /* TodayPlaceholderView.swift */,
+				B7F9CE4E8B70B00AA80E3822 /* WhimsApp.swift */,
+			);
+			path = Whims;
+			sourceTree = "<group>";
+		};
+		C852D3E7E24EB71617725423 /* WhimsTests */ = {
+			isa = PBXGroup;
+			children = (
+				47396D2D7D26241A6FBBFBCF /* TodayPlaceholderTests.swift */,
+			);
+			path = WhimsTests;
+			sourceTree = "<group>";
+		};
+		F9912B7CD81841C64E2906E5 = {
+			isa = PBXGroup;
+			children = (
+				49EA9ED43E8E349D8C263DBF /* Packages */,
+				87B9F420F8F1870DF9F3DD72 /* Whims */,
+				C852D3E7E24EB71617725423 /* WhimsTests */,
+				23E5EFB55A376B9BB0280AEE /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4EB137E38FC3EC96D72414C8 /* Whims */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A932C7B8F639777C7B86CE07 /* Build configuration list for PBXNativeTarget "Whims" */;
+			buildPhases = (
+				CEB1482EAA98192DC55D1735 /* Sources */,
+				4017E5B2EF68A7BBC0B0498C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Whims;
+			packageProductDependencies = (
+				EFFFD09A86C65ED7597DD756 /* WhimsCore */,
+				A48C42D37122D1B88FDC6088 /* WhimsUI */,
+			);
+			productName = Whims;
+			productReference = 3F05C2038DAED17DF9752DE6 /* Whims.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C8D0794DBCAA9A539C97D0FB /* WhimsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 223C50846ACE39E22ACC9E71 /* Build configuration list for PBXNativeTarget "WhimsTests" */;
+			buildPhases = (
+				80A7FAF7221FDC8B48763794 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9E64FD9AB5522CC41998BCB6 /* PBXTargetDependency */,
+			);
+			name = WhimsTests;
+			packageProductDependencies = (
+			);
+			productName = WhimsTests;
+			productReference = 32E5132B989FE8FFF2CEDAA9 /* WhimsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		EDCE48D40A74B31F11A07118 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					4EB137E38FC3EC96D72414C8 = {
+						DevelopmentTeam = "";
+					};
+					C8D0794DBCAA9A539C97D0FB = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = CA45F60DAB4E5FAAE7A7D3FF /* Build configuration list for PBXProject "Whims" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = F9912B7CD81841C64E2906E5;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B35FD4B74AE3A5411548ACC1 /* XCLocalSwiftPackageReference "Packages/WhimsCore" */,
+				8C13F8BFBFFBD1CAED9BD5C5 /* XCLocalSwiftPackageReference "Packages/WhimsUI" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 23E5EFB55A376B9BB0280AEE /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4EB137E38FC3EC96D72414C8 /* Whims */,
+				C8D0794DBCAA9A539C97D0FB /* WhimsTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		80A7FAF7221FDC8B48763794 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B7EE03B30ACBBE1E68A4CEB4 /* TodayPlaceholderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CEB1482EAA98192DC55D1735 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				997BBCCD4CEF75FFEE9B62AA /* TodayPlaceholderView.swift in Sources */,
+				43A6FFA531BA0B90D0AB5F3E /* WhimsApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		9E64FD9AB5522CC41998BCB6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4EB137E38FC3EC96D72414C8 /* Whims */;
+			targetProxy = D8F6528BE65FD2B812F26918 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3BBD1872753B2C0029B7FC0D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		439434B58B738F4121DEA6E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.justinmason.whims.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Whims.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Whims";
+			};
+			name = Release;
+		};
+		49B5C8D8531484391B066FA8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		AD8037BD5B6647B47CF3FF52 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.justinmason.whims.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Whims.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Whims";
+			};
+			name = Debug;
+		};
+		E119E6B2265624170D413D53 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Whims;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.justinmason.whims;
+				PRODUCT_NAME = Whims;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F96005B1DE60B3AC855A7F1E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Whims;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.justinmason.whims;
+				PRODUCT_NAME = Whims;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		223C50846ACE39E22ACC9E71 /* Build configuration list for PBXNativeTarget "WhimsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AD8037BD5B6647B47CF3FF52 /* Debug */,
+				439434B58B738F4121DEA6E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A932C7B8F639777C7B86CE07 /* Build configuration list for PBXNativeTarget "Whims" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F96005B1DE60B3AC855A7F1E /* Debug */,
+				E119E6B2265624170D413D53 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CA45F60DAB4E5FAAE7A7D3FF /* Build configuration list for PBXProject "Whims" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				49B5C8D8531484391B066FA8 /* Debug */,
+				3BBD1872753B2C0029B7FC0D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8C13F8BFBFFBD1CAED9BD5C5 /* XCLocalSwiftPackageReference "Packages/WhimsUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WhimsUI;
+		};
+		B35FD4B74AE3A5411548ACC1 /* XCLocalSwiftPackageReference "Packages/WhimsCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/WhimsCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A48C42D37122D1B88FDC6088 /* WhimsUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WhimsUI;
+		};
+		EFFFD09A86C65ED7597DD756 /* WhimsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = WhimsCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = EDCE48D40A74B31F11A07118 /* Project object */;
+}
