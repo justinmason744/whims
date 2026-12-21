@@ -155,11 +155,21 @@ struct DidItRow: View {
     let whim: Whim?
 
     var body: some View {
-        PostHeader(person: friendDay.person, line: "\(friendDay.person.firstName) did it too", time: friendDay.done.at.relative()) {
+        // Status only, so nothing sits at the trailing edge where hearts live: the feeling rides next to the time.
+        HStack(alignment: .center, spacing: 10) {
+            FriendFace(size: 36) { RefImage(ref: friendDay.person.avatar) }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(friendDay.person.firstName) did it too").font(FeedType.meta(.medium)).foregroundStyle(Palette.ink)
+                Text(friendDay.done.at.relative()).font(FeedType.meta()).foregroundStyle(Palette.ink.opacity(0.4))
+            }
+            .lineLimit(1)
             if let feeling = friendDay.note?.feeling {
                 CharacterView(kind: whim?.kind ?? .stranger, wearing: feeling, boils: false)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 26, height: 26)
+                    .accessibilityLabel("Feeling \(feeling.name)")
             }
+            Spacer(minLength: 0)
         }
+        .frame(minHeight: 40)
     }
 }

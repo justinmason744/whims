@@ -13,11 +13,11 @@ struct InviteSheet: View {
 
     var body: some View {
         VStack(spacing: Spacing.medium) {
-            // Today's whim, and a friend's character still in pencil until they join.
+            // Today's whim, and a different character for the friend who joins you.
             HStack(alignment: .bottom, spacing: 4) {
                 CharacterView(kind: whim?.kind ?? .stranger, reveal: true)
                     .frame(width: 124, height: 124)
-                CharacterView(kind: friendKind, mood: .waiting, grey: true, painted: false, reveal: true, revealDelay: 0.6)
+                CharacterView(kind: friendKind, mood: .waiting, reveal: true, revealDelay: 0.6)
                     .frame(width: 108, height: 108)
                     .opacity(0.7)
             }

@@ -117,6 +117,8 @@ struct NoteSheet: View {
                     dismiss()
                 }
             }
+            // Keep the painted composer as it is behind the sheet: no dimming.
+            .presentationBackgroundInteraction(.enabled)
         }
         .sheet(isPresented: $customFeeling) {
             CustomFeelingSheet(kind: model.whim?.kind ?? .stranger) { feeling in

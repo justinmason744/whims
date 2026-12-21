@@ -57,6 +57,7 @@ struct SettingsView: View {
         }
         .whimsType(.bodyLarge)
         .foregroundStyle(Palette.ink)
+        .contentMargins(.bottom, 96, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Ground())
         .navigationTitle("Settings")

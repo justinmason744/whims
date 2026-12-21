@@ -110,17 +110,18 @@ struct YouView: View {
 
     private var calendar: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Spacing.xxLarge) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(months.enumerated()), id: \.element) { index, month in
                     MonthGrid(month: month, showWeekdays: index == 0, today: today, marks: marks, firstDay: firstDay) {
                         openDay = $0
                     }
+                    // Room above each month's name so the opening one clears the header's fade.
+                    .padding(.top, 36)
                     .id(month)
                 }
             }
             .scrollTargetLayout()
             .padding(.horizontal, Spacing.medium)
-            .padding(.top, Spacing.large)
             .padding(.bottom, Spacing.xxLarge)
         }
         .scrollPosition(id: $scrolledMonth, anchor: .top)

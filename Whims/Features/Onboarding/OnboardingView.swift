@@ -150,10 +150,9 @@ private struct WhatAWhimIs: View {
             }
             .frame(width: 240, height: 240)
         } words: {
-            // One size throughout, like every other step; the changing word is the only ink at full strength.
+            // One size and one ink, like every other step; only the changing word steps up a weight.
             VStack(spacing: 0) {
                 Text("Every day, one small")
-                    .foregroundStyle(Palette.ink.opacity(0.5))
                 ZStack {
                     Text(word)
                         .fontWeight(.medium)
@@ -162,7 +161,6 @@ private struct WhatAWhimIs: View {
                 }
                 .frame(maxWidth: .infinity)
                 Text("that makes someone's day.")
-                    .foregroundStyle(Palette.ink.opacity(0.5))
             }
             .whimsType(.whim)
             .multilineTextAlignment(.center)

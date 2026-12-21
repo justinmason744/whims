@@ -33,11 +33,12 @@ struct TodayView: View {
                     ZStack {
                         if let pinned {
                             PinnedWhimTitle(pinned: pinned)
+                                .padding(.bottom, 4)
                                 .id(pinned.id)
                                 .transition(.blurFade)
                         } else {
                             Text(model.today?.day.longTitle ?? "")
-                                .font(Allo.font(.medium, size: 16, relativeTo: .headline))
+                                .font(FeedType.whim)
                                 .transition(.blurFade)
                         }
                     }
@@ -230,6 +231,20 @@ private struct TodayDoneView: View {
         }
         .coordinateSpace(name: "feed")
         .scrollEdgeEffectStyle(.hard, for: .top)
+        .overlay(alignment: .top) {
+            // A wash of the ground under the bar, so posts fade out before they reach the pinned whim.
+            GeometryReader { proxy in
+                LinearGradient(stops: [
+                    .init(color: Color(white: 0.975), location: 0),
+                    .init(color: Color(white: 0.975), location: 0.78),
+                    .init(color: Color(white: 0.975).opacity(0), location: 1)
+                ], startPoint: .top, endPoint: .bottom)
+                    .frame(height: proxy.safeAreaInsets.top + 24)
+                    .offset(y: -proxy.safeAreaInsets.top)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         .onChange(of: tops) { updatePinned() }
         .onDisappear { pinned = nil }
     }
