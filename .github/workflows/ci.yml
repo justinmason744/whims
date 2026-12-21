@@ -48,19 +48,15 @@ jobs:
     name: App build and test
     runs-on: macos-15
     needs: core-tests
-    # Skips cleanly until the new app project lands (WH-005).
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        if: hashFiles('Whims.xcodeproj/project.pbxproj') != ''
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
       - name: Create Config.xcconfig (fake data, no keys)
-        if: hashFiles('Whims.xcodeproj/project.pbxproj') != ''
         run: cp Config.example.xcconfig Config.xcconfig
       - name: Cache SwiftPM and DerivedData packages
-        if: hashFiles('Whims.xcodeproj/project.pbxproj') != ''
         uses: actions/cache@v4
         with:
           path: |
@@ -68,8 +64,9 @@ jobs:
             .build/DerivedData/SourcePackages
           key: spm-app-${{ runner.os }}-${{ hashFiles('**/Package.resolved', 'Packages/*/Package.swift') }}
           restore-keys: spm-app-${{ runner.os }}-
+      - name: List simulators
+        run: xcrun simctl list devices available iPhone
       - name: Build and test
-        if: hashFiles('Whims.xcodeproj/project.pbxproj') != ''
         run: make test SIMULATOR="${{ env.SIMULATOR }}"
       - name: Upload test results
         if: failure()

@@ -1,6 +1,7 @@
 # SwiftLint: catch real problems, stay quiet on taste (SwiftFormat owns layout).
 included:
   - Whims
+  - WhimsTests
   - Packages
   - WhimsWidgets
 excluded:

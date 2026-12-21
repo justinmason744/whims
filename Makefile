@@ -3,11 +3,11 @@
 SCHEME     ?= Whims
 PROJECT    ?= Whims.xcodeproj
 SIMULATOR  ?= iPhone 17
-OS         ?= 26.0
-DESTINATION = platform=iOS Simulator,name=$(SIMULATOR),OS=$(OS)
+# Tests run on $(SIMULATOR) on the newest iOS runtime installed, else the first iPhone there
+# (scripts/simulator-id.sh), so the same target works locally and on CI runners.
 DERIVED    ?= .build/DerivedData
 
-.PHONY: help bootstrap lint format test-core test clean
+.PHONY: help bootstrap project lint format test-core test clean
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-12s %s\n", $$1, $$2}'
@@ -17,6 +17,10 @@ bootstrap: ## Install lint tools and create Config.xcconfig
 	@command -v swiftlint >/dev/null || brew install swiftlint
 	@command -v swiftformat >/dev/null || brew install swiftformat
 	@test -f Config.xcconfig || { cp Config.example.xcconfig Config.xcconfig; echo "Created Config.xcconfig (fake data until keys are added)"; }
+
+project: ## Regenerate Whims.xcodeproj from project.yml (needs XcodeGen)
+	@command -v xcodegen >/dev/null || brew install xcodegen
+	xcodegen generate
 
 lint: ## Check style (fails on warnings)
 	swiftformat --lint .
@@ -29,15 +33,19 @@ format: ## Fix style in place
 test-core: ## Run WhimsCore tests (no simulator)
 	cd Packages/WhimsCore && swift test
 
-test: ## Build and test the app on an iOS 26 simulator
-	set -o pipefail && xcodebuild test \
+test: ## Build and test the app and WhimsUI on an iOS 26 simulator
+	@set -eo pipefail; \
+	id=$$(scripts/simulator-id.sh "$(SIMULATOR)"); \
+	xcrun simctl list devices | grep "$$id" | sed 's/^ */Simulator: /'; \
+	xcodebuild test \
 		-project $(PROJECT) \
 		-scheme $(SCHEME) \
-		-destination "$(DESTINATION)" \
+		-destination "platform=iOS Simulator,id=$$id" \
 		-derivedDataPath $(DERIVED) \
 		CODE_SIGNING_ALLOWED=NO
 
 clean: ## Remove build products
 	rm -rf .build $(DERIVED)
 	cd Packages/WhimsCore && swift package clean 2>/dev/null || true
+	cd Packages/WhimsUI && swift package clean 2>/dev/null || true
 	xcodebuild clean -project $(PROJECT) -scheme $(SCHEME) >/dev/null
