@@ -28,31 +28,41 @@ struct TodayView: View {
             }
             .animation(.easeInOut(duration: 0.6), value: model.isDone)
             .toolbar {
-                if let pinned {
-                    ToolbarItem(placement: .principal) {
-                        PinnedWhimPill(pinned: pinned)
-                            .id(pinned.id)
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                // The date, until you scroll past a day's whim; then that whim, in full.
+                ToolbarItem(placement: .principal) {
+                    ZStack {
+                        if let pinned {
+                            PinnedWhimTitle(pinned: pinned)
+                                .id(pinned.id)
+                                .transition(.blurFade)
+                        } else {
+                            Text(model.today?.day.longTitle ?? "")
+                                .font(Allo.font(.medium, size: 16, relativeTo: .headline))
+                                .transition(.blurFade)
+                        }
                     }
+                    .frame(width: 260, height: 40)
+                    .animation(.smooth(duration: 0.45), value: pinned)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Your code", systemImage: "qrcode") { model.sheet = .code }
                 }
             }
-            .navigationTitle(pinned == nil ? (model.today?.day.longTitle ?? "") : "")
             .navigationBarTitleDisplayMode(.inline)
-            .animation(.spring(duration: 0.45, bounce: 0.2), value: pinned)
         }
         .task {
             await model.load(services)
             await model.welcomeNewcomer()
         }
+        // The composer is full screen and brings its own watercolor in, so the system slide is off.
+        .fullScreenCover(isPresented: Binding(get: { model.composing }, set: { model.composing = $0 })) {
+            NoteSheet(model: model) { Task { await model.composerClosed() } }
+                .presentationBackground(.clear)
+        }
         .sheet(item: $model.sheet, onDismiss: {
             Task { await model.doneFlowFinished() }
         }, content: { sheet in
             switch sheet {
-            case .note:
-                NoteSheet(model: model)
             case .signIn:
                 SignInSheet(model: model)
             case .code:
@@ -69,10 +79,12 @@ struct TodayView: View {
 private struct TodayOpenView: View {
     @Bindable var model: TodayModel
     let today: Today
-    @State private var dragOffset: CGFloat = 0
-    /// +1 when the next whim comes in from the right, -1 from the left.
-    @State private var direction: CGFloat = 1
+    /// 0 today's whim, 1 the other one, 2 tomorrow (locked).
+    @State private var page: Int? = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var current: Int { page ?? 0 }
+    private var isLocked: Bool { current == 2 }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -80,131 +92,60 @@ private struct TodayOpenView: View {
             ZStack(alignment: .top) {
                 OrbitFaces(people: model.friendDays.map(\.person))
                     .frame(height: 220)
-                VStack(spacing: 28) {
-                    CharacterView(kind: today.whim.kind, mood: model.holdProgress > 0 ? .holding : .waiting, reveal: true)
-                        .id(today.whim.id)
-                        .frame(width: 190, height: 160)
-                        .scaleEffect(model.blooming && !reduceMotion ? 1.18 : 1)
-                        .animation(Motion.holdSpring.standard, value: model.blooming)
-                        .transition(.opacity)
-                    Text(today.whim.text)
-                        .whimsType(.whim)
-                        .foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: 300, minHeight: 66, alignment: .top)
-                        .id(today.whim.id)
-                        .transition(.asymmetric(
-                            insertion: .offset(x: reduceMotion ? 0 : 48 * direction).combined(with: .opacity),
-                            removal: .offset(x: reduceMotion ? 0 : -48 * direction).combined(with: .opacity)
-                        ))
-                    PageDots(count: 2, selected: today.whim.id == today.daily.main.id ? 0 : 1)
+                    .opacity(isLocked ? 0 : 1)
+                    .animation(.smooth(duration: 0.4), value: isLocked)
+                // Native paging: the swipe follows your finger and settles on a page.
+                ScrollView(.horizontal) {
+                    HStack(spacing: 0) {
+                        WhimPage(whim: today.daily.main, isCurrent: current == 0, mood: mood, blooming: model.blooming)
+                            .id(0)
+                        WhimPage(whim: today.daily.other, isCurrent: current == 1, mood: mood, blooming: model.blooming)
+                            .id(1)
+                        LockedPage(isCurrent: current == 2, unlock: model.nextUnlock)
+                            .id(2)
+                    }
+                    .scrollTargetLayout()
                 }
+                .scrollTargetBehavior(.paging)
+                .scrollIndicators(.hidden)
+                .scrollPosition(id: $page)
                 .padding(.top, 40)
-                .offset(x: dragOffset * 0.2)
+                PageDots(count: 3, selected: current)
+                    .padding(.top, 40 + 160 + 28 + 100 + 18)
             }
             .frame(height: 420)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 20)
-                    .onChanged { dragOffset = $0.translation.width }
-                    .onEnded { value in
-                        if abs(value.translation.width) > 60 {
-                            direction = value.translation.width < 0 ? 1 : -1
-                            withAnimation(.easeInOut(duration: 0.45)) { model.switchWhim() }
-                        }
-                        withAnimation(.spring(duration: 0.4)) { dragOffset = 0 }
-                    }
-            )
-            .accessibilityAction(named: "Show the other whim") { model.switchWhim() }
             Spacer(minLength: 0)
             VStack(spacing: Spacing.medium) {
-                if !model.friendDays.isEmpty {
-                    Text("\(model.doneNames) did it today")
-                        .whimsType(.caption)
-                        .foregroundStyle(Palette.ink)
-                }
+                Text(caption)
+                    .whimsType(.caption)
+                    .foregroundStyle(Palette.ink.opacity(isLocked ? 0.5 : 1))
+                    .contentTransition(.opacity)
+                    .frame(height: 18)
                 HoldToConfirm(progress: $model.holdProgress) {
                     Task { await model.holdFinished() }
                 }
+                .disabled(isLocked)
+                .opacity(isLocked ? 0.35 : 1)
             }
+            .padding(.horizontal, Spacing.xLarge)
             .padding(.bottom, Spacing.xxLarge)
+            .animation(.smooth(duration: 0.3), value: isLocked)
         }
-        .padding(.horizontal, Spacing.xLarge)
-        .sensoryFeedback(.selection, trigger: today.whim.id)
+        .onChange(of: page) { _, newPage in
+            // Paging between the two whims picks the one you'll do.
+            guard let newPage, newPage < 2 else { return }
+            let showingMain = today.whim.id == today.daily.main.id
+            if (newPage == 0) != showingMain { model.switchWhim() }
+        }
+        .sensoryFeedback(.selection, trigger: page)
+        .accessibilityAction(named: "Show the other whim") { page = current == 0 ? 1 : 0 }
     }
-}
 
-private struct PageDots: View {
-    let count: Int
-    let selected: Int
+    private var mood: CharacterView.Mood { model.holdProgress > 0 ? .holding : .waiting }
 
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(0 ..< count, id: \.self) { index in
-                Circle()
-                    .fill(Palette.ink.opacity(index == selected ? 0.85 : 0.2))
-                    .frame(width: 6, height: 6)
-            }
-        }
-        .animation(.easeInOut(duration: 0.2), value: selected)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Friends who are done today drift around the character, above the whim. Never over text.
-private struct OrbitFaces: View {
-    let people: [Person]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// Centers relative to the top-center of a 220-tall band that holds only the character.
-    private let slots: [(CGFloat, CGFloat, CGFloat)] = [
-        (-138, 58, 50), (134, 40, 46), (150, 150, 40), (-152, 160, 42), (0, -6, 0)
-    ]
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
-            ZStack(alignment: .top) {
-                Color.clear
-                ForEach(Array(people.prefix(4).enumerated()), id: \.element.id) { index, person in
-                    let (x, y, size) = slots[index]
-                    let drift = reduceMotion ? 0 : CGFloat(sin(time / 3 + Double(index) * 1.7)) * 5
-                    FriendFace(size: size) { RefImage(ref: person.avatar) }
-                        .offset(x: x + drift, y: y + CGFloat(cos(time / 3.4 + Double(index))) * (reduceMotion ? 0 : 4))
-                        .accessibilityLabel("\(person.name) did it")
-                }
-            }
-        }
-    }
-}
-
-/// The paint bloom after the hold: from the pebble to the whole screen, then settles.
-private struct Bloom: View {
-    @State private var grown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        let ramp = Palette.hold
-        GeometryReader { proxy in
-            Circle()
-                .fill(RadialGradient(
-                    colors: [ramp.soft, ramp.mid.opacity(0.7), ramp.wash],
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: 500
-                ))
-                .frame(width: 120, height: 120)
-                .scaleEffect(grown ? (reduceMotion ? 1 : 16) : 0.4)
-                .opacity(grown ? 0.9 : 0)
-                .position(x: proxy.size.width / 2, y: proxy.size.height - 120)
-                .blur(radius: 20)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .onAppear {
-            withAnimation(Motion.holdBloom.animation(reduceMotion: reduceMotion)) { grown = true }
-        }
-        .transition(.opacity.animation(.easeOut(duration: 0.5)))
+    private var caption: String {
+        if isLocked { return "Opens \(model.nextUnlock.formatted(.dateTime.weekday(.wide).hour().minute()))" }
+        return model.friendDays.isEmpty ? "" : "\(model.doneNames) did it today"
     }
 }
 
@@ -217,27 +158,24 @@ struct PinnedWhim: Hashable, Identifiable {
     var id: String { label + whim.id.rawValue }
 }
 
-private struct PinnedWhimPill: View {
+/// The pinned whim in the bar: its character and the whole whim, on up to two lines.
+private struct PinnedWhimTitle: View {
     let pinned: PinnedWhim
 
     var body: some View {
         HStack(spacing: 6) {
             CharacterView(kind: pinned.whim.kind, mood: .done, boils: false)
                 .frame(width: 30, height: 30)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(pinned.label)
-                    .font(Allo.font(.medium, size: 11, relativeTo: .caption2))
-                    .foregroundStyle(Palette.ink.opacity(0.55))
-                Text(pinned.whim.text)
-                    .font(Allo.font(.medium, size: 14, relativeTo: .footnote))
-                    .tracking(-0.2)
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-            }
+            Text(pinned.whim.text)
+                .font(Allo.font(.medium, size: 14, relativeTo: .footnote))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.trailing, 6)
-        .frame(maxWidth: 250, alignment: .leading)
+        .frame(maxWidth: 252)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(pinned.label): \(pinned.whim.text)")
     }
 }
 
@@ -255,18 +193,23 @@ private struct TodayDoneView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                DayHeader(label: nil, whim: today.whim, done: true)
-                    .padding(.top, Spacing.xSmall)
-                    .reportTop(today.day, into: $tops)
-                VStack(alignment: .leading, spacing: 28) {
+                // Yours first, on a lighter tone that fades out where your friends' notes begin.
+                VStack(alignment: .leading, spacing: Spacing.large) {
+                    DayHeader(label: nil, whim: today.whim, done: true)
+                        .reportTop(today.day, into: $tops)
                     MyDayPost(model: model, today: today)
+                }
+                .padding(.top, Spacing.xSmall)
+                .padding(.bottom, Spacing.xxLarge)
+                .background(alignment: .bottom) { MySectionTone() }
+                VStack(alignment: .leading, spacing: Spacing.xLarge) {
                     ForEach(model.visibleFriendDays) { friendDay in
                         FriendPost(friendDay: friendDay, whim: model.whim(for: friendDay)) {
                             Task { await model.toggleNice(friendDay) }
                         }
                     }
                 }
-                .padding(.top, 20)
+                .padding(.top, Spacing.large)
 
                 ForEach(model.pastDays) { feedDay in
                     PastDaySection(model: model, feedDay: feedDay)
@@ -281,7 +224,7 @@ private struct TodayDoneView: View {
             .padding(.bottom, 80)
         }
         .coordinateSpace(name: "feed")
-        .scrollEdgeEffectStyle(.hard, for: .top)
+        .scrollEdgeEffectStyle(.soft, for: .top)
         .onChange(of: tops) { updatePinned() }
         .onDisappear { pinned = nil }
     }
@@ -298,6 +241,24 @@ private struct TodayDoneView: View {
         } else if let feedDay = model.pastDays.first(where: { $0.day == day }) {
             pinned = PinnedWhim(label: feedDay.day.relativeLabel(from: today.day), whim: feedDay.whim)
         }
+    }
+}
+
+/// A soft lift behind your own post: whiter at the top, gone by the time the feed starts.
+private struct MySectionTone: View {
+    var body: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .white.opacity(0.75), location: 0),
+                .init(color: .white.opacity(0.55), location: 0.7),
+                .init(color: .white.opacity(0), location: 1)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        .padding(.horizontal, -Spacing.medium)
+        .padding(.top, -400)
+        .allowsHitTesting(false)
     }
 }
 
@@ -358,7 +319,7 @@ private struct PastDaySection: View {
             )
             if let mine = feedDay.mine {
                 VStack(alignment: .leading, spacing: Spacing.small) {
-                    PostHeader(person: model.me, line: "You \(model.whimDone(mine.done.whimID))", time: mine.done.at.relative())
+                    PostHeader(person: model.me, line: "You", time: mine.done.at.relative())
                     if let note = mine.note { NoteBody(note: note, kind: feedDay.whim.kind) }
                 }
             }
@@ -387,9 +348,9 @@ private struct MyDayPost: View {
     var body: some View {
         if let done = today.done {
             VStack(alignment: .leading, spacing: Spacing.small) {
-                PostHeader(person: model.me, line: "You \(today.whim.done)", time: done.at.shortTime) {
+                PostHeader(person: model.me, line: "You", time: done.at.shortTime) {
                     Menu {
-                        Button(today.note == nil ? "Add a note" : "Edit note", systemImage: "pencil") { model.sheet = .note }
+                        Button(today.note == nil ? "Add a note" : "Edit note", systemImage: "pencil") { model.openComposer() }
                         if let note = today.note {
                             if note.audience == .friends {
                                 Button("Make it only mine", systemImage: "lock") { Task { await model.setAudience(.onlyMe) } }
@@ -423,7 +384,7 @@ private struct MyDayPost: View {
                     }
                 } else {
                     Button {
-                        model.sheet = .note
+                        model.openComposer()
                     } label: {
                         Label("Add a note", systemImage: "plus")
                             .whimsType(.bodyLarge)

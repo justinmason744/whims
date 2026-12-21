@@ -34,6 +34,8 @@ final class TourTests: XCTestCase {
         shot("03-today-swiped-settled", after: 1.6)
         app.swipeRight()
         hold.press(forDuration: 2.2)
+        shot("04-fill-a", after: 1.1)
+        shot("04-fill-b", after: 0.3)
         _ = app.navigationBars["Add a note"].waitForExistence(timeout: 6)
         shot("04-note-sheet", after: 1.8)
         app.buttons["Giddy"].firstMatch.tap()
@@ -45,6 +47,7 @@ final class TourTests: XCTestCase {
         app.buttons["Save"].firstMatch.tap()
         shot("04d-audience", after: 1.5)
         app.buttons["Save note"].firstMatch.tap()
+        shot("04e-after-save", after: 2.5)
         let notNow = app.buttons["Not now, keep it on this phone"]
         if notNow.waitForExistence(timeout: 4) {
             shot("05-sign-in", after: 1.2)
@@ -75,6 +78,20 @@ final class TourTests: XCTestCase {
             shot("1\(step)-onboarding-\(step)a", after: 0.7)
             shot("1\(step)-onboarding-\(step)b", after: 2.6)
         }
+    }
+
+    @MainActor
+    func testTodayPagerTour() {
+        app = XCUIApplication()
+        app.launchArguments += ["-whims.onboarded", "YES"]
+        app.launch()
+        _ = app.buttons["I did it"].waitForExistence(timeout: 15)
+        shot("30-today-1", after: 2.5)
+        app.swipeLeft()
+        shot("30-today-2-mid", after: 0.15)
+        shot("30-today-2", after: 2.2)
+        app.swipeLeft()
+        shot("30-today-3", after: 2.2)
     }
 
     @MainActor

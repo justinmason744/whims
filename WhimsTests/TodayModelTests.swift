@@ -22,7 +22,7 @@ struct TodayModelTests {
         await model.holdFinished()
         #expect(model.isDone)
         #expect(model.visibleFriendDays.count == 5)
-        #expect(model.sheet == .note)
+        #expect(model.composing)
     }
 
     /// The feed under today covers the six days before it, newest first, and earlier notes

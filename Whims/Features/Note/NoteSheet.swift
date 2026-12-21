@@ -6,8 +6,11 @@ import WhimsUI
 /// After the hold: an optional photo, one line and a feeling. One job; who sees it is the next sheet.
 struct NoteSheet: View {
     @Bindable var model: TodayModel
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
     @Environment(\.services) private var services
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The watercolor has filled the screen and the composer is showing.
+    @State private var open = false
 
     @State private var draft = NoteDraft()
     @State private var pickerItem: PhotosPickerItem?
@@ -16,6 +19,28 @@ struct NoteSheet: View {
     @FocusState private var lineFocused: Bool
 
     var body: some View {
+        ZStack {
+            WatercolorFill(filled: open, ramp: Palette.ramp(for: model.whim?.kind ?? .stranger))
+            composer
+                .opacity(open ? 1 : 0)
+                .offset(y: open || reduceMotion ? 0 : 18)
+        }
+        .onAppear {
+            withAnimation(.smooth(duration: reduceMotion ? 0.2 : 0.75)) { open = true }
+        }
+    }
+
+    /// Fades the composer and drains the watercolor, then closes.
+    private func dismiss() {
+        lineFocused = false
+        withAnimation(.smooth(duration: 0.45)) { open = false }
+        Task {
+            try? await Task.sleep(for: .seconds(0.45))
+            onClose()
+        }
+    }
+
+    private var composer: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Spacing.large) {
                 if let whim = model.whim {
@@ -45,8 +70,7 @@ struct NoteSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("How did it make you feel?")
                             .whimsType(.bodyMedium)
-                            .fontWeight(.medium)
-                            .foregroundStyle(Palette.ink)
+                            .foregroundStyle(Palette.ink.opacity(0.5))
                         FeelingPicker(selection: $draft.feeling, kind: model.whim?.kind ?? .stranger) { customFeeling = true }
                     }
                     .transition(.opacity)
@@ -57,6 +81,8 @@ struct NoteSheet: View {
             .animation(.easeInOut(duration: 0.25), value: lineFocused)
             .navigationTitle("Add a note")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .background(Color.clear)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") { dismiss() }
@@ -69,7 +95,7 @@ struct NoteSheet: View {
                 }
             }
         }
-        .presentationDragIndicator(.visible)
+        .containerBackground(.clear, for: .navigation)
         .onAppear {
             if let note = model.today?.note { draft = NoteDraft(editing: note) }
         }
@@ -87,6 +113,7 @@ struct NoteSheet: View {
                 Task {
                     await model.save(draft, choosing: audience)
                     askingAudience = false
+                    try? await Task.sleep(for: .seconds(0.35))
                     dismiss()
                 }
             }
@@ -178,7 +205,7 @@ private struct PhotoSlot: View {
     }
 }
 
-/// "Your own" plus the six preset feelings. Tapping the selected one clears it.
+/// The six preset feelings, then "Something else" to make your own. Tapping the selected one clears it.
 private struct FeelingPicker: View {
     @Binding var selection: Feeling?
     let kind: Kind
@@ -187,26 +214,6 @@ private struct FeelingPicker: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.xSmall) {
-                Button(action: onCustom) {
-                    VStack(spacing: Spacing.xxSmall) {
-                        ZStack {
-                            if case let .custom(custom) = selection {
-                                CharacterView(kind: kind, wearing: .custom(custom), boils: false)
-                            } else {
-                                Circle()
-                                    .fill(Palette.ink.opacity(0.06))
-                                    .padding(6)
-                                Image(systemName: "plus").font(.system(size: 15)).accessibilityHidden(true)
-                            }
-                        }
-                        .frame(width: 52, height: 52)
-                        Text(customName ?? "Your own")
-                            .whimsType(.caption)
-                            .lineLimit(1)
-                    }
-                    .frame(width: 66)
-                    .opacity(isDimmed(custom: true) ? 0.4 : 1)
-                }
                 ForEach(FeelingPreset.allCases, id: \.self) { preset in
                     let isOn = selection == .preset(preset)
                     Button {
@@ -226,6 +233,26 @@ private struct FeelingPicker: View {
                         .opacity(isDimmed(preset: preset) ? 0.4 : 1)
                     }
                     .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+                Button(action: onCustom) {
+                    VStack(spacing: Spacing.xxSmall) {
+                        ZStack {
+                            if case let .custom(custom) = selection {
+                                CharacterView(kind: kind, wearing: .custom(custom), boils: false)
+                            } else {
+                                Circle()
+                                    .fill(Palette.ink.opacity(0.06))
+                                    .padding(6)
+                                Image(systemName: "plus").font(.system(size: 15)).accessibilityHidden(true)
+                            }
+                        }
+                        .frame(width: 52, height: 52)
+                        Text(customName ?? "Something else")
+                            .whimsType(.caption)
+                            .lineLimit(1)
+                    }
+                    .frame(width: 66)
+                    .opacity(isDimmed(custom: true) ? 0.4 : 1)
                 }
             }
             .padding(.vertical, Spacing.xSmall)

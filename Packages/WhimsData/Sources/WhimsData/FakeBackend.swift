@@ -198,7 +198,7 @@ struct Seed {
             return FriendDay(
                 person: entry.person,
                 done: maker.done(entry.day.back, hour: entry.hour, minute: entry.minute, other: other),
-                note: maker.note(entry.day, variant: other ? position / 3 : position - position / 3, other: other)
+                note: maker.note(entry.day, variant: other ? position / 3 : position - position / 3, other: other, salt: position)
             )
         }
         requests = [FriendRequest(from: FakeBackend.priya, createdAt: now.addingTimeInterval(-3600 * 5))]
@@ -238,13 +238,13 @@ struct Seed {
             return Done(day: day, whimID: whim(back, other: other).id, at: now.addingTimeInterval(TimeInterval(offset)))
         }
 
-        func note(_ day: Day, variant: Int, other: Bool = false) -> Note? {
+        func note(_ day: Day, variant: Int, other: Bool = false, salt: Int = 0) -> Note? {
             guard day.hasNote else { return nil }
             let date = today.advanced(by: -day.back)
             let whim = whim(day.back, other: other)
             let lines = Seed.notesByWhim[whim.id.rawValue] ?? Seed.lines[whim.kind] ?? []
-            let photos = Seed.photoByWhim[whim.id.rawValue] ?? []
-            let photo = day.photo && !photos.isEmpty ? photos[variant % photos.count] : nil
+            let photos = Seed.photoByWhim[whim.id.rawValue] ?? Seed.photoByKind[whim.kind] ?? []
+            let photo = day.photo && !photos.isEmpty ? photos[(variant + salt) % photos.count] : nil
             return Note(
                 id: Note.ID(),
                 day: date,

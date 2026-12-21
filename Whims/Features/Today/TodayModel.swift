@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 import UserNotifications
 import WhimsCore
 import WhimsData
@@ -9,7 +10,6 @@ import WhimsData
 @Observable
 final class TodayModel {
     enum Sheet: Identifiable {
-        case note
         case signIn
         case code
         case invite
@@ -29,6 +29,8 @@ final class TodayModel {
     var holdProgress = 0.0
     /// The paint bloom right after the hold finishes.
     var blooming = false
+    /// The note composer is open, full screen over today.
+    var composing = false
 
     private var services: Services?
     private var askedOn: [Ask: WhimDay] = [:]
@@ -72,6 +74,14 @@ final class TodayModel {
     // MARK: Derived
 
     var whim: Whim? { today?.whim }
+
+    /// When tomorrow's whim opens: tomorrow at the daily whim time.
+    var nextUnlock: Date {
+        let calendar = Calendar.current
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? .now
+        return calendar.date(byAdding: .minute, value: dailyWhimMinute, to: tomorrow) ?? tomorrow
+    }
+
     var isDone: Bool { today?.isDone ?? false }
 
     /// Friends who are done today: shown as faces before you're done, as notes after.
@@ -107,12 +117,28 @@ final class TodayModel {
             try state.markDone(at: .now)
         } catch { return }
         if let done = state.done { try? await services.days.markDone(done) }
-        try? await Task.sleep(for: .milliseconds(1100))
+        try? await Task.sleep(for: .milliseconds(1000))
         today = state
         holdProgress = 0
-        try? await Task.sleep(for: .milliseconds(250))
+        // The composer's watercolor picks up where the bloom is, then the bloom goes.
+        openComposer()
+        try? await Task.sleep(for: .milliseconds(700))
         blooming = false
-        sheet = .note
+    }
+
+    /// The composer closed: then, and only then, any one-time ask.
+    func composerClosed() async {
+        setComposing(false)
+        await doneFlowFinished()
+    }
+
+    func openComposer() { setComposing(true) }
+
+    /// Shown and hidden without the system's slide: the composer animates its own watercolor.
+    private func setComposing(_ isOn: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { composing = isOn }
     }
 
     func undoDone() async {

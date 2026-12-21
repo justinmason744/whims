@@ -306,6 +306,15 @@ extension Seed {
     ]
 
     /// Photos that fit each whim; whims without one get a line and a feeling only.
+    /// For whims without a photo of their own: everyday pictures that fit any whim of the kind.
+    static let photoByKind: [Kind: [String]] = [
+        .reachOut: ["n_coffee2", "n_picnic", "n_sunset"],
+        .sayIt: ["n_thanks", "n_flowers", "n_thanks2"],
+        .stranger: ["n_coffee", "n_street", "n_sandwich"],
+        .share: ["n_flowers2", "n_sandwich", "n_books"],
+        .wander: ["n_street", "n_sunset", "n_picnic"]
+    ]
+
     static let photoByWhim: [String: [String]] = [
         "bring-a-friend-a-snack-or-a-coffee": ["n_coffee", "n_coffee2"], "invite-someone-to-get-coffee-this-week": [
             "n_coffee2",

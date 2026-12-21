@@ -3,7 +3,15 @@ import WhimsCore
 import WhimsData
 import WhimsUI
 
-/// Who did it and what they did: "Maya complimented a stranger."
+/// The feed uses two sizes only: 15pt for who, when and how it felt; 17pt for what someone wrote.
+enum FeedType {
+    static func meta(_ weight: Allo.Weight = .regular) -> Font { Allo.font(weight, size: 15, relativeTo: .subheadline) }
+    static var line: Font { Allo.font(.regular, size: 17, relativeTo: .body) }
+    /// Where a post's words and photo start: after the face and its gap.
+    static let column: CGFloat = 46
+}
+
+/// Who did it, and when: "Maya  2h". The day's whim is already pinned above, so it isn't repeated.
 struct PostHeader<Trailing: View>: View {
     let person: Person
     let line: String
@@ -13,17 +21,15 @@ struct PostHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             FriendFace(size: 36) { RefImage(ref: person.avatar) }
-            (Text(line) + Text("  " + time).foregroundStyle(Palette.ink.opacity(0.45)).font(Allo.font(
-                .regular,
-                size: 13,
-                relativeTo: .footnote
-            )))
-            .whimsType(.bodyMedium)
-            .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(line).font(FeedType.meta(.medium)).foregroundStyle(Palette.ink)
+                Text(time).font(FeedType.meta()).foregroundStyle(Palette.ink.opacity(0.4))
+            }
+            .lineLimit(1)
             Spacer(minLength: 0)
             trailing
         }
+        .frame(minHeight: 40)
     }
 }
 
@@ -47,16 +53,16 @@ struct NoteBody: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
-            if let line = note.line {
-                Text(line)
-                    .whimsType(.bodyLarge)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             if let photo = note.photo {
                 RefImage(ref: photo)
                     .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.small, style: .continuous))
+            }
+            if let line = note.line {
+                Text(line)
+                    .font(FeedType.line)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let feeling = note.feeling {
                 FeelingTag(feeling: feeling, kind: kind)
@@ -65,19 +71,18 @@ struct NoteBody: View {
     }
 }
 
-/// "Feeling giddy", with the feeling's own face and paint.
+/// "Feeling giddy", quietly: the feeling's small character and the word, in the same grey as the time.
 struct FeelingTag: View {
     let feeling: Feeling
     let kind: Kind
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             CharacterView(kind: kind, wearing: feeling, boils: false)
-                .frame(width: 40, height: 40)
+                .frame(width: 30, height: 30)
             Text("Feeling \(feeling.name)")
-                .whimsType(.bodyMedium)
-                .fontWeight(.medium)
-                .foregroundStyle(Palette.paint(for: feeling).deep)
+                .font(FeedType.meta())
+                .foregroundStyle(Palette.ink.opacity(0.55))
         }
         .padding(.leading, -6)
     }
@@ -98,53 +103,61 @@ struct FriendPost: View {
     let onNice: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.small) {
-            PostHeader(
-                person: friendDay.person,
-                line: "\(friendDay.person.firstName) \(whim?.done ?? "did the whim")",
-                time: friendDay.done.at.relative()
-            ) {
-                Button(action: onNice) {
-                    Image(systemName: friendDay.isNicedByMe ? "heart.fill" : "heart")
-                        .font(.system(size: 24, weight: .medium))
-                        .foregroundStyle(friendDay.isNicedByMe ? Color(red: 1, green: 0.23, blue: 0.4) : Palette.ink.opacity(0.5))
-                        .contentTransition(.symbolEffect(.replace))
-                        .symbolEffect(.bounce, value: friendDay.isNicedByMe)
-                        .frame(width: 40, height: 40)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(friendDay.isNicedByMe ? "Liked" : "Like")
-                .sensoryFeedback(.impact(weight: .light), trigger: friendDay.isNicedByMe)
+        VStack(alignment: .leading, spacing: Spacing.xSmall) {
+            PostHeader(person: friendDay.person, line: friendDay.person.firstName, time: friendDay.done.at.relative()) {
+                HeartButton(isOn: friendDay.isNicedByMe, action: onNice)
             }
             if let note = friendDay.note {
                 NoteBody(note: note, kind: whim?.kind ?? .stranger)
-                    .padding(.leading, 46)
+                    .padding(.leading, FeedType.column)
             }
         }
     }
 }
 
-/// Someone who did it but left no note: what they did, and their character.
+/// A heart that fills like ink: the outline turns pink, then pink floods in from the middle.
+struct HeartButton: View {
+    let isOn: Bool
+    let action: () -> Void
+    private static let pink = Color(red: 1, green: 0.25, blue: 0.42)
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Image(systemName: "heart.fill")
+                    .foregroundStyle(Self.pink)
+                    .scaleEffect(isOn ? 1 : 0.1)
+                    .opacity(isOn ? 1 : 0)
+                    .animation(isOn ? .spring(duration: 0.42, bounce: 0.3).delay(0.06) : .easeOut(duration: 0.18), value: isOn)
+                Image(systemName: "heart")
+                    .foregroundStyle(isOn ? Self.pink : Palette.ink.opacity(0.45))
+                    .animation(.easeOut(duration: 0.12), value: isOn)
+            }
+            .font(.system(size: 24, weight: .regular))
+            .scaleEffect(isOn ? 1.0 : 1)
+            .phaseAnimator([false, true], trigger: isOn) { content, phase in
+                content.scaleEffect(phase && isOn ? 1.12 : 1)
+            } animation: { _ in .spring(duration: 0.3, bounce: 0.4) }
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isOn ? "Liked" : "Like")
+        .sensoryFeedback(.impact(weight: .light), trigger: isOn)
+    }
+}
+
+/// Someone who did it but left no note: their name, when, and how it felt if they said.
 struct DidItRow: View {
     let friendDay: FriendDay
     let whim: Whim?
 
     var body: some View {
-        HStack(spacing: 10) {
-            FriendFace(size: 36) { RefImage(ref: friendDay.person.avatar) }
-            Text("\(friendDay.person.firstName) \(whim?.done ?? "did the whim")")
-                .whimsType(.bodyMedium)
-                .foregroundStyle(Palette.ink)
-            Spacer(minLength: 0)
-            Group {
-                if let feeling = friendDay.note?.feeling {
-                    CharacterView(kind: whim?.kind ?? .stranger, wearing: feeling, boils: false)
-                } else {
-                    CharacterView(kind: whim?.kind ?? .stranger, mood: .done, boils: false)
-                }
+        PostHeader(person: friendDay.person, line: "\(friendDay.person.firstName) did it too", time: friendDay.done.at.relative()) {
+            if let feeling = friendDay.note?.feeling {
+                CharacterView(kind: whim?.kind ?? .stranger, wearing: feeling, boils: false)
+                    .frame(width: 36, height: 36)
             }
-            .frame(width: 40, height: 40)
         }
     }
 }
