@@ -13,6 +13,7 @@ struct YouList: View {
     }
 
     let entries: [Entry]
+    var nextUnlock: Date?
     let onOpen: (WhimDay) -> Void
 
     var body: some View {
@@ -24,12 +25,47 @@ struct YouList: View {
                     }
                     .buttonStyle(.plain)
                 }
+                tomorrow
             }
-            .padding(.horizontal, Spacing.medium)
+            // A faint thread down the date column ties the days together and runs on into tomorrow.
+            .background(alignment: .topLeading) {
+                Rectangle()
+                    .fill(Palette.ink.opacity(0.08))
+                    .frame(width: 1)
+                    .padding(.leading, 20)
+                    .padding(.top, 52)
+                    .padding(.bottom, 20)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, Spacing.xLarge)
             .padding(.top, Spacing.large)
-            .padding(.bottom, Spacing.xxLarge)
+            .padding(.bottom, 140)
         }
         .defaultScrollAnchor(.bottom)
+    }
+
+    /// The lead-in at the end: tomorrow, still in pencil, with when it opens.
+    private var tomorrow: some View {
+        HStack(alignment: .center, spacing: 14) {
+            Circle()
+                .fill(Palette.ink.opacity(0.18))
+                .frame(width: 7, height: 7)
+                .frame(width: 40)
+            CharacterView(kind: .wander, mood: .waiting, boils: false, grey: true, painted: false)
+                .frame(width: 52, height: 52)
+                .opacity(0.5)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Tomorrow").font(FeedType.line).foregroundStyle(Palette.ink.opacity(0.5))
+                if let nextUnlock {
+                    Text("Opens \(nextUnlock.formatted(.dateTime.hour().minute()))")
+                        .font(FeedType.meta())
+                        .foregroundStyle(Palette.ink.opacity(0.4))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.top, Spacing.large)
+        .accessibilityElement(children: .combine)
     }
 
     private func row(_ entry: Entry, index: Int) -> some View {
@@ -37,6 +73,8 @@ struct YouList: View {
         return HStack(alignment: .top, spacing: 14) {
             VStack(spacing: 0) {
                 Text("\(entry.record.day.day)").whimsType(.title2)
+                    .padding(.horizontal, 4)
+                    .background(Color(white: 0.975))
                 Text(entry.record.day.date.formatted(.dateTime.month(.abbreviated)))
                     .whimsType(.caption)
                     .foregroundStyle(Palette.ink.opacity(0.5))

@@ -23,6 +23,8 @@ struct YouView: View {
     @State private var firstEver: WhimDay?
     @State private var openDay: WhimDay?
     @State private var scrolledMonth: WhimDay?
+    @State private var seenModes: Set<YouMode> = []
+    @State private var nextUnlock: Date?
     private let today = WhimDay(now: .now)
     /// Missed days start counting from your first done day.
     private var firstDay: WhimDay { firstEver ?? marks.keys.min() ?? today }
@@ -42,25 +44,30 @@ struct YouView: View {
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: Spacing.medium) {
+                VStack(spacing: Spacing.large) {
                     ProfileHeader(me: $me)
                     Picker("Show", selection: $view) {
                         Text("Calendar").tag(YouMode.calendar)
                         Text("List").tag(YouMode.list)
                     }
                     .pickerStyle(.segmented)
+                    .controlSize(.large)
                 }
-                .padding(.horizontal, Spacing.medium)
+                .padding(.horizontal, Spacing.xLarge)
                 .padding(.bottom, Spacing.small)
                 ZStack {
                     switch view {
                     case .calendar: calendar.transition(.opacity)
                     case .list:
-                        YouList(entries: entries) { openDay = $0 }
+                        YouList(entries: entries, nextUnlock: nextUnlock) { openDay = $0 }
                             .transition(.opacity)
                     }
                 }
-                .animation(.smooth(duration: 0.3), value: view)
+                // The crossfade plays the first time you open each view, then switching is instant.
+                .animation(seenModes.contains(view) ? nil : .smooth(duration: 0.3), value: view)
+                .onChange(of: view) { old, _ in seenModes.insert(old) }
+                // Run under the tab bar so the last rows aren't cut off by the safe area.
+                .ignoresSafeArea(.container, edges: .bottom)
                 .mask(alignment: .top) {
                     // Days fade out as they slide up under the header.
                     VStack(spacing: 0) {
@@ -121,15 +128,19 @@ struct YouView: View {
                 }
             }
             .scrollTargetLayout()
-            .padding(.horizontal, Spacing.medium)
-            .padding(.bottom, Spacing.xxLarge)
+            .padding(.horizontal, Spacing.xLarge)
+            .padding(.bottom, 140)
         }
         .scrollPosition(id: $scrolledMonth, anchor: .top)
-        .onAppear { scrolledMonth = today.firstOfMonth }
+        // Opens on this month the first time; after that it stays where you left it.
+        .onAppear { if scrolledMonth == nil { scrolledMonth = today.firstOfMonth } }
     }
 
     private func load() async {
-        me = await services.account.account().me
+        let account = await services.account.account()
+        me = account.me
+        let start = Calendar.current.startOfDay(for: .now)
+        nextUnlock = Calendar.current.date(byAdding: .minute, value: 24 * 60 + account.notifications.dailyWhimMinute, to: start)
         hasRequests = await !((try? services.friends.requests()) ?? []).isEmpty
         let records = await services.days.records(from: today.advanced(by: -1100), through: today)
         marks = Dictionary(uniqueKeysWithValues: records.map { record in
