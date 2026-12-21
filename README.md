@@ -28,7 +28,7 @@ make bootstrap        # installs lint tools, creates Config.xcconfig from the ex
 open Whims.xcodeproj  # pick the Whims scheme and an iPhone simulator, then Run
 ```
 
-Other commands: `make lint`, `make format`, `make test-core` (fast, no simulator), `make test` (app and WhimsUI tests on a simulator; uses the named iPhone on the newest iOS runtime, or the first iPhone if that one isn't installed; override with `make test SIMULATOR="iPhone 17 Pro"`), `make project` (regenerate `Whims.xcodeproj` from `project.yml`), `make clean`.
+Other commands: `make lint`, `make format`, `make test-core` (fast, no simulator), `make test` (app and WhimsUI tests on a simulator; uses the named iPhone on the newest iOS runtime, or the first iPhone if that one isn't installed; override with `make test SIMULATOR="iPhone 17 Pro"`), `make test-ui` (WhimsUI snapshot tests on a simulator), `make record-snapshots` (re-record them), `make project` (regenerate `Whims.xcodeproj` from `project.yml`), `make clean`.
 
 ## Running without keys
 

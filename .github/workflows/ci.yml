@@ -75,3 +75,31 @@ jobs:
           name: xcresult
           path: .build/DerivedData/Logs/Test/*.xcresult
           retention-days: 7
+
+  ui-snapshots:
+    name: UI snapshots
+    runs-on: macos-15
+    needs: core-tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            .build/DerivedData-ui/SourcePackages
+          key: spm-ui-${{ runner.os }}-${{ hashFiles('Packages/WhimsUI/Package.resolved', 'Packages/*/Package.swift') }}
+          restore-keys: spm-ui-${{ runner.os }}-
+      - name: Snapshot tests
+        run: make test-ui SIMULATOR="${{ env.SIMULATOR }}"
+      - name: Upload snapshot diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshot-failures
+          path: .build/snapshot-failures
+          retention-days: 7
