@@ -19,11 +19,11 @@ struct FriendsView: View {
                 HStack(spacing: Spacing.small) {
                     if let invite {
                         ShareLink(item: invite, message: Text("Do a small kind thing with me every day on Whims.")) {
-                            AddTile(symbol: "paperplane.fill", title: "Send an invite", detail: "Text them a link")
+                            AddTile(symbol: "paperplane.fill", title: "Send an invite")
                         }
                     }
                     Button { showingCode = true } label: {
-                        AddTile(symbol: "qrcode", title: "Show your code", detail: "Scan it in person")
+                        AddTile(symbol: "qrcode", title: "Show your code")
                     }
                 }
                 .buttonStyle(.plain)
@@ -115,7 +115,6 @@ struct FriendsView: View {
 private struct AddTile: View {
     let symbol: String
     let title: String
-    let detail: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -124,10 +123,7 @@ private struct AddTile: View {
                 .frame(width: 40, height: 40)
                 .background(Palette.ink.opacity(0.06), in: Circle())
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).whimsType(.bodyLarge).fontWeight(.medium)
-                Text(detail).whimsType(.caption).foregroundStyle(Palette.ink.opacity(0.55))
-            }
+            Text(title).whimsType(.bodyLarge).fontWeight(.medium)
         }
         .foregroundStyle(Palette.ink)
         .frame(maxWidth: .infinity, alignment: .leading)

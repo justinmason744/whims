@@ -125,7 +125,8 @@ private struct TodayOpenView: View {
                     Task { await model.holdFinished() }
                 }
                 .disabled(isLocked)
-                .opacity(isLocked ? 0.35 : 1)
+                .opacity(isLocked ? 0 : 1)
+                .blur(radius: isLocked ? 6 : 0)
             }
             .padding(.horizontal, Spacing.xLarge)
             .padding(.bottom, Spacing.xxLarge)
@@ -167,7 +168,7 @@ private struct PinnedWhimTitle: View {
             CharacterView(kind: pinned.whim.kind, mood: .done, boils: false)
                 .frame(width: 30, height: 30)
             Text(pinned.whim.text)
-                .font(Allo.font(.medium, size: 14, relativeTo: .footnote))
+                .font(FeedType.meta(.medium))
                 .foregroundStyle(Palette.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
@@ -204,8 +205,12 @@ private struct TodayDoneView: View {
                 .background(alignment: .bottom) { MySectionTone() }
                 VStack(alignment: .leading, spacing: Spacing.xLarge) {
                     ForEach(model.visibleFriendDays) { friendDay in
-                        FriendPost(friendDay: friendDay, whim: model.whim(for: friendDay)) {
-                            Task { await model.toggleNice(friendDay) }
+                        if friendDay.note?.hasContent == true {
+                            FriendPost(friendDay: friendDay, whim: model.whim(for: friendDay)) {
+                                Task { await model.toggleNice(friendDay) }
+                            }
+                        } else {
+                            DidItRow(friendDay: friendDay, whim: model.whim(for: friendDay))
                         }
                     }
                 }
@@ -224,7 +229,7 @@ private struct TodayDoneView: View {
             .padding(.bottom, 80)
         }
         .coordinateSpace(name: "feed")
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollEdgeEffectStyle(.hard, for: .top)
         .onChange(of: tops) { updatePinned() }
         .onDisappear { pinned = nil }
     }
@@ -290,15 +295,14 @@ private struct DayHeader: View {
         VStack(alignment: .leading, spacing: 6) {
             if let label {
                 Text(label)
-                    .whimsType(.bodyMedium)
-                    .fontWeight(.medium)
-                    .foregroundStyle(Palette.ink.opacity(0.55))
+                    .font(FeedType.meta(.medium))
+                    .foregroundStyle(Palette.ink.opacity(0.5))
             }
             HStack(alignment: .center, spacing: Spacing.small) {
                 CharacterView(kind: whim.kind, mood: done ? .done : .waiting, grey: !done)
                     .frame(width: 64, height: 64)
                 Text(whim.text)
-                    .whimsType(.title2)
+                    .font(FeedType.whim)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -324,7 +328,7 @@ private struct PastDaySection: View {
                 }
             }
             ForEach(feedDay.friends) { friendDay in
-                if feedDay.notesOpen {
+                if feedDay.notesOpen, friendDay.note?.hasContent == true {
                     FriendPost(friendDay: friendDay, whim: model.whim(for: friendDay)) {
                         Task { await model.toggleNice(friendDay) }
                     }

@@ -5,6 +5,8 @@ import WhimsUI
 
 /// The feed uses two sizes only: 15pt for who, when and how it felt; 17pt for what someone wrote.
 enum FeedType {
+    /// The whim itself: the line size, one weight up.
+    static let whim = Allo.font(.medium, size: 17, relativeTo: .body)
     static func meta(_ weight: Allo.Weight = .regular) -> Font { Allo.font(weight, size: 15, relativeTo: .subheadline) }
     static var line: Font { Allo.font(.regular, size: 17, relativeTo: .body) }
     /// Where a post's words and photo start: after the face and its gap.

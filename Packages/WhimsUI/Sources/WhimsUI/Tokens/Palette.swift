@@ -15,7 +15,7 @@ public enum Palette {
     public static let separator = Color(hex: 0x3C3C43, opacity: 0.13)
 
     /// The app ground: a cool grey close to white, drawn as a soft mesh, never flat.
-    public static let ground = Ramp(0xE2E5EA, 0xEBEDF1, 0xF3F4F7, 0xF9FAFB, 0xFFFFFF)
+    public static let ground = Ramp(0xECEEF1, 0xF1F2F5, 0xF6F7F9, 0xFAFBFC, 0xFFFFFF)
     /// The "I did it" pebble's paint while holding.
     public static let hold = Ramp(0x5A78E6, 0x8FA8FF, 0xC3CEFF, 0xE5E9FF, 0xF8F9FF)
 

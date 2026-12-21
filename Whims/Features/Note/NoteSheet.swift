@@ -263,6 +263,12 @@ private struct FeelingPicker: View {
         .scrollEdgeEffectStyle(.soft, for: .horizontal)
         .padding(.horizontal, -Spacing.medium)
         .contentMargins(.horizontal, Spacing.medium, for: .scrollContent)
+        // The row fades out at the trailing edge so the last feelings read as "more this way", not cut off.
+        .mask(
+            LinearGradient(stops: [
+                .init(color: .black, location: 0), .init(color: .black, location: 0.86), .init(color: .clear, location: 1)
+            ], startPoint: .leading, endPoint: .trailing)
+        )
         .padding(.bottom, Spacing.xSmall)
     }
 

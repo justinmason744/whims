@@ -20,7 +20,7 @@ struct WatercolorFill: View {
                         .fill(color(wash.tone).opacity(wash.alpha))
                         .frame(width: reach * wash.scale, height: reach * wash.scale * 0.8)
                         .rotationEffect(.degrees(wash.angle))
-                        .position(x: size.width * wash.x, y: size.height * 1.02)
+                        .position(x: size.width * wash.x, y: size.height * wash.y)
                         .blur(radius: 50)
                 }
             }
@@ -41,6 +41,7 @@ struct WatercolorFill: View {
 
     private struct Wash {
         let x: CGFloat
+        let y: CGFloat
         let scale: CGFloat
         let angle: Double
         let tone: Int
@@ -48,10 +49,10 @@ struct WatercolorFill: View {
     }
 
     private static let washes: [Wash] = [
-        Wash(x: 0.5, scale: 1.1, angle: 0, tone: 0, alpha: 0.9),
-        Wash(x: 0.25, scale: 0.6, angle: -18, tone: 1, alpha: 0.35),
-        Wash(x: 0.78, scale: 0.5, angle: 24, tone: 1, alpha: 0.28),
-        Wash(x: 0.5, scale: 0.34, angle: 8, tone: 2, alpha: 0.14)
+        Wash(x: 0.5, y: 0.62, scale: 1.5, angle: 0, tone: 0, alpha: 0.85),
+        Wash(x: 0.2, y: 0.95, scale: 0.7, angle: -18, tone: 1, alpha: 0.4),
+        Wash(x: 0.85, y: 0.2, scale: 0.55, angle: 24, tone: 1, alpha: 0.3),
+        Wash(x: 0.55, y: 1.0, scale: 0.4, angle: 8, tone: 2, alpha: 0.16)
     ]
 
     private func color(_ tone: Int) -> Color {

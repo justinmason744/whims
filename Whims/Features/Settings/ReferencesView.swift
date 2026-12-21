@@ -134,7 +134,7 @@ private struct Chapter: View {
                 }
             Text("\(study.id) of \(count)")
                 .whimsType(.caption)
-                .foregroundStyle(Palette.ramp(for: study.kind).deep)
+                .foregroundStyle(Palette.ink.opacity(0.5))
             Text(study.finding)
                 .whimsType(.title1)
                 .fixedSize(horizontal: false, vertical: true)

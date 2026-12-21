@@ -17,14 +17,11 @@ struct SignInSheet: View {
                 Text("Let friends see your notes")
                     .whimsType(.title2)
                     .multilineTextAlignment(.center)
-                Text(
-                    "Right now your days live only on this phone, and your notes stay private. "
-                        + "With an account, friends can see them and your days are backed up."
-                )
-                .whimsType(.bodyMedium)
-                .foregroundStyle(Palette.ink.opacity(0.65))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                Text("Right now your notes are only on this phone.")
+                    .whimsType(.bodyMedium)
+                    .foregroundStyle(Palette.ink.opacity(0.65))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(Palette.ink)
             VStack(spacing: 10) {
