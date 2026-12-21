@@ -115,3 +115,42 @@ public struct PaintPool: View {
         .accessibilityHidden(true)
     }
 }
+
+/// A wash of watercolor that bleeds past its frame, for backgrounds like the widget's: a few
+/// overlapping, off-register blooms of one ramp, darker where they pool.
+public struct WatercolorWash: View {
+    let ramp: Ramp
+    let seed: Int
+
+    public init(_ ramp: Ramp, seed: Int = 3) {
+        self.ramp = ramp
+        self.seed = seed
+    }
+
+    public var body: some View {
+        Canvas { context, size in
+            var random = InkRandom(seed: seed)
+            let blooms: [(CGPoint, CGFloat)] = [
+                (CGPoint(x: size.width * 0.78, y: size.height * 0.2), 0.5),
+                (CGPoint(x: size.width * 0.16, y: size.height * 0.86), 0.46),
+                (CGPoint(x: size.width * 0.55, y: size.height * 0.55), 0.34)
+            ]
+            for (index, bloom) in blooms.enumerated() {
+                let radius = max(size.width, size.height) * bloom.1
+                let shape = (0 ..< 44).map { step -> CGPoint in
+                    let angle = CGFloat(step) / 44 * .pi * 2
+                    let wobble = 1 + 0.07 * random.centered()
+                    return CGPoint(
+                        x: bloom.0.x + cos(angle) * radius * wobble,
+                        y: bloom.0.y + sin(angle) * radius * 0.82 * wobble
+                    )
+                }
+                Watercolor.paint(
+                    context, shape: shape, ramp: ramp, angle: 0.5 + CGFloat(index),
+                    seed: seed + index * 5, scale: 1, alpha: index == 2 ? 0.45 : 0.7
+                )
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

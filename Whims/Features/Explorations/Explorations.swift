@@ -9,6 +9,7 @@ enum Exploration: String, CaseIterable {
     case youConstellation, youPortrait, youScrapbook, youRibbon
     case crowdCount, crowdPostcards, crowdLive, crowdNames
     case inviteAfterFirst, inviteStep
+    case widgetWash, widgetDay, widgetMedium, widgetStep
 
     static var launched: Exploration? {
         UserDefaults.standard.string(forKey: "whims.explore").flatMap(Exploration.init(rawValue:))
@@ -29,6 +30,18 @@ struct ExplorationRoot: View {
         case .crowdLive: OnboardingShell(step: 4) { CrowdLive() }
         case .crowdNames: OnboardingShell(step: 4) { CrowdNames() }
         case .inviteAfterFirst: InviteAfterFirst()
+        case .widgetWash: WidgetStage(style: .wash)
+        case .widgetDay: WidgetStage(style: .day)
+        case .widgetMedium: WidgetStage(style: .medium)
+        case .widgetStep:
+            OnboardingShell(step: 5, button: "Add the widget", secondary: "Not now", prominent: true) {
+                VStack(spacing: 10) {
+                    Text("Keep your whim on your Home Screen.").whimsType(.whim)
+                }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+                .padding(.top, 500)
+            }
         case .inviteStep: OnboardingShell(step: 5, steps: 7, button: "Send an invite", secondary: "Later") { InviteStep() }
         }
     }
@@ -100,6 +113,7 @@ struct OnboardingShell<Content: View>: View {
     var steps = 6
     var button = "Next"
     var secondary: String?
+    var prominent = false
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -129,9 +143,11 @@ struct OnboardingShell<Content: View>: View {
                 Spacer()
                 VStack(spacing: 4) {
                     Button {} label: {
-                        Text(button).whimsType(.bodyLarge).frame(maxWidth: .infinity).frame(height: 40)
+                        Text(button).whimsType(.bodyLarge)
+                            .foregroundStyle(prominent ? .white : Palette.ink)
+                            .frame(maxWidth: .infinity).frame(height: 40)
                     }
-                    .buttonStyle(.glass)
+                    .buttonStyle(prominent ? AnyPrimitiveButtonStyle(.glassProminent) : AnyPrimitiveButtonStyle(.glass))
                     .controlSize(.large)
                     if let secondary {
                         Text(secondary).whimsType(.bodyLarge).frame(height: 40)
@@ -142,6 +158,32 @@ struct OnboardingShell<Content: View>: View {
             }
             .foregroundStyle(Palette.ink)
         }
+    }
+}
+
+/// Lets one button switch between glass styles.
+struct AnyPrimitiveButtonStyle: PrimitiveButtonStyle {
+    private let make: (Configuration) -> AnyView
+    init(_ style: some PrimitiveButtonStyle) { make = { AnyView(style.makeBody(configuration: $0)) } }
+    func makeBody(configuration: Configuration) -> some View { make(configuration) }
+}
+
+/// One widget centered on black, at its real size, for cropping onto a real Home Screen.
+struct WidgetStage: View {
+    let style: WhimWidgetView.Style
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            WhimWidgetView(
+                whim: Schedule.bundled.dailyWhims(for: WhimDay(now: .now)).main,
+                style: style,
+                weekday: WhimDay(now: .now).date.formatted(.dateTime.weekday(.wide)),
+                friends: ["a_maya", "a_sam", "a_leo"]
+            )
+            .position(x: 201, y: 437)
+        }
+        .ignoresSafeArea()
     }
 }
 

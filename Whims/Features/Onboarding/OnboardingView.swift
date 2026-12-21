@@ -441,17 +441,27 @@ private struct Together: View {
     }
 }
 
-/// 6. The widget, on a real-looking phone held at an angle.
+/// 6. The widget, on a real-looking phone held straight on.
 private struct AddWidget: View {
     let height: CGFloat
+    /// How much of the phone shows: less on short screens so the headline always fits.
+    private var phoneVisible: CGFloat { min(424, height * 0.52) }
 
     var body: some View {
         ZStack(alignment: .top) {
+            // The top of the phone, fading into the ground before the headline.
             AngledPhone()
-                .frame(height: height * 0.56)
-                .padding(.top, height * 0.12)
-                .growIn(0.2, duration: 1, from: 0.94, rise: 24)
-            Headline(text: "Keep your whim on your Home Screen.", height: height * 1.1)
+                .padding(.horizontal, 40)
+                .frame(height: phoneVisible, alignment: .top)
+                .clipped()
+                .mask(LinearGradient(
+                    stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ))
+                .padding(.top, 42)
+                .growIn(0.2, duration: 1.2, from: 0.96, rise: 36)
+            Headline(text: "Keep your whim on your Home Screen.", height: (phoneVisible + 76) / 0.6)
         }
     }
 }

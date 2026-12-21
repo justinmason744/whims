@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		03E1C9B278BA6F7484EC7B77 /* SignInSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 580779E152BDEE07B61664B5 /* SignInSheet.swift */; };
 		04CCB83B8F54B3605FC929CA /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40DA90CA855B31629FE5E545 /* Environment.swift */; };
+		04E8CCD763F2B02ED3E659F3 /* WhimWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEF491DCB5C32DDF81CCBD2 /* WhimWidgetView.swift */; };
 		0B35615B6A7F30C2CEB7F484 /* Demo.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5358F564006AC676E237EA4F /* Demo.xcassets */; };
 		108AE194090C6BC832A903F6 /* FriendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6415C222BDEF4FFA23540D7 /* FriendsView.swift */; };
 		145F28E442A4C9805B78F721 /* CustomFeelingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED518CEE358212FF381B8BDA /* CustomFeelingSheet.swift */; };
@@ -35,6 +36,7 @@
 		B8B2577EC786C2C6A9E973A8 /* AudienceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8D61483BADA5D17B3798F46 /* AudienceSheet.swift */; };
 		C3CB58CAFCB22EC2697BB245 /* InviteExplorations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230E04D708328349F6F56630 /* InviteExplorations.swift */; };
 		C44A50B99A186C5818681F68 /* MonthCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6612F6B4CD87E460CF7448B /* MonthCalendar.swift */; };
+		C98A6AD4ED044D6008FFCACE /* .swiftlint.yml in Resources */ = {isa = PBXBuildFile; fileRef = F86210B1C8682CEA77AC8194 /* .swiftlint.yml */; };
 		DB114D2D8E94F86AE0C26CA1 /* HoldFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 831ACC12121A4CC31E992320 /* HoldFlowTests.swift */; };
 		E614F67863D340B7D8A6C43B /* Explorations.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC5F32FE94C3F7C59B939E10 /* Explorations.swift */; };
 		E6E7FC2575DAFDBAFADBAF9D /* FeedPosts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44EC8F79258870E66F17351C /* FeedPosts.swift */; };
@@ -88,6 +90,7 @@
 		96AECF008F9FDB58CEBD1F96 /* OnboardingSheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSheets.swift; sourceTree = "<group>"; };
 		AA66D32E857D197298CC60F2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B5412C4D69CD6E0A811B0B26 /* YouExplorations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouExplorations.swift; sourceTree = "<group>"; };
+		BEEF491DCB5C32DDF81CCBD2 /* WhimWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhimWidgetView.swift; sourceTree = "<group>"; };
 		C6415C222BDEF4FFA23540D7 /* FriendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsView.swift; sourceTree = "<group>"; };
 		C6612F6B4CD87E460CF7448B /* MonthCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthCalendar.swift; sourceTree = "<group>"; };
 		CC03888EFC3B4193A73D5CCC /* YourCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YourCodeView.swift; sourceTree = "<group>"; };
@@ -98,9 +101,10 @@
 		E8D61483BADA5D17B3798F46 /* AudienceSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudienceSheet.swift; sourceTree = "<group>"; };
 		EB4540D48D66E2DC1A14A25D /* NotePrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotePrivacyView.swift; sourceTree = "<group>"; };
 		ED518CEE358212FF381B8BDA /* CustomFeelingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomFeelingSheet.swift; sourceTree = "<group>"; };
+		F86210B1C8682CEA77AC8194 /* .swiftlint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = .swiftlint.yml; sourceTree = "<group>"; };
 		FC285C3773B6BA82DA28D9D7 /* OnboardingMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingMotion.swift; sourceTree = "<group>"; };
 		FFA79211FA8E345B2AF2D76A /* WhimsData */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WhimsData; path = Packages/WhimsData; sourceTree = SOURCE_ROOT; };
-		"TEMP_5FD665F4-3D06-4250-A523-BE4F55E8C346" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_15FEE10B-D7A2-41FA-AFB9-3D53FE7CEA42" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -137,6 +141,7 @@
 			children = (
 				40DA90CA855B31629FE5E545 /* Environment.swift */,
 				43B757B2D692F033CB938F43 /* PhotoStore.swift */,
+				BEEF491DCB5C32DDF81CCBD2 /* WhimWidgetView.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -253,6 +258,7 @@
 		A5B49A25EB2905C3EBBC3F5F /* Explorations */ = {
 			isa = PBXGroup;
 			children = (
+				F86210B1C8682CEA77AC8194 /* .swiftlint.yml */,
 				4BE0F221C2CEF7C60F5CCFF6 /* CrowdExplorations.swift */,
 				DC5F32FE94C3F7C59B939E10 /* Explorations.swift */,
 				230E04D708328349F6F56630 /* InviteExplorations.swift */,
@@ -297,10 +303,10 @@
 			);
 			sourceTree = "<group>";
 		};
-		"TEMP_C4683D07-D4D7-4EA0-9F8C-D4B08C5E524A" /* Whims */ = {
+		"TEMP_6894AF16-ED35-42E8-934C-730BDC7B620B" /* Whims */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_5FD665F4-3D06-4250-A523-BE4F55E8C346" /* Config.xcconfig */,
+				"TEMP_15FEE10B-D7A2-41FA-AFB9-3D53FE7CEA42" /* Config.xcconfig */,
 			);
 			path = Whims;
 			sourceTree = "<group>";
@@ -415,6 +421,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C98A6AD4ED044D6008FFCACE /* .swiftlint.yml in Resources */,
 				B6FBDCBCA7E8AA572BC9B76B /* Assets.xcassets in Resources */,
 				0B35615B6A7F30C2CEB7F484 /* Demo.xcassets in Resources */,
 			);
@@ -466,6 +473,7 @@
 				03E1C9B278BA6F7484EC7B77 /* SignInSheet.swift in Sources */,
 				82A7D8ADE3273342ECDC8E4B /* TodayModel.swift in Sources */,
 				86D0C4B70C5182CE76F3E2DE /* TodayView.swift in Sources */,
+				04E8CCD763F2B02ED3E659F3 /* WhimWidgetView.swift in Sources */,
 				4C49314BD8359A08C3C3A3B8 /* WhimsApp.swift in Sources */,
 				14D4068DE8A0C6F9DF78F754 /* WidgetVisuals.swift in Sources */,
 				9B725465E44A6620C924A8BC /* YouExplorations.swift in Sources */,
@@ -687,7 +695,7 @@
 		};
 		E119E6B2265624170D413D53 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_5FD665F4-3D06-4250-A523-BE4F55E8C346" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_15FEE10B-D7A2-41FA-AFB9-3D53FE7CEA42" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
@@ -712,7 +720,7 @@
 		};
 		F96005B1DE60B3AC855A7F1E /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_5FD665F4-3D06-4250-A523-BE4F55E8C346" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_15FEE10B-D7A2-41FA-AFB9-3D53FE7CEA42" /* Config.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
