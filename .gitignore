@@ -1,0 +1,47 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+build/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/*/Package.resolved.orig
+
+# Secrets: every xcconfig except the committed example
+*.xcconfig
+!Config.example.xcconfig
+Config.xcconfig
+.env
+.env.*
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+fastlane/README.md
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Generated showcase output
+showcase/_site/
+
+# Third-party reference screenshots and licensed fonts stay local (the boards still load them from disk)
+docs/**/*.webp
+docs/**/fonts/
+
+# Design-tool scratch state
+.impeccable/

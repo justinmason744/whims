@@ -1,0 +1,349 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Whims Round 5</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+/* Layout: cool-grey board. Phones grouped by question. No full-screen gradients: paint lives in shapes with smoothed corners, and doodled lines sit on top slightly off-register. */
+:root{--page:#F5F6F8;--ground:#EEF0F3;--ink:#101216;--ink-2:#5E6573;--ink-3:#A2A8B3;--card:#FFFFFF;--mona:"Mona Sans",-apple-system,system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+::selection{background:#d6e2ff}
+body{background:var(--page);color:var(--ink);font-family:var(--mona);font-weight:400;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding-block:64px 120px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:grid;gap:96px}
+.intro h1{font-size:clamp(40px,6vw,72px);font-weight:340;font-variation-settings:"wdth" 112;letter-spacing:-.04em;line-height:.95;margin:0}
+.intro p{max-width:62ch;color:var(--ink-2);font-size:17px;margin:18px 0 0}
+.intro a{color:var(--ink);text-underline-offset:3px}
+section{display:grid;gap:28px}
+.sh{display:grid;gap:6px;max-width:70ch}
+.sh h2{margin:0;font-size:28px;font-weight:420;letter-spacing:-.025em;font-variation-settings:"wdth" 108}
+.sh p{margin:0;color:var(--ink-2)}
+.row{display:flex;flex-wrap:wrap;gap:40px 28px}
+.item{display:grid;gap:12px;width:300px;max-width:100%;align-content:start}
+.cap{font-size:13.5px;color:var(--ink-2)}
+.cap b{display:block;color:var(--ink);font-weight:520;font-size:14.5px}
+
+.phone{width:300px;max-width:100%;aspect-ratio:300/650;border-radius:46px;background:var(--ground);position:relative;overflow:hidden;isolation:isolate;box-shadow:0 0 0 1px rgba(16,18,22,.06),0 40px 70px -40px rgba(30,40,60,.42),0 6px 14px -8px rgba(30,40,60,.18);display:flex;flex-direction:column;padding:0 22px}
+.layer{position:absolute;inset:0;pointer-events:none}
+.layer canvas{position:absolute;inset:0;width:100%;height:100%}
+.sb{display:flex;justify-content:space-between;align-items:center;height:48px;padding:6px 8px 0;font-weight:560;font-size:14.5px;flex:none;position:relative}
+.sb svg{height:11px}
+.nav{display:flex;justify-content:space-between;align-items:center;height:44px;flex:none;position:relative}
+.date{font-size:15px;font-weight:500;letter-spacing:-.01em}
+.date span{color:var(--ink-2);font-weight:380}
+.av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 .5px rgba(16,18,22,.12);display:grid;place-items:center}
+.av svg{width:16px;height:16px}
+.grow{flex:1;min-height:0}
+.rel{position:relative}
+.btn{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px;letter-spacing:-.01em;border:0;width:100%;position:relative}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.glass{background:rgba(255,255,255,.6);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.85),0 8px 20px -12px rgba(20,30,60,.3);color:var(--ink)}
+.link{font-size:14px;color:var(--ink-2);text-align:center;padding:12px 0 0;font-weight:420;position:relative}
+.tabs{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;border-radius:30px;background:rgba(255,255,255,.66);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),0 10px 24px -14px rgba(20,30,60,.4)}
+.tab{width:64px;height:46px;border-radius:24px;display:grid;place-items:center;align-content:center;gap:1px;font-size:10px;font-weight:500;color:var(--ink-2)}
+.tab svg{width:19px;height:19px}
+.tab.on{background:rgba(16,18,22,.07);color:var(--ink)}
+.whim{font-weight:340;font-variation-settings:"wdth" 104;font-size:32px;line-height:1.04;letter-spacing:-.03em;margin:0;position:relative}
+.sub{font-size:13.5px;color:var(--ink-2);margin:12px 0 0;position:relative;font-weight:380}
+.sub b{color:var(--ink);font-weight:500}
+.big{font-weight:300;font-variation-settings:"wdth" 108;font-size:46px;line-height:.98;letter-spacing:-.045em;margin:0;position:relative}
+.inl{display:inline-block;vertical-align:-10px}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(16,18,22,.28)}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;border-radius:38px;background:#fff;padding:10px 20px 20px;box-shadow:0 -10px 40px -20px rgba(0,0,0,.4);display:flex;flex-direction:column}
+.grab{width:36px;height:5px;border-radius:3px;background:rgba(16,18,22,.15);margin:0 auto 12px}
+.sheet h3{margin:0;font-size:22px;font-weight:380;letter-spacing:-.025em;font-variation-settings:"wdth" 106}
+.sheet .q{font-size:24px;font-weight:340;letter-spacing:-.03em;line-height:1.08;font-variation-settings:"wdth" 106;margin:6px 0 10px}
+.ans{font-size:17px;line-height:1.35;color:#2a2f38;font-weight:380;min-height:70px}
+.caret{display:inline-block;width:1.5px;height:19px;background:#2F6BFF;vertical-align:-3px;margin-left:1px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.slider{position:relative;height:28px;margin:4px 0 2px}
+.slider .tr{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:#E7E9EE}
+.slider .fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--ink)}
+.slider .kn{position:absolute;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2),inset 0 0 0 .5px rgba(0,0,0,.1)}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2)}
+.steps{display:flex;gap:5px;justify-content:center;margin:12px 0 0}
+.steps i{width:6px;height:6px;border-radius:50%;background:#DADDE3}.steps i.on{background:var(--ink)}
+.fan{position:relative;height:250px;margin:6px 0 8px}
+.fan .pc{position:absolute;left:50%;top:6px;width:160px;height:212px;margin-left:-80px;border-radius:18px;overflow:hidden;background:#ddd;box-shadow:0 14px 30px -16px rgba(0,0,0,.45);border:5px solid #fff}
+.fan .pc img{width:100%;height:100%;object-fit:cover;display:block}
+.fan .pc.dev img{animation:develop 5s ease-in-out infinite}
+@keyframes develop{0%,12%{filter:blur(14px) saturate(.3) brightness(1.3)}55%,100%{filter:none}}
+.who{font-size:15px;font-weight:500}.who span{color:var(--ink-3);font-weight:380}
+.said{font-size:15px;color:#2a2f38;margin:2px 0 0;font-weight:380}
+
+/* history */
+.hl{font-size:20px;font-weight:340;line-height:1.2;letter-spacing:-.02em;margin:4px 0 12px;position:relative}
+.hl b{font-weight:520}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;position:relative}
+.chip{font-size:13px;padding:6px 10px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 .5px rgba(16,18,22,.08)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;position:relative}
+.wk span{font-size:10.5px;color:var(--ink-3);text-align:center}
+
+/* widgets */
+.wall{position:absolute;inset:0;background-size:cover;background-position:center}
+.wsm{width:118px;height:118px;border-radius:24px;background:rgba(255,255,255,.9);padding:10px;position:relative;display:flex;flex-direction:column}
+.wsm .t{font-size:12.5px;line-height:1.1;font-weight:440;letter-spacing:-.015em;margin-top:auto;position:relative}
+.wmd{height:118px;border-radius:24px;background:rgba(255,255,255,.9);display:grid;grid-template-columns:118px 1fr;position:relative;overflow:hidden}
+.wmd .tx{padding:12px 12px 12px 4px;display:flex;flex-direction:column}
+.wmd .d{font-size:11.5px;color:var(--ink-2)}
+.wmd .t{font-size:13.5px;line-height:1.12;font-weight:440;letter-spacing:-.015em;margin-top:3px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 12px}
+.app{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.32);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.55)}
+.ls{color:#fff;text-align:center;position:relative}
+.ls .day{font-size:15px;font-weight:500;margin-top:10px}
+.ls .clock{font-size:86px;font-weight:420;font-variation-settings:"wdth" 120;letter-spacing:-.045em;line-height:.95}
+.lsw{margin:12px auto 0;width:178px;text-align:left;font-size:12.5px;line-height:1.2;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lsw b{display:block;font-size:11px;opacity:.85;font-weight:500}
+.la{margin-top:auto;margin-bottom:44px;border-radius:26px;background:rgba(12,14,20,.6);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:10px 12px;display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;color:#fff;position:relative}
+.la .t{font-size:14px;font-weight:500;line-height:1.15}.la .s{font-size:12px;opacity:.7}
+.la .go{background:#fff;color:var(--ink);border-radius:18px;padding:8px 12px;font-size:13px;font-weight:500}
+.share{width:300px;max-width:100%;aspect-ratio:4/5;border-radius:30px;background:#fff;position:relative;overflow:hidden;padding:20px;display:flex;flex-direction:column;box-shadow:0 30px 60px -36px rgba(30,40,60,.45)}
+.share .top{display:flex;justify-content:space-between;font-size:13.5px;position:relative}
+.share .wm{font-weight:600;font-variation-settings:"wdth" 120;letter-spacing:-.02em}
+.share .t{font-size:22px;font-weight:340;line-height:1.08;letter-spacing:-.03em;margin-top:auto;position:relative;margin-bottom:44px}
+
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ck{background:#fff;border-radius:30px;padding:10px 18px 20px;display:grid;gap:4px}
+.ck canvas{justify-self:center}
+.ck h3{margin:4px 0 0;font-size:19px;font-weight:420;letter-spacing:-.02em}
+.ck p{margin:0;font-size:14px;color:var(--ink-2)}
+.ck .ex{color:var(--ink);font-weight:340;font-size:16px;line-height:1.2;margin-top:6px}
+@media (prefers-reduced-motion:reduce){.caret,.fan .pc.dev img{animation:none}}
+</style><div class="wrap">
+<header class="intro">
+  <h1>Whims, round 5</h1>
+  <p>The last proposal before Figma. The marker line is back, cleaned up: even width, a little wobble, a small overshoot where the line closes. Paint sits underneath like a splotch. Five characters, each with a body and arms that move with their personality. Painted and Panel layouts, mixed by day.</p>
+</header>
+
+<section>
+  <div class="sh"><h2>The five</h2><p>Three moods each: waiting, joined, done. The body language does the work, not just the face.</p></div>
+  <div class="cast" id="cast"></div>
+</section>
+
+<section>
+  <div class="sh"><h2>Today, two ways</h2><p>Painted on some days, Panel on others. The day's kind decides.</p></div>
+  <div class="row" id="today"></div>
+</section>
+
+<section>
+  <div class="sh"><h2>The flow</h2><p>Live, reflecting with a normal photo, friends, and history.</p></div>
+  <div class="row" id="flow"></div>
+</section>
+
+<section>
+  <div class="sh"><h2>Widgets and sharing</h2><p>The character stays on its own paint. Photos sit in their own frame next to it.</p></div>
+  <div class="row" id="out"></div>
+</section>
+</div>
+<style>
+.cast{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.moods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;margin-top:6px}
+.moods canvas{width:100%;height:76px}
+.moods span{font-size:11.5px;color:var(--ink-3);text-align:center;display:block}
+.photo{width:120px;height:150px;border-radius:18px;object-fit:cover;display:block;box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}
+</style>
+<script>
+(function(){
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL={
+  reach:{ramp:['#1F4FE0','#4F86FF','#9DBBFF','#D8E4FF','#F6F9FF'],ang:.6,light:1},
+  say:{ramp:['#D62E5C','#FF5C7A','#FF9EA6','#FFD3CF','#FFF5F2'],ang:1.5,light:.9},
+  stranger:{ramp:['#E2235A','#FF5B2E','#FF9F1C','#FFD45C','#FFF6D6'],ang:-1.1,light:.9},
+  share:{ramp:['#7A3FD6','#A574FF','#D2B8FF','#EDE3FF','#FBF8FF'],ang:.3,light:1},
+  wander:{ramp:['#E8590C','#FF9433','#FFC94D','#FFE8A3','#FFFBEA'],ang:2.0,light:1}
+};
+/* ---------- OKLab helpers ---------- */
+function hex2lin(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)})}
+function toLab(h){const [r,g,b]=hex2lin(h);let l=.4122214708*r+.5363325363*g+.0514459929*b,m=.2119034982*r+.6806995451*g+.1073969566*b,s=.0883024619*r+.2817188376*g+.6299787005*b;l=Math.cbrt(l);m=Math.cbrt(m);s=Math.cbrt(s);return [.2104542553*l+.7936177850*m-.0040720468*s,1.9779984951*l-2.4285922050*m+.4505937099*s,.0259040371*l+.7827717662*m-.8086757660*s]}
+function rampAt(labs,t){t=Math.max(0,Math.min(.9999,t))*(labs.length-1);const i=Math.floor(t),f=t-i;return labs[i].map((v,k)=>v+(labs[i+1][k]-v)*f)}
+const GRID={};
+for(const k in PAL){const p=PAL[k],labs=p.ramp.map(toLab),g=[];const dx=Math.cos(p.ang),dy=Math.sin(p.ang);
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++){const u=x/3-.5,v=y/3-.5;let t=.5+(u*dx+v*dy)*1.05+.16*Math.sin(x*1.7+y*2.3+p.ang*3);
+    // a light ribbon crossing the patch
+    const rib=Math.exp(-Math.pow((u*dy-v*dx)-.08,2)/.05);t=t*(1-.55*rib)+.98*.55*rib;g.push(...rampAt(labs,t))}
+  GRID[k]=new Float32Array(g)}
+/* ---------- WebGL mesh renderer (bicubic Bezier patch, OKLab, warp, light, grain) ---------- */
+const glc=document.createElement('canvas');glc.width=1400;glc.height=1400;
+const gl=glc.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
+let prog,uni={};
+if(gl){
+const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const fs=`precision highp float;varying vec2 uv;uniform vec3 C[16];uniform float t,seed,light,warp;uniform vec2 res;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec3 lin(vec3 c){float L=c.x,a=c.y,b=c.z;float l=L+.3963377774*a+.2158037573*b,m=L-.1055613458*a-.0638541728*b,s=L-.0894841775*a-1.2914855480*b;l=l*l*l;m=m*m*m;s=s*s*s;
+ return vec3(4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.7076147010*s);}
+vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+vec4 bern(float u){float v=1.-u;return vec4(v*v*v,3.*u*v*v,3.*u*u*v,u*u*u);}
+void main(){vec2 q=vec2(uv.x,1.-uv.y);
+ vec2 w=q+warp*.07*vec2(sin(q.y*2.4+t*.45+seed)+.5*sin(q.x*4.3-t*.62+seed*2.1),cos(q.x*2.2-t*.38+seed*1.3)+.5*cos(q.y*3.9+t*.55+seed));
+ w=clamp(w,0.,1.);vec4 bu=bern(w.x),bv=bern(w.y);vec3 c=vec3(0.);
+ for(int j=0;j<4;j++){for(int i=0;i<4;i++){float wt=bu[i]*bv[j];c+=C[j*4+i]*wt;}}
+ float band=exp(-pow((dot(w-vec2(.5),normalize(vec2(.82,-.57)))-.32*sin(t*.28+seed))/.13,2.));c.x+=light*.07*band;
+ vec3 col=srgb(lin(c));col+=(h(gl_FragCoord.xy+fract(t*7.)*91.)-.5)*.055;gl_FragColor=vec4(col,1.);}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+['C','t','seed','light','warp','res'].forEach(n=>uni[n]=gl.getUniformLocation(prog,n));
+}
+function mesh(pal,w,h,t,opt){opt=opt||{};w=Math.min(1400,Math.round(w));h=Math.min(1400,Math.round(h));
+  if(!gl)return null;gl.viewport(0,0,w,h);gl.uniform3fv(uni.C,GRID[pal]);gl.uniform1f(uni.t,t);gl.uniform1f(uni.seed,opt.seed||1);
+  gl.uniform1f(uni.light,opt.light==null?PAL[pal].light:opt.light);gl.uniform1f(uni.warp,opt.warp==null?1:opt.warp);gl.uniform2f(uni.res,w,h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  return {src:glc,sx:0,sy:glc.height-h,w,h}}
+function paintMesh(ctx,pal,x,y,w,h,t,opt){const d=devicePixelRatio>1?1.5:1;const m=mesh(pal,w*d,h*d,t,opt);if(!m){ctx.fillStyle=PAL[pal].ramp[2];ctx.fillRect(x,y,w,h);return}ctx.drawImage(m.src,m.sx,m.sy,m.w,m.h,x,y,w,h)}
+
+
+const IMG={};['p1011','p1035','p1062','p1080'].forEach(k=>{const i=new Image();i.src=k+'.jpg';i.onload=()=>{IMG[k]=i;redrawAll()}});
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const INK='#16171C';
+function smooth(c,pts,closed){c.beginPath();const n=pts.length;const P=i=>pts[(i+n)%n];
+  if(closed){c.moveTo((P(0)[0]+P(1)[0])/2,(P(0)[1]+P(1)[1])/2);for(let i=1;i<=n;i++){const a=P(i),b=P(i+1);c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}c.closePath()}
+  else{c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<n-1;i++)c.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);c.lineTo(pts[n-1][0],pts[n-1][1])}}
+/* marker: even width, round caps, gentle wobble, second faint pass slightly off for ink build-up, overshoot on closed shapes */
+function mk(c,pts,r,w,closed,col){col=col||INK;const j=pts.map(p=>[p[0]+(r()-.5)*w*.45,p[1]+(r()-.5)*w*.45]);
+  if(closed){const a=j[0],b=j[1];j.push([a[0]+(b[0]-a[0])*.15+(r()-.5)*w*.6,a[1]+(b[1]-a[1])*.15+(r()-.5)*w*.6]);j.push([a[0]+(b[0]-a[0])*.55+w*.35,a[1]+(b[1]-a[1])*.55+w*.5])}
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.lineWidth=w;smooth(c,j,false);c.stroke();
+  c.globalAlpha=.35;c.lineWidth=w*.9;smooth(c,j.map(p=>[p[0]+w*.12,p[1]+w*.08]),false);c.stroke();c.globalAlpha=1}
+function line(c,a,r,w,col){mk(c,a,r,w,false,col)}
+function curve(c,x1,y1,cx,cy,x2,y2,r,w,col){mk(c,[[x1,y1],[(x1+cx)/2,(y1+cy)/2],[cx,cy],[(cx+x2)/2,(cy+y2)/2],[x2,y2]],r,w,false,col)}
+function dot(c,x,y,z,r,col){c.beginPath();c.ellipse(x,y,z*(.85+r()*.2),z*(1.05+r()*.25),(r()-.5)*.6,0,7);c.fillStyle=col||INK;c.fill()}
+function blush(c,x,y,z){c.fillStyle='rgba(255,100,112,.26)';c.beginPath();c.ellipse(x,y,z,z*.55,0,0,7);c.fill()}
+function bbox(p){let a=1e9,b=1e9,C=-1e9,d=-1e9;p.forEach(q=>{a=Math.min(a,q[0]);b=Math.min(b,q[1]);C=Math.max(C,q[0]);d=Math.max(d,q[1])});return [a,b,C-a,d-b]}
+function squircle(x,y,w,h,n){const p=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);p.push([x+w/2+w/2*Math.sign(ca)*Math.pow(Math.abs(ca),2/n),y+h/2+h/2*Math.sign(sa)*Math.pow(Math.abs(sa),2/n)])}return p}
+function poly(c,p){c.beginPath();c.moveTo(p[0][0],p[0][1]);p.forEach(q=>c.lineTo(q[0],q[1]));c.closePath()}
+/* splotch: the body, pushed out and pulled in by low-frequency lumps, shifted off-register */
+function splotch(pts,cx,cy,s,seed){const R=rng(seed);const ph=[R()*6,R()*6,R()*6];
+  return pts.map((p,i)=>{const dx=p[0]-cx,dy=p[1]-cy,a=Math.atan2(dy,dx);const k=1.04+.05*Math.sin(a*2+ph[0])+.035*Math.sin(a*3+ph[1])+.02*Math.sin(a*5+ph[2]);
+    return [cx+dx*k+s*.05,cy+dy*k+s*.055]})}
+function paint(c,pts,pal,t,seed,s){c.save();smooth(c,pts,true);c.clip();const [x,y,w,h]=bbox(pts);paintMesh(c,pal,x-4,y-4,w+8,h+8,t,{seed});c.restore()}
+
+/* ---- bodies: dense outline points ---- */
+function body(k,cx,cy,s){const p=[];
+ if(k==='reach'){for(let i=0;i<30;i++){const a=i/30*Math.PI*2;if(a>2.0&&a<2.5){if(i===Math.round(2.25/(Math.PI*2)*30))p.push([cx-s*.46,cy+s*.46]);continue}p.push([cx+Math.cos(a)*s*.47,cy-s*.04+Math.sin(a)*s*.36])}}
+ if(k==='say'){for(let i=0;i<34;i++){const a=i/34*Math.PI*2;const x=16*Math.pow(Math.sin(a),3),y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));p.push([cx+x*s*.029*(1+.04*Math.sin(a*3)),cy+y*s*.029+s*.05])}}
+ if(k==='stranger'){const tilt=-.15;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;const rr=s*(.27+.25*Math.pow(Math.abs(Math.cos(2*a)),2.2));p.push([cx+Math.cos(a+tilt)*rr,cy+Math.sin(a+tilt)*rr])}}
+ if(k==='share'){ // a slice: crust arc across the top, tip at the bottom
+   const L=[cx-s*.44,cy-s*.22],R=[cx+s*.44,cy-s*.22],T=[cx+s*.02,cy+s*.5];
+   for(let i=0;i<=10;i++){const u=i/10;p.push([L[0]+(R[0]-L[0])*u,L[1]-Math.sin(u*Math.PI)*s*.2])}
+   for(let i=1;i<8;i++){const u=i/8;p.push([R[0]+(T[0]-R[0])*u+Math.sin(u*Math.PI)*s*.03,R[1]+(T[1]-R[1])*u])}
+   p.push(T);for(let i=1;i<8;i++){const u=i/8;p.push([T[0]+(L[0]-T[0])*u-Math.sin(u*Math.PI)*s*.03,T[1]+(L[1]-T[1])*u])}}
+ if(k==='wander'){for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const rr=s*.35*(1+.035*Math.sin(a*3+1)+.02*Math.sin(a*5));p.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}}
+ return p}
+/* arms: start just inside the edge, end in a small mitten. pose = list of [startAngle, bend, length, endAngle] */
+function arm(c,x,y,ang,len,bend,r,w,col,s){const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;const mx=(x+ex)/2+Math.cos(ang+Math.PI/2)*bend,my=(y+ey)/2+Math.sin(ang+Math.PI/2)*bend;
+  curve(c,x,y,mx,my,ex,ey,r,w,col);const hr=s*.042;const hx=ex+Math.cos(ang)*hr*.75,hy=ey+Math.sin(ang)*hr*.75;
+  // a small round mitten, filled so it reads as a hand, not a loop
+  c.beginPath();c.ellipse(hx,hy,hr*1.05,hr*.9,ang,0,7);c.fillStyle='#fff';c.fill();
+  const hp=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;hp.push([hx+Math.cos(a+ang)*hr*1.05,hy+Math.sin(a+ang)*hr*.9])}mk(c,hp,r,w*.85,true,col)}
+const POSE={ // per kind, per mood: arms as [anchor x,y (×s), angle, length(×s), bend(×s)]
+ reach:[[[.42,.05,-1.0,.26,.06]],[[.42,.02,-1.25,.3,-.05],[-.4,.1,2.6,.14,.03]],[[.42,0,-1.5,.32,.04],[-.42,0,-1.7,.28,-.05]]],
+ say:[[[.18,.2,-2.4,.18,.05],[-.18,.2,-.7,.18,-.05]],[[.36,.05,-.6,.2,.05],[-.36,.05,-2.5,.2,-.05]],[[.42,-.05,-1.2,.25,.05],[-.42,-.05,-1.9,.25,-.05]]],
+ stranger:[[[.36,.1,.2,.18,-.05],[-.36,.12,2.9,.16,.06]],[[.4,-.05,-.4,.24,.07],[-.4,-.02,-2.8,.24,-.07]],[[.38,-.12,-1.1,.3,.06],[-.38,-.12,-2.0,.3,-.06]]],
+ share:[[[.25,.05,.5,.18,-.04],[-.25,.05,2.6,.18,.05]],[[.27,0,-.1,.24,-.05],[-.27,0,3.2,.24,.05]],[[.3,-.02,-.6,.26,.06],[-.3,-.02,-2.5,.26,-.06]]],
+ wander:[[[.33,.1,.6,.16,-.04]],[[-.2,-.22,-2.0,.12,-.08],[.34,.08,.3,.18,-.04]],[[.34,-.05,-1.1,.27,.05],[-.34,-.05,-2.0,.27,-.05]]]
+};
+function face(c,k,cx,cy,s,r,w,mood,blink,col){const fw=w*.85;const E=(x,y,z)=>dot(c,x,y,z||s*.032,r,col);
+ const happy=mood===2;
+ if(k==='reach'){const fx=cx+s*.02,fy=cy-s*.06;
+   if(happy){curve(c,fx-s*.17,fy,fx-s*.13,fy-s*.05,fx-s*.09,fy,r,fw,col);curve(c,fx+s*.05,fy,fx+s*.09,fy-s*.05,fx+s*.13,fy,r,fw,col)}
+   else if(blink){line(c,[[fx-s*.16,fy],[fx-s*.1,fy]],r,fw,col);line(c,[[fx+s*.06,fy],[fx+s*.12,fy]],r,fw,col)}
+   else{E(fx-s*.13,fy-s*(mood?.02:0));E(fx+s*.09,fy-s*(mood?.03:.01))}
+   curve(c,fx-s*.08,fy+s*.1,fx-s*.0,fy+s*(.15+.05*mood),fx+s*.07,fy+s*.09,r,fw,col);if(mood)blush(c,fx-s*.22,fy+s*.1,s*.04)}
+ if(k==='say'){const fx=cx,fy=cy+s*.02;
+   curve(c,fx-s*.18,fy,fx-s*.14,fy+s*(mood?-.04:.03),fx-s*.1,fy,r,fw,col);curve(c,fx+s*.1,fy,fx+s*.14,fy+s*(mood?-.04:.03),fx+s*.18,fy,r,fw,col);
+   curve(c,fx-s*.04,fy+s*.09,fx,fy+s*(.12+.03*mood),fx+s*.04,fy+s*.09,r,fw,col);blush(c,fx-s*.23,fy+s*.08,s*.05);blush(c,fx+s*.23,fy+s*.08,s*.05)}
+ if(k==='stranger'){const fx=cx,fy=cy;
+   line(c,[[fx-s*.16,fy-s*.12],[fx-s*.07,fy-s*.15]],r,fw,col);
+   E(fx-s*.11,fy-s*.05,s*.034);
+   if(mood===0)E(fx+s*.09,fy-s*.05,s*.034);else curve(c,fx+s*.04,fy-s*.05,fx+s*.09,fy-s*.1,fx+s*.14,fy-s*.05,r,fw,col);
+   curve(c,fx-s*.13,fy+s*.05,fx+s*.0,fy+s*(.14+.05*mood),fx+s*.14,fy+s*.03,r,fw,col);if(mood===2)line(c,[[fx+s*.1,fy+s*.05],[fx+s*.12,fy+s*.1]],r,fw*.8,col)}
+ if(k==='share'){const fx=cx+s*.01,fy=cy+s*.04;
+   if(mood===0){E(fx-s*.1,fy,s*.03);E(fx+s*.1,fy,s*.03)}else{curve(c,fx-s*.14,fy+s*.01,fx-s*.1,fy-s*.035,fx-s*.06,fy+s*.01,r,fw,col);curve(c,fx+s*.06,fy+s*.01,fx+s*.1,fy-s*.035,fx+s*.14,fy+s*.01,r,fw,col)}
+   curve(c,fx-s*.06,fy+s*.09,fx,fy+s*(.12+.03*mood),fx+s*.06,fy+s*.09,r,fw,col);if(mood)blush(c,fx+s*.16,fy+s*.08,s*.04)}
+ if(k==='wander'){const look=mood===0?s*.06:0;const fx=cx+look,fy=cy-s*.02;
+   if(happy){curve(c,fx-s*.14,fy,fx-s*.1,fy-s*.045,fx-s*.06,fy,r,fw,col);curve(c,fx+s*.06,fy,fx+s*.1,fy-s*.045,fx+s*.14,fy,r,fw,col)}
+   else if(blink){line(c,[[fx-s*.13,fy],[fx-s*.07,fy]],r,fw,col);line(c,[[fx+s*.07,fy],[fx+s*.13,fy]],r,fw,col)}
+   else{E(fx-s*.1+look*.3,fy);E(fx+s*.1+look*.3,fy-s*.01)}
+   if(mood===0){c.beginPath();c.ellipse(fx+s*.02,fy+s*.12,s*.028,s*.034,0,0,7);c.lineWidth=fw;c.strokeStyle=col||INK;c.stroke()}
+   else curve(c,fx-s*.07,fy+s*.1,fx,fy+s*.16,fx+s*.07,fy+s*.1,r,fw,col)}
+}
+function extras(c,k,cx,cy,s,r,w,t,col){
+ if(k==='share'){const L=[cx-s*.44,cy-s*.22];const pts=[];for(let i=0;i<=10;i++){const u=i/10;pts.push([L[0]+s*.88*u,L[1]-Math.sin(u*Math.PI)*s*.2+s*.1+Math.sin(u*18)*s*.012])}line(c,pts.slice(1,-1),r,w*.85,col)}
+ if(k==='wander'){const rot=reduce?0:t*.12;for(let i=0;i<10;i++){const a=i/10*Math.PI*2+rot,r1=s*.45,r2=s*(.55+(i%2)*.06);line(c,[[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1],[cx+Math.cos(a)*(r1+r2)/2+(r()-.5)*s*.01,cy+Math.sin(a)*(r1+r2)/2],[cx+Math.cos(a)*r2,cy+Math.sin(a)*r2]],r,w,col)}}
+ if(k==='stranger'){[[.46,-.4,.05],[-.44,.38,.04]].forEach(q=>{const x=cx+q[0]*s,y=cy+q[1]*s,z=q[2]*s;line(c,[[x-z,y],[x+z,y]],r,w*.8,col);line(c,[[x,y-z],[x,y+z]],r,w*.8,col)})}
+}
+/* fill: 'mesh' (splotch under, off-register) | 'none'. col: line color */
+function drawChar(c,k,cx,cy,s,t,r,o){o=o||{};const mood=o.mood==null?1:o.mood;const w=Math.max(1.4,s*(o.w||.034));const col=o.col||INK;
+ const bob=reduce?0:Math.sin(t*1.7+cx*.01)*s*.012;cy+=bob;
+ const B=body(k,cx,cy,s);
+ if(o.fill!=='none')paint(c,splotch(B,cx,cy,s,k.length*13+7),k,t,k.length,s);
+ const swing=reduce?0:Math.sin(t*(k==='stranger'?4:2.2))*.12;
+ (POSE[k][mood]||[]).forEach((a,i)=>arm(c,cx+a[0]*s,cy+a[1]*s,a[2]+(i===0?swing:-swing*.5),a[3]*s,a[4]*s,r,w,col,s));
+ const step=Math.max(1,Math.round(B.length/16));mk(c,B.filter((_,i)=>i%step===0||k==='share'),r,w,true,col);
+ extras(c,k,cx,cy,s,r,w,t,col);
+ const blink=!reduce&&((t+s*.11)%4.4)<.13;face(c,k,cx,cy,s,r,w,mood,blink,o.faceCol||col)}
+
+const KIND={
+ reach:{name:'Reach out',obj:'Speech bubble',mood:'Eager. Waves first.',ex:'Text someone you haven\'t talked to in a while.'},
+ say:{name:'Say it',obj:'Heart',mood:'Warm and a little shy.',ex:'Tell a friend one thing you admire about them.'},
+ stranger:{name:'Stranger',obj:'Spark',mood:'Bold. Arms wide, no plan.',ex:'Compliment someone\'s pet.'},
+ share:{name:'Share',obj:'Slice',mood:'Generous. Always saving you one.',ex:'Share a snack with someone.'},
+ wander:{name:'Wander',obj:'Sun',mood:'Curious. Looking over there.',ex:'Take a different way home.'}
+};
+const I={
+ status:`<div class="sb"><span>9:41</span><svg viewBox="0 0 54 11" aria-hidden="true"><rect x="0" y="6" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="4" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="11" rx="1" fill="currentColor"/><rect x="28" y=".5" width="22" height="10" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="30" y="2.5" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>`,
+ person:`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.7-2.8 2.8-4.2 5.2-4.2s4.5 1.4 5.2 4.2"/></svg>`,
+ tabs(on){const ic={History:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="4" y="5" width="12" height="12" rx="3"/><path d="M6.5 2.5h7"/></svg>`,Today:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg>`,Profile:`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="7" r="3.3"/><path d="M3.5 17.5c.9-3.3 3.4-5 6.5-5s5.6 1.7 6.5 5"/></svg>`};return `<div class="tabs">${['History','Today','Profile'].map(n=>`<div class="tab${n===on?' on':''}">${ic[n]}<span>${n}</span></div>`).join('')}</div>`}
+};
+const nav=(l)=>`<div class="nav"><span class="date">${l}</span><span class="av">${I.person}</span></div>`;
+const item=(html,b,cap)=>`<div class="item">${html}<p class="cap"><b>${b}</b>${cap}</p></div>`;
+const ph=(scene,inner,top)=>`<div class="phone"><div class="layer"${top?' style="z-index:3"':''}><canvas data-scene="${scene}"></canvas></div>${inner}</div>`;
+
+document.getElementById('cast').innerHTML=Object.keys(KIND).map(k=>`<div class="ck"><canvas data-char="${k}" data-s="118" data-mood="1" style="width:200px;height:170px"></canvas><h3>${KIND[k].name}</h3><p>${KIND[k].obj}. ${KIND[k].mood}</p><span class="ex">${KIND[k].ex}</span><div class="moods">${[0,1,2].map(m=>`<div><canvas data-char="${k}" data-s="44" data-mood="${m}"></canvas><span>${['waiting','joined','done'][m]}</span></div>`).join('')}</div></div>`).join('');
+
+document.getElementById('today').innerHTML=[
+ item(ph('todayA',`${I.status}${nav('Monday <span>Dec 22</span>')}<div style="height:236px"></div><p class="whim">Take a different way home.</p><p class="sub">You and 4,212 others today.</p><div class="grow"></div><button class="btn dark">I'll do it</button><p class="link">Show me another</p><div style="height:74px"></div>${I.tabs('Today')}`),'Painted &middot; Wander day','The character is the hero, on its own paint. Quiet, light type underneath.'),
+ item(ph('todayB',`${I.status}${nav('Saturday <span>Dec 20</span>')}<div class="rel" style="height:356px;padding:24px 20px;display:flex;flex-direction:column"><div class="grow"></div><p class="whim" style="font-size:30px">Text someone you haven't talked to in a while.</p><p class="sub" style="color:#203070">4,212 people are already on it.</p></div><div class="grow"></div><button class="btn dark">Count me in</button><p class="link">Show me another</p><div style="height:74px"></div>${I.tabs('Today')}`),'Panel &middot; Reach out day','The day is a painted panel. The character climbs over its top edge, drawn on top with no fill of its own.')
+].join('');
+
+document.getElementById('flow').innerHTML=[
+ item(ph('live',`${I.status}${nav('Saturday <span>Dec 20</span>')}<div class="rel" style="height:388px;padding:26px 22px;display:flex;flex-direction:column"><div class="grow"></div><p class="big" style="font-size:44px;color:#0B1A4A">go text them.</p><p class="sub" style="color:#1D2C66;font-size:15px">Even a quick "thinking of you" counts. We'll check in this evening.</p></div><div class="grow"></div><button class="btn dark">I did it</button><p class="link">Not today</p><div style="height:74px"></div>${I.tabs('Today')}`),'Live','The panel fills with paint. The character is drawn in white on top, arms and all, waving you off.'),
+ item(ph('reflect',`${I.status}${nav('Saturday <span>Dec 20</span>')}<div class="dim"></div><div class="sheet" style="top:96px"><div class="grab"></div><div class="rel" style="height:150px"></div><p class="q">How did it feel?</p><div class="slider"><div class="tr"></div><div class="fill" style="width:78%"></div><div class="kn" style="left:calc(78% - 12px)"></div></div><div class="ends"><span>A bit awkward</span><span>Really good</span></div><div class="grow"></div><div class="steps"><i class="on"></i><i></i><i></i></div><div style="height:12px"></div><button class="btn dark">Next</button></div>`,1),'Reflect: how it felt','Drag the slider and the character\'s face and arms follow you, from waiting to done.'),
+ item(ph('none',`${I.status}${nav('Saturday <span>Dec 20</span>')}<div class="dim"></div><div class="sheet" style="top:96px"><div class="grab"></div><p class="q" style="margin-top:6px">Who did you text, and what did they say?</p><p class="ans">Maya, from freshman year. She sent a voice memo back in a minute. Coffee on Thursday.<span class="caret"></span></p><div style="display:flex;gap:10px;margin-top:10px"><img class="photo" src="p1080.jpg" alt="Strawberries Maya brought"><div class="photo" style="background:#F2F3F6;display:grid;place-items:center;box-shadow:none"><svg width="20" height="20" viewBox="0 0 20 20" stroke="#5E6573" stroke-width="1.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></div></div><div class="grow"></div><div class="steps"><i></i><i class="on"></i><i></i></div><div style="height:12px"></div><button class="btn dark">Save</button></div>`),'Reflect: the story','A plain photo frame, the way you asked. The question asks for the story.'),
+ item(ph('none',`${I.status}${nav('Saturday <span>Dec 20</span>')}<div class="dim"></div><div class="sheet" style="top:140px"><div class="grab"></div><h3>4 friends did it today</h3><div class="fan"><div class="pc" style="transform:rotate(-8deg) translateX(-34px)"><img src="p1011.jpg" alt=""></div><div class="pc" style="transform:rotate(7deg) translateX(34px)"><img src="p1062.jpg" alt=""></div><div class="pc dev" style="transform:rotate(-1deg)"><img src="p1035.jpg" alt="Ava's photo of a waterfall"></div></div><p class="who">ava <span>&middot; just now</span></p><p class="said">Texted my old roommate. She's coming to visit in March.</p><div class="grow"></div><div class="steps"><i class="on"></i><i></i><i></i><i></i></div></div>`),'Friends','Kept from round 4.'),
+ item(ph('history',`${I.status}${nav('December')}<p class="hl">You reached <b>9 people</b> this month. <b>4</b> you hadn't talked to in over a year.</p><div class="chips"><span class="chip">Maya</span><span class="chip">Grandma</span><span class="chip">Coach Reyes</span><span class="chip">Dani</span><span class="chip">+5</span></div><div class="wk"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="rel" style="height:200px"></div><div style="height:84px"></div>${I.tabs('History')}`),'History','Kept from round 4, with the new characters. Painted if you did it, drawn only if you didn\'t.')
+].join('');
+
+document.getElementById('out').innerHTML=[
+ item(`<div class="phone" style="padding:0 18px"><div class="wall" style="background-image:url(p1035.jpg)"></div>${I.status.replace('class="sb"','class="sb" style="color:#fff"')}<div style="display:grid;grid-template-columns:118px 1fr;gap:14px;margin-top:8px;position:relative"><div class="wsm"><div class="layer"><canvas data-scene="wsm"></canvas></div><span class="t">Text someone you haven't talked to in a while.</span></div><div class="apps" style="grid-template-columns:1fr 1fr"><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div></div></div><div class="wmd" style="margin-top:14px;grid-template-columns:104px 1fr"><img src="p1062.jpg" alt="" style="width:92px;height:94px;object-fit:cover;border-radius:16px;margin:12px 0 0 12px"><div class="tx"><span class="d">A year ago today</span><span class="t">Compliment someone's pet.</span><span class="d" style="margin-top:auto">"He let me pet him for ten minutes."</span></div><div class="layer"><canvas data-scene="wmd"></canvas></div></div><div class="apps" style="margin-top:14px;position:relative"><div class="app"></div><div class="app"></div><div class="app"></div><div class="app"></div></div></div>`,'Home Screen','Small widget: today\'s character on its paint. Medium widget, Whims+: a photo in its own frame, with the day\'s character sitting on the corner.'),
+ item(`<div class="phone"><div class="wall" style="background-image:url(p1011.jpg)"></div><div class="ls">${I.status.replace('<span>9:41</span>','<span></span>').replace('class="sb"','class="sb" style="color:#fff"')}<div class="day">Saturday, December 20</div><div class="clock">9:41</div><div class="lsw"><b>Whims</b>Text someone you haven't talked to in a while.</div></div><div class="grow"></div><div class="la"><div class="layer" style="position:relative;width:52px;height:46px"><canvas data-char="reach" data-s="34" data-mood="1" style="width:52px;height:46px"></canvas></div><div><div class="t">Go text them</div><div class="s">Started 9:12 AM</div></div><span class="go">I did it</span></div></div>`,'Lock Screen','Unchanged, with the new character.'),
+ item(`<div class="share"><div class="layer"><canvas data-scene="share"></canvas></div><div class="top"><span>Sat, Dec 20</span><span class="wm">whims</span></div><div style="display:flex;justify-content:flex-end;margin-top:14px;position:relative"><img src="p1080.jpg" alt="" style="width:150px;height:186px;object-fit:cover;border-radius:18px;transform:rotate(3deg)"></div><p class="t">Texted someone I hadn't talked to in a while.</p></div>`,'Share card','Photo in a normal frame, character beside it on its paint, your week along the bottom.')
+].join('');
+
+function anc(c,sel){const p=c.canvas.closest('.phone,.share');const el=p&&p.querySelector(sel);if(!el)return null;const pr=c.canvas.getBoundingClientRect(),er=el.getBoundingClientRect(),k=c.canvas.clientWidth/pr.width;return {x:(er.left-pr.left+er.width/2)*k,y:(er.top-pr.top+er.height/2)*k,top:(er.top-pr.top)*k,w:er.width*k,h:er.height*k}}
+const SC={
+ none(){},
+ todayA(c,W,H,t,r){drawChar(c,'wander',W/2,188,150,t,r,{mood:0})},
+ todayB(c,W,H,t,r){const p=squircle(14,96,W-28,356,4.2);c.save();poly(c,p);c.clip();paintMesh(c,'reach',14,96,W-28,356,t,{seed:3,light:.7});c.restore();drawChar(c,'reach',W-92,132,84,t,r,{fill:'none',mood:0})},
+ live(c,W,H,t,r){const p=squircle(10,94,W-20,392,3.6);c.save();poly(c,p);c.clip();paintMesh(c,'reach',10,94,W-20,392,t,{seed:5,light:1.4});c.restore();drawChar(c,'reach',W/2+10,206,120,t,r,{fill:'none',col:'#fff',faceCol:'#0B1A4A',mood:1})},
+ reflect(c,W,H,t,r){const m=reduce?2:Math.floor((t*.6)%3);drawChar(c,'reach',W/2,196,110,t,r,{mood:m})},
+ history(c,W,H,t,r){const ks=['reach','wander','say','stranger','share','reach','wander','say','reach','stranger','share','wander','reach','say','stranger','share','reach','wander','say','reach','share'];const done=[1,1,0,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,1,0,1];
+   const a=anc(c,'.wk');const x0=22,cw=(W-44)/7,y0=a?a.top+a.h+26:300;ks.forEach((k,i)=>{drawChar(c,k,x0+cw*(i%7)+cw/2,y0+Math.floor(i/7)*50,26,t,rng(500+i+(reduce?0:Math.floor(t*3)%3)),{fill:done[i]?'mesh':'none',col:done[i]?INK:'#B9BEC7',w:.05,mood:done[i]?2:0})})},
+ wsm(c,W,H,t,r){drawChar(c,'reach',44,36,44,t,r,{w:.045,mood:0})},
+ wmd(c,W,H,t,r){drawChar(c,'stranger',96,22,40,t,r,{w:.05,mood:2})},
+ share(c,W,H,t,r){drawChar(c,'reach',84,150,110,t,r,{mood:2});const ks=['say','stranger','share','wander','reach'];ks.forEach((k,i)=>drawChar(c,k,34+i*38,H-30,24,t,rng(900+i),{w:.055,mood:2}))}
+};
+const canv=[...document.querySelectorAll('canvas[data-scene],canvas[data-char]')];const vis=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)),{rootMargin:'120px'});canv.forEach(x=>io.observe(x));
+function frame(cv,t){const d=Math.min(2,devicePixelRatio||1),Wc=cv.clientWidth,Hc=cv.clientHeight;if(!Wc)return;if(cv._w!==Wc||cv._h!==Hc){cv._w=Wc;cv._h=Hc;cv.width=Wc*d;cv.height=Hc*d}
+ const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,Wc,Hc);const boil=reduce?0:Math.floor(t*3.5)%3;const key=(cv.dataset.scene||cv.dataset.char)+(cv.dataset.mood||'');const r=rng(1234+boil*17+key.length*31+key.charCodeAt(0));
+ if(cv.dataset.char){const s=+cv.dataset.s;drawChar(c,cv.dataset.char,Wc/2,Hc/2+s*.04,s,t,r,{mood:+cv.dataset.mood});return}
+ SC[cv.dataset.scene](c,Wc,Hc,t,r)}
+function redrawAll(){const t=performance.now()/1000;canv.forEach(cv=>frame(cv,t))}
+let last=0;function loop(ts){if(ts-last>40){last=ts;vis.forEach(cv=>frame(cv,ts/1000))}if(!reduce)requestAnimationFrame(loop)}
+document.fonts.ready.then(redrawAll);redrawAll();requestAnimationFrame(loop);addEventListener('resize',redrawAll);
+})();
+</script>
+
+</body></html>

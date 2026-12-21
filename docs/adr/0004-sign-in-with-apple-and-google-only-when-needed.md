@@ -1,0 +1,3 @@
+# Sign in with Apple and Google, only when needed
+
+The app works with no account until you first want friends or want your days saved, which happens after your first done or when you first open friends. Then it offers Apple first and Google second, both through Supabase Auth, with no email or password. Google is there because Justin asked for it in round 6 feedback, and it gives people who'd rather not use their Apple ID a second choice. We left out email and password because it adds a reset flow we don't want to own. Days done before sign-in are stored on the device and adopted by the new account.

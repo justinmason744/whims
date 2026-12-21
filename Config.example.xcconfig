@@ -1,0 +1,11 @@
+// Copy to Config.xcconfig (make bootstrap does this). Config.xcconfig is git-ignored.
+// Leave the values empty to run on in-memory fake data: no account or keys needed.
+// Note: in .xcconfig files "//" starts a comment, so URLs are written with $() between the slashes.
+
+// Supabase project URL for the environment you are working against (dev for local work).
+// Example: https:/$()/abcdefghijklmnop.supabase.co
+SUPABASE_URL =
+
+// Supabase anon (public) key. Safe for the client; row-level security does the protecting.
+// Never put the service_role key here.
+SUPABASE_ANON_KEY =
