@@ -147,24 +147,24 @@ final class TourTests: XCTestCase {
 
     @MainActor
     func testYouPageTour() {
-        for wrap in ["fade", "swoop"] {
-            app = XCUIApplication()
-            app.launchArguments += ["-whims.onboarded", "YES", "-whims.wrapStyle", wrap]
-            app.launch()
-            app.tabBars.buttons["You"].tap()
-            shot("40-you-\(wrap)", after: 3)
-            if wrap == "fade" {
-                app.swipeUp(velocity: .slow)
-                shot("40-you-scrolled", after: 1.2)
-                app.swipeUp(velocity: .slow)
-                shot("40-you-scrolled-2", after: 1.2)
-                app.swipeDown(velocity: .fast)
-                app.swipeDown(velocity: .fast)
-                app.buttons["List"].firstMatch.tap()
-                shot("41-you-list", after: 1.5)
-            }
-            app.terminate()
+        app = XCUIApplication()
+        app.launchArguments += ["-whims.onboarded", "YES"]
+        app.launch()
+        app.tabBars.buttons["You"].tap()
+        shot("40-you-calendar", after: 2.5)
+        let done = app.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH ', done'")).element(boundBy: 3)
+        if done.waitForExistence(timeout: 3) {
+            done.tap()
+            shot("42-you-day-sheet", after: 2)
+            app.swipeDown(velocity: .fast)
+            Thread.sleep(forTimeInterval: 1)
         }
+        app.swipeDown(velocity: .slow)
+        shot("40-you-earlier", after: 1.2)
+        app.buttons["List"].firstMatch.tap()
+        shot("41-you-list", after: 1.5)
+        app.buttons["Justin"].firstMatch.tap()
+        shot("43-you-edit-name", after: 1.2)
     }
 
     @MainActor

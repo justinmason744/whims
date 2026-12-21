@@ -122,6 +122,8 @@ public actor FakeBackend: DayRepository, FriendsRepository, AccountService {
 
     public func setName(_ name: String) { acct.me.name = name }
 
+    public func setAvatar(_ avatar: ImageRef) { acct.me.avatar = avatar }
+
     public func setMuted(_ id: Person.ID, muted: Bool) {
         if muted { acct.muted.insert(id) } else { acct.muted.remove(id) }
     }

@@ -34,6 +34,7 @@ public protocol AccountService: Sendable {
     func setDefaultAudience(_ audience: Audience) async throws
     func setNotifications(_ settings: NotificationSettings) async throws
     func setName(_ name: String) async throws
+    func setAvatar(_ avatar: ImageRef) async throws
     func setMuted(_ id: Person.ID, muted: Bool) async throws
     func block(_ person: Person) async throws
     func unblock(_ id: Person.ID) async throws

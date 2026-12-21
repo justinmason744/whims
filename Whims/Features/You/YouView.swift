@@ -10,7 +10,8 @@ enum YouRoute: Hashable {
     case settings
 }
 
-/// You: your face, your month, and the way to friends and settings.
+/// You: your face and name up top, fixed, then your days as a calendar or a list. Both run oldest
+/// to newest and open on today; they slide under the header with a soft fade.
 struct YouView: View {
     @Environment(\.services) private var services
     @State private var path: [YouRoute] = []
@@ -20,61 +21,55 @@ struct YouView: View {
     @State private var view: YouMode = .calendar
     @State private var entries: [YouList.Entry] = []
     @State private var firstEver: WhimDay?
+    @State private var openDay: WhimDay?
+    @State private var scrolledMonth: WhimDay?
     private let today = WhimDay(now: .now)
     /// Missed days start counting from your first done day.
     private var firstDay: WhimDay { firstEver ?? marks.keys.min() ?? today }
 
-    /// This month first, then back to the month of your first whim.
+    /// From the month of your first whim through three months ahead.
     private var months: [WhimDay] {
-        let first = firstDay.firstOfMonth
         var result: [WhimDay] = []
-        var month = today.firstOfMonth
-        while month >= first, result.count < 36 {
+        var month = max(firstDay.firstOfMonth, today.firstOfMonth.addingMonths(-35))
+        let last = today.firstOfMonth.addingMonths(3)
+        while month <= last {
             result.append(month)
-            month = month.addingMonths(-1)
+            month = month.addingMonths(1)
         }
-        return result.isEmpty ? [today.firstOfMonth] : result
+        return result
     }
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.large) {
-                    HStack(spacing: Spacing.small) {
-                        FriendFace(size: 48) { RefImage(ref: me.avatar) }
-                        Text(me.name).whimsType(.title1)
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: Spacing.medium) {
+                    ProfileHeader(me: $me)
+                    Picker("Show", selection: $view) {
+                        Text("Calendar").tag(YouMode.calendar)
+                        Text("List").tag(YouMode.list)
                     }
-                    GlassSegmented(selection: $view, segments: [
-                        .init(value: .calendar, title: "Calendar", symbol: "calendar"),
-                        .init(value: .list, title: "List", symbol: "list.bullet")
-                    ])
-                    Group {
-                        switch view {
-                        case .calendar:
-                            // Months run back in time as you scroll, each fading in and out at the edges.
-                            LazyVStack(alignment: .leading, spacing: Spacing.xxLarge) {
-                                ForEach(Array(months.enumerated()), id: \.element) { index, month in
-                                    ConstellationCalendar(
-                                        month: month, showWeekdays: index == 0, today: today, marks: marks, firstDay: firstDay
-                                    ) { path.append(.day($0)) }
-                                        .scrollTransition(.interactive, axis: .vertical) { content, phase in
-                                            content
-                                                .opacity(phase.isIdentity ? 1 : 0.25)
-                                                .offset(y: phase.value * 14)
-                                        }
-                                }
-                            }
-                        case .list:
-                            YouList(entries: entries) { path.append(.day($0)) }
-                        }
-                    }
-                    .transition(.opacity)
+                    .pickerStyle(.segmented)
                 }
-                .padding(.bottom, Spacing.xxLarge)
                 .padding(.horizontal, Spacing.medium)
-                .foregroundStyle(Palette.ink)
+                .padding(.bottom, Spacing.small)
+                ZStack {
+                    switch view {
+                    case .calendar: calendar.transition(.opacity)
+                    case .list:
+                        YouList(entries: entries) { openDay = $0 }
+                            .transition(.opacity)
+                    }
+                }
+                .animation(.smooth(duration: 0.3), value: view)
+                .mask(alignment: .top) {
+                    // Days fade out as they slide up under the header.
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 28)
+                        Color.black
+                    }
+                }
             }
-            .scrollEdgeEffectStyle(.soft, for: .top)
+            .foregroundStyle(Palette.ink)
             .background(Ground())
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -99,6 +94,7 @@ struct YouView: View {
                 }
             }
         }
+        .sheet(item: $openDay) { day in DaySheet(day: day) }
         .task {
             await load()
             await loadAllTime()
@@ -110,6 +106,25 @@ struct YouView: View {
                 await loadAllTime()
             } }
         }
+    }
+
+    private var calendar: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Spacing.xxLarge) {
+                ForEach(Array(months.enumerated()), id: \.element) { index, month in
+                    MonthGrid(month: month, showWeekdays: index == 0, today: today, marks: marks, firstDay: firstDay) {
+                        openDay = $0
+                    }
+                    .id(month)
+                }
+            }
+            .scrollTargetLayout()
+            .padding(.horizontal, Spacing.medium)
+            .padding(.top, Spacing.large)
+            .padding(.bottom, Spacing.xxLarge)
+        }
+        .scrollPosition(id: $scrolledMonth, anchor: .top)
+        .onAppear { scrolledMonth = today.firstOfMonth }
     }
 
     private func load() async {
@@ -126,10 +141,10 @@ struct YouView: View {
 enum YouMode: Hashable { case calendar, list }
 
 extension YouView {
-    /// Everything you've done, for the feelings bar and the list.
+    /// Everything you've done, oldest first, for the list.
     func loadAllTime() async {
         let records = await services.days.records(from: today.advanced(by: -730), through: today)
-        let sorted = records.sorted { $0.day > $1.day }
+        let sorted = records.sorted { $0.day < $1.day }
         entries = sorted.compactMap { record in
             services.schedule.whim(id: record.done.whimID).map { YouList.Entry(record: record, whim: $0) }
         }

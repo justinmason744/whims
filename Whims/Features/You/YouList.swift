@@ -3,7 +3,7 @@ import WhimsCore
 import WhimsData
 import WhimsUI
 
-/// Every done day, newest first, as a loose scrapbook: photos alternate size, the character sits
+/// Every done day, oldest first and opening on the newest, as a loose scrapbook: photos alternate size, the character sits
 /// on the photo's corner, and the line underneath. Days without a note are a single quiet row.
 struct YouList: View {
     struct Entry: Identifiable {
@@ -16,15 +16,20 @@ struct YouList: View {
     let onOpen: (WhimDay) -> Void
 
     var body: some View {
-        LazyVStack(alignment: .leading, spacing: Spacing.large) {
-            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                Button { onOpen(entry.record.day) } label: {
-                    row(entry, index: index)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: Spacing.xLarge) {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                    Button { onOpen(entry.record.day) } label: {
+                        row(entry, index: index)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .popIn(index)
             }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.top, Spacing.large)
+            .padding(.bottom, Spacing.xxLarge)
         }
+        .defaultScrollAnchor(.bottom)
     }
 
     private func row(_ entry: Entry, index: Int) -> some View {
@@ -51,14 +56,12 @@ struct YouList: View {
                     character(entry).frame(width: 64, height: 64).offset(x: -8)
                 }
                 if let line = note?.line, !line.isEmpty {
-                    Text(line).whimsType(.bodyLarge).multilineTextAlignment(.leading)
+                    Text(line).font(FeedType.line).multilineTextAlignment(.leading)
                 } else {
-                    Text("You \(entry.whim.done)").whimsType(.bodyLarge).foregroundStyle(Palette.ink.opacity(0.6))
+                    Text("You \(entry.whim.done)").font(FeedType.line).foregroundStyle(Palette.ink.opacity(0.6))
                 }
                 if let feeling = note?.feeling {
-                    Text("Feeling \(feeling.name)")
-                        .whimsType(.caption)
-                        .foregroundStyle(Palette.paint(for: feeling).deep)
+                    FeelingTag(feeling: feeling, kind: entry.whim.kind)
                 }
             }
             Spacer(minLength: 0)
