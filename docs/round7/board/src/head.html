@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Whims, Round 7</title>
+<meta name="claude:search" content="A design review board for an iOS app called Whims, showing native iPhone screen mockups side by side with the reference screens they borrow from. It covers onboarding, a hold-to-finish button, notes, a share card, a QR code, sign-in, Lock Screen and Home Screen widgets. Similar to a Figma presentation board or a design critique deck.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+:root{
+  --board:#F4F5F7; --ground:#F2F3F5; --surface:#FFFFFF; --ink:#15161A; --ink2:rgba(60,60,67,.64); --ink3:rgba(60,60,67,.34); --sep:rgba(60,60,67,.13);
+  --mona:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif; --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.34,1.36,.64,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--board);color:var(--ink);font-family:var(--sf);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+::selection{background:#dfe6ff}
+a{color:inherit}
+.wrap{max-width:1380px;margin:0 auto;padding-block:64px 140px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:grid;gap:104px}
+.intro{display:grid;gap:18px;max-width:880px}
+.intro h1{font-family:var(--mona);font-weight:560;font-size:clamp(34px,4.6vw,52px);letter-spacing:-.03em;line-height:1.02;margin:0;text-wrap:balance}
+.intro p{max-width:66ch;color:var(--ink2);font-size:17px;margin:0}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin-top:10px}
+.chg{background:var(--surface);border-radius:20px;padding:15px 18px;font-size:14.5px;color:var(--ink2);line-height:1.42}
+.chg b{display:block;color:var(--ink);font-weight:600;font-size:15px;margin-bottom:3px}
+section.m{display:grid;gap:26px}
+.sh{display:grid;gap:8px;max-width:76ch}
+.sh h2{margin:0;font-family:var(--mona);font-weight:560;font-size:28px;letter-spacing:-.022em;line-height:1.1}
+.sh p{margin:0;color:var(--ink2);font-size:15.5px}
+.row{display:flex;flex-wrap:wrap;gap:40px 28px;align-items:flex-start}
+.refs{display:flex;flex-wrap:wrap;gap:16px;padding-right:28px;border-right:1px solid var(--sep)}
+@media (max-width:760px){.refs{border-right:0;padding-right:0}}
+.ref{width:146px;display:grid;gap:8px;align-content:start}
+.ref img{width:146px;aspect-ratio:299/648;object-fit:cover;object-position:top;border-radius:20px;display:block;box-shadow:0 0 0 1px rgba(17,18,22,.06),0 10px 24px -18px rgba(30,40,60,.45)}
+.ref span{font-size:12.5px;color:var(--ink2);line-height:1.35}.ref b{color:var(--ink);font-weight:600}
+.item{width:314px;max-width:100%;display:grid;gap:12px;align-content:start}
+.cap{font-size:13.5px;color:var(--ink2);line-height:1.42;margin:0}.cap b{display:block;color:var(--ink);font-weight:600;font-size:14.5px}
+.note{background:var(--surface);border-radius:18px;padding:14px 18px;font-size:14px;color:var(--ink2);max-width:76ch;line-height:1.45}
+.note b{color:var(--ink);font-weight:600}
+
+/* ---------- phone ---------- */
+.ph{width:314px;height:682px;border-radius:46px;position:relative;box-shadow:0 0 0 1px rgba(17,18,22,.07),0 30px 60px -40px rgba(30,40,60,.38),0 4px 10px -8px rgba(30,40,60,.12);overflow:hidden;max-width:100%;background:#000}
+.scr{width:393px;height:852px;transform:scale(.8);transform-origin:0 0;position:absolute;left:0;top:0;background:var(--ground);overflow:hidden;font-family:var(--sf);color:var(--ink)}
+.abs{position:absolute}
+.sb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 54px;font-weight:600;font-size:17px;z-index:40;letter-spacing:-.02em}
+.sb svg{width:78px;height:13px}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:41}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;height:5px;margin-left:-69px;border-radius:3px;background:#111;z-index:41}
+.hi.w{background:#fff}
+.nav{position:absolute;left:0;right:0;top:54px;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:20}
+.tt{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.02em;pointer-events:none}
+
+/* ---------- Liquid Glass ----------
+   Clear glass: thin bright rim (top-left brighter), a soft inner bottom glow, light refraction blur, no drop shadow beyond a 1px contact. */
+.lg{position:relative;isolation:isolate;background:rgba(255,255,255,.42);
+ -webkit-backdrop-filter:blur(5px) saturate(1.9) brightness(1.06);backdrop-filter:blur(5px) saturate(1.9) brightness(1.06);
+ box-shadow:inset 0 0 0 .6px rgba(255,255,255,.75),inset 1.2px 1.6px 0 -.4px rgba(255,255,255,.98),inset -1px -1.2px 0 -.4px rgba(255,255,255,.55),inset 0 -10px 14px -12px rgba(255,255,255,.9),inset 0 0 0 1px rgba(0,0,0,.035),0 1px 1.5px rgba(0,0,0,.05),0 6px 16px -10px rgba(20,30,50,.14)}
+.lg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%)}
+.lgd{background:rgba(40,42,48,.28);color:#fff;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.28),inset 1.2px 1.6px 0 -.4px rgba(255,255,255,.55),inset -1px -1.2px 0 -.4px rgba(255,255,255,.2),inset 0 -10px 14px -12px rgba(255,255,255,.35)}
+.lgd::after{background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%)}
+/* tinted glass: color body, bright specular rim, a light caustic band; the edge, not a shadow, separates it */
+.tg{position:relative;isolation:isolate;color:#fff;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.14);
+ background:linear-gradient(180deg,color-mix(in oklab,color-mix(in oklab,var(--t1,#3A3D46) 25%,var(--t2,#16171C)) 92%,transparent),color-mix(in oklab,color-mix(in oklab,var(--t2,#16171C) 80%,#000) 95%,transparent));
+ -webkit-backdrop-filter:blur(8px) saturate(1.8);backdrop-filter:blur(8px) saturate(1.8);
+ box-shadow:inset 0 0 0 .6px rgba(255,255,255,.5),inset 1.4px 2px 0 -.4px rgba(255,255,255,.7),inset -1px -1.6px 0 -.4px rgba(255,255,255,.3),inset 0 -12px 16px -12px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.06),0 8px 18px -12px color-mix(in oklab,var(--t2,#16171C) 55%,transparent)}
+.tg::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90% 100% at 28% -10%,rgba(255,255,255,.26),rgba(255,255,255,0) 42%),radial-gradient(60% 80% at 85% 125%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%)}
+.tg>*{position:relative;z-index:1}
+.gc{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.gc svg{width:20px;height:20px}
+.btn{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.02em;border:0;font-family:var(--sf)}
+.btn svg{width:19px;height:19px}
+.plain{background:none;color:var(--ink);font-weight:500}
+.fill{background:rgba(118,118,128,.12)}
+
+/* ---------- type ---------- */
+.whim{font-family:var(--mona);font-weight:590;font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.why{font-size:15px;line-height:1.38;color:var(--ink2);margin:0;letter-spacing:-.01em}
+.h1{font-family:var(--mona);font-weight:600;font-size:28px;line-height:1.14;letter-spacing:-.022em;margin:0;text-wrap:balance}
+.h2{font-family:var(--mona);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.018em;margin:0;text-wrap:balance}
+.cite{font-size:12px;color:var(--ink2);letter-spacing:0;display:inline-flex;align-items:center;gap:4px}
+.cite svg{width:11px;height:11px}
+
+/* ---------- pieces ---------- */
+.cv{position:absolute;pointer-events:none}
+.dots{display:flex;gap:7px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:4px;background:rgba(60,60,67,.22)}
+.dots i.on{background:var(--ink)}
+.prev{display:flex;gap:10px;justify-content:center}
+.prev .p{display:grid;gap:5px;justify-items:center;font-size:12px;color:var(--ink2);font-weight:500}
+.prev .t{width:44px;height:56px;border-radius:12px;overflow:hidden;position:relative;background:#ddd;box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+.prev .t img{width:100%;height:100%;object-fit:cover;filter:blur(5px) saturate(1.2);transform:scale(1.25)}
+.prev .t canvas{filter:blur(3px)}
+.seglbl{font-size:13px;font-weight:500;color:var(--ink);text-align:center;letter-spacing:-.005em}
+.tabs{position:absolute;left:50%;width:196px;margin-left:-98px;bottom:26px;height:60px;border-radius:30px;display:flex;padding:4px;z-index:30}
+.tab{flex:1;border-radius:26px;display:grid;place-items:center;align-content:center;gap:1px;font-size:10px;font-weight:600;color:rgba(17,18,22,.72)}
+.tab svg{width:24px;height:24px}
+.tab.on{background:rgba(17,18,22,.06);color:var(--ink)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.2);z-index:50}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;border-radius:44px;background:var(--surface);z-index:51;padding:14px 22px 26px;display:flex;flex-direction:column;box-shadow:0 -4px 30px rgba(0,0,0,.08)}
+.sheet.full{left:0;right:0;bottom:0;top:62px;border-radius:40px 40px 0 0;padding-top:10px}
+.grab{width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.22);margin:0 auto 12px}
+.grp{background:var(--surface);border-radius:24px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 18px;font-size:17px;letter-spacing:-.02em;position:relative}
+.li+.li::before{content:"";position:absolute;left:18px;right:0;top:0;height:.5px;background:var(--sep)}
+.li .v{margin-left:auto;color:var(--ink2)}
+.sw{width:51px;height:31px;border-radius:16px;background:#34C759;position:relative;margin-left:auto;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14),0 0 1px rgba(0,0,0,.12)}
+.sw.off{background:rgba(120,120,128,.16)}.sw.off::after{right:auto;left:2px}
+.wall{position:absolute;inset:0;background-size:cover;background-position:center}
+canvas.wallc{position:absolute;inset:0;width:100%;height:100%}
+
+/* hold button: round glass pebble + charge ring, label below */
+.hold{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;color:var(--ink)}
+.hold .peb{position:relative;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(6px) saturate(1.8);backdrop-filter:blur(6px) saturate(1.8);
+ box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset 1.4px 2px 0 -.4px #fff,inset -1px -1.6px 0 -.4px rgba(255,255,255,.6),inset 0 -14px 18px -14px rgba(255,255,255,.95),inset 0 0 0 1px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.05),0 10px 24px -16px rgba(20,30,50,.22)}
+.hold svg.ring{position:absolute;left:-10px;top:-10px;width:108px;height:108px;overflow:visible;pointer-events:none}
+.hold .ring .track{fill:none;stroke:rgba(21,22,26,.22);stroke-width:2.5}
+.hold .ring .prog{fill:none;stroke-width:4;stroke-linecap:round}
+.hold .flood{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+.hold .flood i{position:absolute;inset:0;border-radius:50%;transform:scale(0)}
+.hold .flood i::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(90% 60% at 32% 10%,rgba(255,255,255,.5),transparent 62%)}
+.hold .glyph{position:relative;z-index:2;width:40px;height:40px;display:grid;place-items:center;transition:color .12s}
+.hold .fp{width:40px;height:40px}
+.hold .lab{font-size:16px;font-weight:600;letter-spacing:-.015em}
+.hold .flash{position:absolute;inset:0;border-radius:50%;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.hold canvas.burst{position:absolute;left:50%;top:44px;width:300px;height:300px;margin:-150px 0 0 -150px;pointer-events:none;z-index:4}
+@keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+.hold.idle .ring .track{animation:breathe 3.2s ease-in-out infinite}
+
+/* word swap */
+.swapw{display:inline-block;position:relative;white-space:nowrap}
+.swapw .ch{display:inline-block;will-change:transform,filter,opacity}
+
+/* toast */
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;z-index:60;height:44px;padding:0 18px;border-radius:22px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;white-space:nowrap;letter-spacing:-.01em}
+
+/* widgets */
+.wg{border-radius:22px;overflow:hidden;position:relative;background:#fff;color:var(--ink)}
+.wg.tint{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.35),inset 1px 1.4px 0 -.4px rgba(255,255,255,.6);color:#F3E6CF}
+.wg.clear{background:rgba(255,255,255,.08);-webkit-backdrop-filter:blur(3px) saturate(1.4) brightness(1.05);backdrop-filter:blur(3px) saturate(1.4) brightness(1.05);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.55),inset 1.2px 1.6px 0 -.4px rgba(255,255,255,.85),inset -1px -1.2px 0 -.4px rgba(255,255,255,.35);color:#fff}
+.wlab{font-size:11px;color:rgba(255,255,255,.92);text-align:center;margin-top:6px;font-weight:500;letter-spacing:0;text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 8px rgba(0,0,0,.25)}
+.appi{width:62px;height:62px;border-radius:15px;position:relative;overflow:hidden;display:grid;place-items:center}
+.wallbox{position:relative;border-radius:30px;overflow:hidden;padding:26px;display:grid;gap:22px}
+.wtitle{font-size:13px;font-weight:600;color:#fff;letter-spacing:-.005em;text-shadow:0 0 8px rgba(0,0,0,.15)}
+.notif{border-radius:24px;padding:12px 14px;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;font-size:15px;line-height:1.28;letter-spacing:-.01em;text-align:left}
+.notif .ic{width:38px;height:38px;border-radius:10px;position:relative;overflow:hidden;display:grid;place-items:center}
+.notif b{font-weight:600;display:block}
+.notif .tm{align-self:start;font-size:13px;opacity:.62}
+.lsn{background:rgba(245,245,248,.5);-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8);box-shadow:inset 0 .6px 0 rgba(255,255,255,.65),inset 0 0 0 .6px rgba(255,255,255,.25);color:#111}
+.card{background:#fff;border-radius:28px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 18px 40px -30px rgba(20,30,50,.35)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+table.tok{border-collapse:collapse;background:var(--surface);border-radius:20px;overflow:hidden;font-size:14px;width:100%;max-width:980px}
+table.tok td,table.tok th{padding:11px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--sep)}
+table.tok th{font-weight:600;font-size:13px;color:var(--ink2);border-top:0}
+table.tok td:first-child{font-weight:600;white-space:nowrap}
+table.tok code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#3b3f4a}
+.tw{overflow-x:auto;border-radius:20px}
+.demo{background:var(--surface);border-radius:28px;padding:28px;display:grid;gap:18px;justify-items:center;align-content:start;width:420px;max-width:100%;min-height:300px}
+.demo h3{margin:0;font-size:15px;font-weight:600;justify-self:start}
+.demo p{margin:0;font-size:13.5px;color:var(--ink2);justify-self:start;line-height:1.42}
+.demo p.h1,.demo p.whim{color:var(--ink);font-size:inherit}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;width:100%}
+.ck{background:var(--surface);border-radius:26px;padding:18px 18px 16px;display:grid;gap:4px;align-content:start}
+.ck .stage{position:relative;height:180px}
+.ck h3{margin:6px 0 0;font-size:15px;font-weight:600}
+.ck p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.38}
+.ck .moods{display:flex;gap:4px;margin-top:8px}
+.ck .moods div{position:relative;width:56px;height:56px}
+.pick{outline:2px solid var(--ink);outline-offset:-2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:10px;background:#EAF1FF;color:#1F4FE0;justify-self:start}
+</style>
+<body>

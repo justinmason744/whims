@@ -1,0 +1,610 @@
+<title>Whims Flow, Round 6</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&display=swap">
+<style>
+/* Layout: a light review board. Each moment pairs Mobbin references (left) with our phones (right), phones drawn at true iOS points and scaled. Single light look on purpose: these are light-mode mocks. */
+:root{
+  --board:#F4F5F7; --ground:#F2F3F5; --surface:#FFFFFF; --ink:#111216; --ink2:rgba(60,60,67,.62); --ink3:rgba(60,60,67,.32); --sep:rgba(60,60,67,.14);
+  --mona:"Mona Sans",-apple-system,"Helvetica Neue",sans-serif; --sf:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--board);color:var(--ink);font-family:var(--sf);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+::selection{background:#d9e3ff}
+.wrap{max-width:1360px;margin:0 auto;padding-block:56px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:88px}
+.intro h1{font-family:var(--mona);font-weight:330;font-variation-settings:"wdth" 110;font-size:clamp(40px,6vw,68px);letter-spacing:-.035em;line-height:.98;margin:0;text-wrap:balance}
+.intro p{max-width:64ch;color:var(--ink2);font-size:17px;margin:16px 0 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:28px}
+.rule{background:var(--surface);border-radius:20px;padding:16px 18px;font-size:14.5px;color:var(--ink2)}
+.rule b{display:block;color:var(--ink);font-weight:600;font-size:15px;margin-bottom:2px}
+section.m{display:grid;gap:24px}
+.sh{display:grid;gap:6px;max-width:72ch}
+.sh h2{margin:0;font-family:var(--mona);font-weight:420;font-variation-settings:"wdth" 106;font-size:30px;letter-spacing:-.025em;line-height:1.1}
+.sh p{margin:0;color:var(--ink2);font-size:15.5px}
+#moments{display:grid;gap:88px}
+.card{text-align:left}
+.li>span:not(.v):not(.sw){flex:1}
+.row{display:flex;flex-wrap:wrap;gap:36px 28px;align-items:flex-start}
+.refs{display:flex;flex-wrap:wrap;gap:16px;padding-right:28px;border-right:1px solid var(--sep)}
+@media (max-width:760px){.refs{border-right:0;padding-right:0}}
+.ref{width:150px;display:grid;gap:8px;align-content:start}
+.ref img{width:150px;aspect-ratio:1179/2676;object-fit:cover;border-radius:20px;display:block;box-shadow:0 0 0 1px rgba(17,18,22,.06),0 14px 28px -20px rgba(30,40,60,.5)}
+.ref span{font-size:12.5px;color:var(--ink2);line-height:1.35}.ref b{color:var(--ink);font-weight:600}
+.item{width:314px;max-width:100%;display:grid;gap:12px;align-content:start}
+.cap{font-size:13.5px;color:var(--ink2);line-height:1.4}.cap b{display:block;color:var(--ink);font-weight:600;font-size:14.5px}
+.took{background:var(--surface);border-radius:18px;padding:14px 18px;font-size:14px;color:var(--ink2);max-width:72ch}
+.took b{color:var(--ink);font-weight:600}
+
+/* ---------- phone ---------- */
+.ph{width:314px;height:682px;border-radius:46px;position:relative;box-shadow:0 0 0 1px rgba(17,18,22,.07),0 36px 64px -36px rgba(30,40,60,.45),0 6px 14px -8px rgba(30,40,60,.16);overflow:hidden;max-width:100%}
+.scr{width:393px;height:852px;transform:scale(.8);transform-origin:0 0;position:absolute;left:0;top:0;background:var(--ground);overflow:hidden;font-family:var(--sf);color:var(--ink)}
+.abs{position:absolute}
+.sb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 54px;font-weight:600;font-size:17px;z-index:20;letter-spacing:-.02em}
+.sb svg{width:78px;height:13px}
+.island{position:absolute;top:11px;left:50%;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;z-index:21}
+.hi{position:absolute;bottom:8px;left:50%;width:138px;height:5px;margin-left:-69px;border-radius:3px;background:#111;z-index:21}
+.hi.w{background:#fff}
+.tb{position:absolute;left:0;right:0;top:54px;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;z-index:10}
+.tt{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;letter-spacing:-.02em;pointer-events:none}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(255,255,255,.38) 55%,rgba(255,255,255,.58));-webkit-backdrop-filter:blur(10px) saturate(2) brightness(1.04);backdrop-filter:blur(10px) saturate(2) brightness(1.04);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.55),inset 0 0 10px rgba(255,255,255,.55),inset 0 0 0 .5px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.05),0 12px 30px -10px rgba(20,30,50,.2)}
+.gc{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;flex:none}
+.gc svg{width:20px;height:20px}
+.prom{background:linear-gradient(180deg,#2E3038,#101115);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.08),0 8px 20px -6px rgba(17,18,22,.35)}
+.btn{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;letter-spacing:-.02em;border:0}
+.btn svg{width:19px;height:19px}
+.bar{position:absolute;left:20px;right:20px;display:flex;gap:10px}
+.bar .btn{flex:1}.bar .btn.fit{flex:none;padding:0 22px}
+.tabs{position:absolute;left:50%;width:204px;margin-left:-102px;bottom:24px;height:62px;border-radius:31px;display:flex;padding:4px;z-index:12}
+.tab{flex:1;border-radius:27px;display:grid;place-items:center;align-content:center;gap:2px;font-size:10px;font-weight:600;color:var(--ink)}
+.tab svg{width:25px;height:25px}
+.tab.on{background:rgba(17,18,22,.07)}
+.tab:not(.on){color:rgba(17,18,22,.75)}
+.cv{position:absolute;pointer-events:none}
+.whim{font-family:var(--mona);font-weight:340;font-variation-settings:"wdth" 104;font-size:31px;line-height:1.1;letter-spacing:-.022em;margin:0;text-wrap:balance}
+.why{font-size:17px;line-height:1.35;color:var(--ink2);margin:0;letter-spacing:-.01em}
+.d1{font-family:var(--mona);font-weight:320;font-variation-settings:"wdth" 106;font-size:40px;line-height:1.02;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.d2{font-family:var(--mona);font-weight:360;font-variation-settings:"wdth" 104;font-size:27px;line-height:1.12;letter-spacing:-.022em;margin:0;text-wrap:balance}
+.avs{display:flex}
+.avs i{width:26px;height:26px;border-radius:13px;border:2px solid var(--ground);margin-left:-7px;background-size:cover;background-position:center;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:700;color:#fff}
+.avs i:first-child{margin-left:0}
+.soc{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink2);letter-spacing:-.01em}
+.soc b{color:var(--ink);font-weight:600}
+.grp{background:var(--surface);border-radius:26px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 18px;font-size:17px;letter-spacing:-.02em;position:relative}
+.li+.li::before{content:"";position:absolute;left:18px;right:0;top:0;height:.5px;background:var(--sep)}
+.li .v{margin-left:auto;color:var(--ink2)}
+.li .chev{width:8px;height:13px;color:var(--ink3);margin-left:6px}
+.gh{font-size:13px;color:var(--ink2);padding:0 18px 7px;letter-spacing:-.005em}
+.sw{width:51px;height:31px;border-radius:16px;background:#34C759;position:relative;margin-left:auto;flex:none}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}
+.sw.off{background:rgba(120,120,128,.16)}.sw.off::after{right:auto;left:2px}
+.seg{height:34px;border-radius:17px;background:rgba(118,118,128,.12);display:flex;padding:2px}
+.seg span{flex:1;display:grid;place-items:center;font-size:14px;font-weight:500;border-radius:15px;color:var(--ink);letter-spacing:-.01em}
+.seg span.on{background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.22);z-index:30}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;border-radius:44px;background:var(--surface);z-index:31;padding:16px 20px 24px;display:flex;flex-direction:column;box-shadow:0 -6px 40px rgba(0,0,0,.12)}
+.sheet.full{left:0;right:0;bottom:0;top:62px;border-radius:44px 44px 0 0;padding-top:12px}
+.grab{width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.25);margin:0 auto 10px}
+.post{display:grid;gap:10px}
+.post .who{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:-.01em}
+.post .who i{width:32px;height:32px;border-radius:16px;background-size:cover;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.post .who b{font-weight:600}.post .who span{color:var(--ink2)}
+.post .ph4{width:100%;aspect-ratio:4/5;border-radius:24px;overflow:hidden;position:relative;background:#fff}
+.post .ph4 img{width:100%;height:100%;object-fit:cover;display:block}
+.post p{margin:0;font-size:17px;line-height:1.35;letter-spacing:-.015em}
+.acts{display:flex;gap:8px}
+.acts span{height:36px;border-radius:18px;padding:0 14px;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:500;letter-spacing:-.01em}
+.acts svg{width:17px;height:17px}
+.auto{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:22px}
+.auto p{font-family:var(--mona);font-weight:360;font-variation-settings:"wdth" 104;font-size:25px;line-height:1.12;letter-spacing:-.02em;position:relative}
+.wall{position:absolute;inset:0;background-size:cover;background-position:center}
+.notif{border-radius:24px;padding:12px 14px;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;font-size:15px;line-height:1.28;letter-spacing:-.01em;text-align:left}
+.notif .ic{width:38px;height:38px;border-radius:10px;background:#fff;position:relative;overflow:hidden;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.notif b{font-weight:600;display:block}
+.notif .tm{align-self:start;font-size:13px;opacity:.6}
+.lsg{background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 .5px 0 rgba(255,255,255,.5),inset 0 0 0 .5px rgba(255,255,255,.18);color:#fff}
+.lsd{background:rgba(250,250,252,.72);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:inset 0 .5px 0 rgba(255,255,255,.8);color:var(--ink)}
+.wdg{border-radius:24px;overflow:hidden;position:relative}
+.appi{width:62px;height:62px;border-radius:15px;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 .5px 0 rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
+.cal .dw{font-size:13px;color:var(--ink2);font-weight:500;padding-bottom:6px}
+.cal .d{height:46px;position:relative;font-size:15px;color:var(--ink3);display:grid;place-items:center;letter-spacing:-.01em}
+.cal .d.t{color:var(--ink);font-weight:700}
+.card{background:#fff;border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 24px 48px -28px rgba(20,30,50,.4)}
+.card .pic{position:relative;margin:12px 12px 0;border-radius:20px;overflow:hidden;flex:1;min-height:0}
+.card .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card .body{padding:14px 18px 16px;display:grid;gap:10px}
+.card .line{font-family:var(--mona);font-weight:360;font-variation-settings:"wdth" 104;font-size:21px;line-height:1.14;letter-spacing:-.02em;margin:0}
+.card .foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--ink2);letter-spacing:0}
+.card .foot b{color:var(--ink);font-weight:600}
+.dest{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--ink2);font-weight:500}
+.dest i{width:56px;height:56px;border-radius:28px;display:grid;place-items:center;font-style:normal}
+.dest svg{width:22px;height:22px}
+.fmts{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end}
+.states{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--surface);border-radius:20px;overflow:hidden}
+.states td,.states th{padding:12px 18px;text-align:left;vertical-align:top;border-top:1px solid var(--sep)}
+.states th{font-weight:600;border-top:0;font-size:13px;color:var(--ink2)}
+.states td:first-child{font-weight:600;white-space:nowrap}
+.tw{overflow-x:auto;border-radius:20px}
+.crit{background:var(--surface);border-radius:20px;padding:18px 22px;display:grid;gap:8px;max-width:80ch}
+.crit h3{margin:0;font-size:17px;font-weight:600}
+.crit ul{margin:0;padding-left:20px;display:grid;gap:6px;color:#2b2f38}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.kb{position:absolute;left:0;right:0;bottom:0;height:336px;background:rgba(214,216,222,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:28px 28px 0 0;padding:10px 4px 0;z-index:35;display:grid;gap:11px;align-content:start;box-shadow:inset 0 .5px 0 rgba(255,255,255,.7)}
+.kb .kr{display:flex;gap:6px;justify-content:center}
+.kb .k{height:44px;flex:0 0 33px;border-radius:9px;background:#fff;display:grid;place-items:center;font-size:22px;font-weight:400;color:#111;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kb .k.f{background:rgba(255,255,255,.45);font-size:16px}
+.blur{position:absolute;inset:0;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);background:rgba(242,243,245,.45);z-index:30}
+.menu{position:absolute;border-radius:24px;z-index:32;overflow:hidden;background:rgba(250,250,252,.82);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:inset 0 .5px 0 #fff,0 20px 50px -10px rgba(0,0,0,.25)}
+.menu .mi{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 18px;font-size:17px;letter-spacing:-.02em;position:relative}
+.menu .mi+.mi::before{content:"";position:absolute;left:0;right:0;top:0;height:.5px;background:var(--sep)}
+.menu svg{width:20px;height:20px}
+.icn{width:62px;height:62px;border-radius:15px;display:grid;place-items:center;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.icn svg{width:32px;height:32px}
+</style>
+<div class="wrap">
+<header class="intro">
+  <h1>Whims, the flow</h1>
+  <p>Round 6. Every screen in the new loop: do it, post it, the character reacts, one card for the person and for stories, then friends' posts for today until the list ends. Each moment sits next to the Mobbin screens it borrows from.</p>
+  <div class="rules">
+    <div class="rule"><b>Centered for moments, left for lists</b>Today, the reaction, Show them and Welcome are single moments, so they center. Anything you read down or fill in (posts, friends, settings, sheets) aligns left on a 20 pt margin.</div>
+    <div class="rule"><b>Two typefaces, two jobs</b>Mona Sans Light only for the whim and the few big words. Everything you tap or scan is San Francisco, so it feels like it shipped with the iPhone.</div>
+    <div class="rule"><b>Glass sits on top</b>Liquid Glass only on controls that float over content: toolbar buttons, the tab bar, bottom actions, Lock Screen pieces. Content itself stays flat and white.</div>
+    <div class="rule"><b>One dark button per screen</b>The ink capsule marks the one thing to do. Everything else is a glass or plain button.</div>
+  </div>
+</header>
+<div id="moments"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAL={
+  reach:{ramp:['#1F4FE0','#4F86FF','#9DBBFF','#D8E4FF','#F6F9FF'],ang:.6,light:1},
+  say:{ramp:['#D62E5C','#FF5C7A','#FF9EA6','#FFD3CF','#FFF5F2'],ang:1.5,light:.9},
+  stranger:{ramp:['#E2235A','#FF5B2E','#FF9F1C','#FFD45C','#FFF6D6'],ang:-1.1,light:.9},
+  share:{ramp:['#7A3FD6','#A574FF','#D2B8FF','#EDE3FF','#FBF8FF'],ang:.3,light:1},
+  wander:{ramp:['#E8590C','#FF9433','#FFC94D','#FFE8A3','#FFFBEA'],ang:2.0,light:1}
+};
+/* ---------- OKLab helpers ---------- */
+function hex2lin(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)})}
+function toLab(h){const [r,g,b]=hex2lin(h);let l=.4122214708*r+.5363325363*g+.0514459929*b,m=.2119034982*r+.6806995451*g+.1073969566*b,s=.0883024619*r+.2817188376*g+.6299787005*b;l=Math.cbrt(l);m=Math.cbrt(m);s=Math.cbrt(s);return [.2104542553*l+.7936177850*m-.0040720468*s,1.9779984951*l-2.4285922050*m+.4505937099*s,.0259040371*l+.7827717662*m-.8086757660*s]}
+function rampAt(labs,t){t=Math.max(0,Math.min(.9999,t))*(labs.length-1);const i=Math.floor(t),f=t-i;return labs[i].map((v,k)=>v+(labs[i+1][k]-v)*f)}
+const GRID={};
+for(const k in PAL){const p=PAL[k],labs=p.ramp.map(toLab),g=[];const dx=Math.cos(p.ang),dy=Math.sin(p.ang);
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++){const u=x/3-.5,v=y/3-.5;let t=.5+(u*dx+v*dy)*1.05+.16*Math.sin(x*1.7+y*2.3+p.ang*3);
+    // a light ribbon crossing the patch
+    const rib=Math.exp(-Math.pow((u*dy-v*dx)-.08,2)/.05);t=t*(1-.55*rib)+.98*.55*rib;g.push(...rampAt(labs,t))}
+  GRID[k]=new Float32Array(g)}
+/* ---------- WebGL mesh renderer (bicubic Bezier patch, OKLab, warp, light, grain) ---------- */
+const glc=document.createElement('canvas');glc.width=1400;glc.height=1400;
+const gl=glc.getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
+let prog,uni={};
+if(gl){
+const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
+const fs=`precision highp float;varying vec2 uv;uniform vec3 C[16];uniform float t,seed,light,warp;uniform vec2 res;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec3 lin(vec3 c){float L=c.x,a=c.y,b=c.z;float l=L+.3963377774*a+.2158037573*b,m=L-.1055613458*a-.0638541728*b,s=L-.0894841775*a-1.2914855480*b;l=l*l*l;m=m*m*m;s=s*s*s;
+ return vec3(4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.7076147010*s);}
+vec3 srgb(vec3 c){c=clamp(c,0.,1.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
+vec4 bern(float u){float v=1.-u;return vec4(v*v*v,3.*u*v*v,3.*u*u*v,u*u*u);}
+void main(){vec2 q=vec2(uv.x,1.-uv.y);
+ vec2 w=q+warp*.07*vec2(sin(q.y*2.4+t*.45+seed)+.5*sin(q.x*4.3-t*.62+seed*2.1),cos(q.x*2.2-t*.38+seed*1.3)+.5*cos(q.y*3.9+t*.55+seed));
+ w=clamp(w,0.,1.);vec4 bu=bern(w.x),bv=bern(w.y);vec3 c=vec3(0.);
+ for(int j=0;j<4;j++){for(int i=0;i<4;i++){float wt=bu[i]*bv[j];c+=C[j*4+i]*wt;}}
+ float band=exp(-pow((dot(w-vec2(.5),normalize(vec2(.82,-.57)))-.32*sin(t*.28+seed))/.13,2.));c.x+=light*.07*band;
+ vec3 col=srgb(lin(c));col+=(h(gl_FragCoord.xy+fract(t*7.)*91.)-.5)*.055;gl_FragColor=vec4(col,1.);}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+['C','t','seed','light','warp','res'].forEach(n=>uni[n]=gl.getUniformLocation(prog,n));
+}
+function mesh(pal,w,h,t,opt){opt=opt||{};w=Math.min(1400,Math.round(w));h=Math.min(1400,Math.round(h));
+  if(!gl)return null;gl.viewport(0,0,w,h);gl.uniform3fv(uni.C,GRID[pal]);gl.uniform1f(uni.t,t);gl.uniform1f(uni.seed,opt.seed||1);
+  gl.uniform1f(uni.light,opt.light==null?PAL[pal].light:opt.light);gl.uniform1f(uni.warp,opt.warp==null?1:opt.warp);gl.uniform2f(uni.res,w,h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  return {src:glc,sx:0,sy:glc.height-h,w,h}}
+function paintMesh(ctx,pal,x,y,w,h,t,opt){const d=devicePixelRatio>1?1.5:1;const m=mesh(pal,w*d,h*d,t,opt);if(!m){ctx.fillStyle=PAL[pal].ramp[2];ctx.fillRect(x,y,w,h);return}ctx.drawImage(m.src,m.sx,m.sy,m.w,m.h,x,y,w,h)}
+
+
+
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const INK='#16171C';
+function smooth(c,pts,closed){c.beginPath();const n=pts.length;const P=i=>pts[(i+n)%n];
+  if(closed){c.moveTo((P(0)[0]+P(1)[0])/2,(P(0)[1]+P(1)[1])/2);for(let i=1;i<=n;i++){const a=P(i),b=P(i+1);c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}c.closePath()}
+  else{c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<n-1;i++)c.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);c.lineTo(pts[n-1][0],pts[n-1][1])}}
+/* marker: even width, round caps, gentle wobble, second faint pass slightly off for ink build-up, overshoot on closed shapes */
+function mk(c,pts,r,w,closed,col){col=col||INK;const j=pts.map(p=>[p[0]+(r()-.5)*w*.45,p[1]+(r()-.5)*w*.45]);
+  if(closed){const a=j[0],b=j[1];j.push([a[0]+(b[0]-a[0])*.15+(r()-.5)*w*.6,a[1]+(b[1]-a[1])*.15+(r()-.5)*w*.6]);j.push([a[0]+(b[0]-a[0])*.55+w*.35,a[1]+(b[1]-a[1])*.55+w*.5])}
+  c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.lineWidth=w;smooth(c,j,false);c.stroke();
+  c.globalAlpha=.35;c.lineWidth=w*.9;smooth(c,j.map(p=>[p[0]+w*.12,p[1]+w*.08]),false);c.stroke();c.globalAlpha=1}
+function line(c,a,r,w,col){mk(c,a,r,w,false,col)}
+function curve(c,x1,y1,cx,cy,x2,y2,r,w,col){mk(c,[[x1,y1],[(x1+cx)/2,(y1+cy)/2],[cx,cy],[(cx+x2)/2,(cy+y2)/2],[x2,y2]],r,w,false,col)}
+function dot(c,x,y,z,r,col){c.beginPath();c.ellipse(x,y,z*(.85+r()*.2),z*(1.05+r()*.25),(r()-.5)*.6,0,7);c.fillStyle=col||INK;c.fill()}
+function blush(c,x,y,z){c.fillStyle='rgba(255,100,112,.26)';c.beginPath();c.ellipse(x,y,z,z*.55,0,0,7);c.fill()}
+function bbox(p){let a=1e9,b=1e9,C=-1e9,d=-1e9;p.forEach(q=>{a=Math.min(a,q[0]);b=Math.min(b,q[1]);C=Math.max(C,q[0]);d=Math.max(d,q[1])});return [a,b,C-a,d-b]}
+function squircle(x,y,w,h,n){const p=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);p.push([x+w/2+w/2*Math.sign(ca)*Math.pow(Math.abs(ca),2/n),y+h/2+h/2*Math.sign(sa)*Math.pow(Math.abs(sa),2/n)])}return p}
+function poly(c,p){c.beginPath();c.moveTo(p[0][0],p[0][1]);p.forEach(q=>c.lineTo(q[0],q[1]));c.closePath()}
+/* splotch: the body, pushed out and pulled in by low-frequency lumps, shifted off-register */
+function splotch(pts,cx,cy,s,seed){const R=rng(seed);const ph=[R()*6,R()*6,R()*6];
+  return pts.map((p,i)=>{const dx=p[0]-cx,dy=p[1]-cy,a=Math.atan2(dy,dx);const k=.95+.06*Math.sin(a*2+ph[0])+.04*Math.sin(a*3+ph[1])+.025*Math.sin(a*5+ph[2]);
+    return [cx+dx*k+s*.075,cy+dy*k+s*.08]})}
+function paint(c,pts,pal,t,seed,s){c.save();smooth(c,pts,true);c.clip();const [x,y,w,h]=bbox(pts);paintMesh(c,pal,x-4,y-4,w+8,h+8,t,{seed});c.restore()}
+
+/* ---- bodies: dense outline points ---- */
+function body(k,cx,cy,s){const p=[];
+ if(k==='reach'){for(let i=0;i<30;i++){const a=i/30*Math.PI*2;if(a>2.0&&a<2.5){if(i===Math.round(2.25/(Math.PI*2)*30))p.push([cx-s*.46,cy+s*.46]);continue}p.push([cx+Math.cos(a)*s*.47,cy-s*.04+Math.sin(a)*s*.36])}}
+ if(k==='say'){for(let i=0;i<34;i++){const a=i/34*Math.PI*2;const x=16*Math.pow(Math.sin(a),3),y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));p.push([cx+x*s*.029*(1+.04*Math.sin(a*3)),cy+y*s*.029+s*.05])}}
+ if(k==='stranger'){const tilt=-.15;for(let i=0;i<36;i++){const a=i/36*Math.PI*2;const rr=s*(.27+.25*Math.pow(Math.abs(Math.cos(2*a)),2.2));p.push([cx+Math.cos(a+tilt)*rr,cy+Math.sin(a+tilt)*rr])}}
+ if(k==='share'){ // a slice: crust arc across the top, tip at the bottom
+   const L=[cx-s*.44,cy-s*.22],R=[cx+s*.44,cy-s*.22],T=[cx+s*.02,cy+s*.5];
+   for(let i=0;i<=10;i++){const u=i/10;p.push([L[0]+(R[0]-L[0])*u,L[1]-Math.sin(u*Math.PI)*s*.2])}
+   for(let i=1;i<8;i++){const u=i/8;p.push([R[0]+(T[0]-R[0])*u+Math.sin(u*Math.PI)*s*.03,R[1]+(T[1]-R[1])*u])}
+   p.push(T);for(let i=1;i<8;i++){const u=i/8;p.push([T[0]+(L[0]-T[0])*u-Math.sin(u*Math.PI)*s*.03,T[1]+(L[1]-T[1])*u])}}
+ if(k==='wander'){for(let i=0;i<24;i++){const a=i/24*Math.PI*2;const rr=s*.35*(1+.035*Math.sin(a*3+1)+.02*Math.sin(a*5));p.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}}
+ return p}
+/* arms: start just inside the edge, end in a small mitten. pose = list of [startAngle, bend, length, endAngle] */
+function arm(c,x,y,ang,len,bend,r,w,col,s){const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;const mx=(x+ex)/2+Math.cos(ang+Math.PI/2)*bend,my=(y+ey)/2+Math.sin(ang+Math.PI/2)*bend;
+  curve(c,x,y,mx,my,ex,ey,r,w,col);const hr=s*.042;const hx=ex+Math.cos(ang)*hr*.75,hy=ey+Math.sin(ang)*hr*.75;
+  // a small round mitten, filled so it reads as a hand, not a loop
+  c.beginPath();c.ellipse(hx,hy,hr*1.05,hr*.9,ang,0,7);c.fillStyle='#fff';c.fill();
+  const hp=[];for(let i=0;i<8;i++){const a=i/8*Math.PI*2;hp.push([hx+Math.cos(a+ang)*hr*1.05,hy+Math.sin(a+ang)*hr*.9])}mk(c,hp,r,w*.85,true,col)}
+const POSE={ // per kind, per mood: arms as [anchor x,y (×s), angle, length(×s), bend(×s)]
+ reach:[[[.42,.05,-1.0,.26,.06]],[[.42,.02,-1.25,.3,-.05],[-.4,.1,2.6,.14,.03]],[[.42,0,-1.5,.32,.04],[-.42,0,-1.7,.28,-.05]]],
+ say:[[[.18,.2,-2.4,.18,.05],[-.18,.2,-.7,.18,-.05]],[[.36,.05,-.6,.2,.05],[-.36,.05,-2.5,.2,-.05]],[[.42,-.05,-1.2,.25,.05],[-.42,-.05,-1.9,.25,-.05]]],
+ stranger:[[[.36,.1,.2,.18,-.05],[-.36,.12,2.9,.16,.06]],[[.4,-.05,-.4,.24,.07],[-.4,-.02,-2.8,.24,-.07]],[[.38,-.12,-1.1,.3,.06],[-.38,-.12,-2.0,.3,-.06]]],
+ share:[[[.25,.05,.5,.18,-.04],[-.25,.05,2.6,.18,.05]],[[.27,0,-.1,.24,-.05],[-.27,0,3.2,.24,.05]],[[.3,-.02,-.6,.26,.06],[-.3,-.02,-2.5,.26,-.06]]],
+ wander:[[[.33,.1,.6,.16,-.04]],[[-.2,-.22,-2.0,.12,-.08],[.34,.08,.3,.18,-.04]],[[.34,-.05,-1.1,.27,.05],[-.34,-.05,-2.0,.27,-.05]]]
+};
+function face(c,k,cx,cy,s,r,w,mood,blink,col){const fw=w*.9;const ez=s*.03;
+ const F={reach:[.02,-.06,.11],say:[0,.03,.12],stranger:[0,-.03,.085],share:[.01,.03,.09],wander:[0,-.02,.09]}[k];
+ let fx=cx+F[0]*s,fy=cy+F[1]*s;const sp=F[2]*s;if(k==='wander'&&mood===0)fx+=s*.05;
+ if(blink){line(c,[[fx-sp-ez,fy],[fx-sp+ez,fy]],r,fw,col);line(c,[[fx+sp-ez,fy],[fx+sp+ez,fy]],r,fw,col)}
+ else{dot(c,fx-sp,fy,ez,r,col);dot(c,fx+sp,fy,ez,r,col)}
+ const mw=s*(.045+.012*mood),md=s*(.022+.012*mood),my=fy+s*.085;
+ curve(c,fx-mw,my,fx,my+md,fx+mw,my,r,fw,col);
+ if(k==='say'||k==='share'||mood===2){blush(c,fx-sp-s*.07,my-s*.005,s*.035);blush(c,fx+sp+s*.07,my-s*.005,s*.035)}
+}
+function extras(c,k,cx,cy,s,r,w,t,col){
+ if(k==='share'){const L=[cx-s*.44,cy-s*.22];const pts=[];for(let i=0;i<=10;i++){const u=i/10;pts.push([L[0]+s*.88*u,L[1]-Math.sin(u*Math.PI)*s*.2+s*.1+Math.sin(u*18)*s*.012])}line(c,pts.slice(1,-1),r,w*.85,col)}
+ if(k==='wander'){const rot=reduce?0:t*.12;for(let i=0;i<10;i++){const a=i/10*Math.PI*2+rot,r1=s*.45,r2=s*(.55+(i%2)*.06);line(c,[[cx+Math.cos(a)*r1,cy+Math.sin(a)*r1],[cx+Math.cos(a)*(r1+r2)/2+(r()-.5)*s*.01,cy+Math.sin(a)*(r1+r2)/2],[cx+Math.cos(a)*r2,cy+Math.sin(a)*r2]],r,w,col)}}
+ if(k==='stranger'){[[.6,-.52,.05],[-.56,.46,.04]].forEach(q=>{const x=cx+q[0]*s,y=cy+q[1]*s,z=q[2]*s;line(c,[[x-z,y],[x+z,y]],r,w*.8,col);line(c,[[x,y-z],[x,y+z]],r,w*.8,col)})}
+}
+/* fill: 'mesh' (splotch under, off-register) | 'none'. col: line color */
+function drawChar(c,k,cx,cy,s,t,r,o){o=o||{};const mood=o.mood==null?1:o.mood;const w=Math.max(1.4,s*(o.w||.025));const col=o.col||INK;
+ const bob=reduce?0:Math.sin(t*1.7+cx*.01)*s*.012;cy+=bob;
+ const B=body(k,cx,cy,s);
+ if(o.fill!=='none')paint(c,splotch(B,cx,cy,s,k.length*13+7),k,t,k.length,s);
+ const swing=reduce?0:Math.sin(t*(k==='stranger'?4:2.2))*.12;
+ (POSE[k][mood]||[]).forEach((a,i)=>arm(c,cx+a[0]*s,cy+a[1]*s,a[2]+(i===0?swing:-swing*.5),a[3]*s,a[4]*s,r,w,col,s));
+ const step=Math.max(1,Math.round(B.length/16));mk(c,B.filter((_,i)=>i%step===0||k==='share'),r,w,true,col);
+ extras(c,k,cx,cy,s,r,w,t,col);
+ const blink=!reduce&&((t+s*.11)%4.4)<.13;face(c,k,cx,cy,s,r,w,mood,blink,o.faceCol||col)}
+
+
+const S=(p,extra)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra||''}>${p}</svg>`;
+const IC={
+ x:S('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+ swap:S('<path d="M5 9h13l-3.5-3.5"/><path d="M19 15H6l3.5 3.5"/>'),
+ pin:S('<rect x="7" y="2.8" width="10" height="18.4" rx="2.8"/><path d="M10 6.2h4"/><rect x="9.3" y="12" width="5.4" height="4.6" rx="1"/><path d="M10.6 12v-1.2a1.4 1.4 0 0 1 2.8 0V12"/>'),
+ heart:S('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
+ reply:S('<path d="M9.5 7.5L5 12l4.5 4.5"/><path d="M5.5 12H14a5 5 0 0 1 5 5v1"/>'),
+ camera:S('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/>'),
+ share:S('<path d="M12 3.5v11"/><path d="M8.2 7.2L12 3.5l3.8 3.7"/><path d="M7.5 10.5H6.5A1.5 1.5 0 0 0 5 12v6.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1"/>'),
+ save:S('<path d="M12 4v11"/><path d="M7.8 10.8L12 15l4.2-4.2"/><path d="M5 19.5h14"/>'),
+ more:S('<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>'),
+ qr:S('<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 19.5h1M19.5 14v1"/>'),
+ back:S('<path d="M14.5 5.5L8 12l6.5 6.5"/>'),
+ gear:S('<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6"/>'),
+ today:S('<path d="M12 3.5c.7 4.6 2.5 6.6 7.5 7.5-5 .9-6.8 2.9-7.5 7.5-.7-4.6-2.5-6.6-7.5-7.5 5-.9 6.8-2.9 7.5-7.5z"/>'),
+ you:S('<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="10.2" r="3.1"/><path d="M6.6 18.2c1.3-2 3.1-2.9 5.4-2.9s4.1.9 5.4 2.9"/>'),
+ people:S('<circle cx="9" cy="9" r="3"/><path d="M3.8 18.5c.8-2.6 2.7-3.9 5.2-3.9s4.4 1.3 5.2 3.9"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.8 14.7c2.2 0 3.7 1.1 4.4 3.4"/>'),
+ plus:S('<path d="M12 5v14M5 12h14"/>'),
+ contacts:S('<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M8.2 16.5c.8-1.7 2.1-2.5 3.8-2.5s3 .8 3.8 2.5"/>'),
+ chev:'<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>',
+ apple:'<svg viewBox="0 0 14 17" fill="currentColor" style="width:15px;height:18px"><path d="M11.6 9c0-2 1.6-2.9 1.7-3-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7C3.4 4.4 2 5.2 1.3 6.5c-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.2 2.6 2.1 1-.1 1.4-.7 2.7-.7s1.6.7 2.7.6c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3 0 0-2.3-.9-2.3-3.7zM9.6 3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg>',
+ flash:S('<path d="M9 3h6l-1 5h3l-7 13 1.5-9H8z"/>')
+};
+const STAT=(c)=>`<div class="sb" style="color:${c||'#111'}"><span>9:41</span><svg viewBox="0 0 78 13" aria-hidden="true"><rect x="0" y="8" width="3.2" height="5" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3.2" height="7.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="15" y=".5" width="3.2" height="12.5" rx="1" fill="currentColor"/><path d="M31 4.2a8.6 8.6 0 0 1 11.6 0M33.3 6.8a5.3 5.3 0 0 1 7 0M35.6 9.4a2 2 0 0 1 2.4 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="50" y=".8" width="24" height="11.4" rx="3.6" fill="none" stroke="currentColor" opacity=".4"/><rect x="52" y="2.8" width="19" height="7.4" rx="2" fill="currentColor"/><path d="M75.8 4.6v3.8" stroke="currentColor" opacity=".4" stroke-width="1.4" stroke-linecap="round"/></svg></div><div class="island"></div>`;
+const LSTAT=`<div class="sb" style="color:#fff"><span></span><svg viewBox="0 0 78 13" aria-hidden="true"><rect x="0" y="8" width="3.2" height="5" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3.2" height="7.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3.2" height="10" rx="1" fill="currentColor"/><rect x="15" y=".5" width="3.2" height="12.5" rx="1" fill="currentColor"/><path d="M31 4.2a8.6 8.6 0 0 1 11.6 0M33.3 6.8a5.3 5.3 0 0 1 7 0M35.6 9.4a2 2 0 0 1 2.4 0" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="50" y=".8" width="24" height="11.4" rx="3.6" fill="none" stroke="currentColor" opacity=".5"/><rect x="52" y="2.8" width="19" height="7.4" rx="2" fill="currentColor"/></svg></div><div class="island"></div>`;
+const HI=(w)=>`<div class="hi${w?' w':''}"></div>`;
+const TABS=(on)=>`<div class="tabs glass"><div class="tab${on==='Today'?' on':''}">${IC.today}<span>Today</span></div><div class="tab${on==='You'?' on':''}">${IC.you}<span>You</span></div></div>`;
+const EDGE=`<div class="abs" style="left:0;right:0;top:0;height:120px;background:linear-gradient(var(--ground) 62%,rgba(242,243,245,0));z-index:9"></div>`;
+const EDGEB=`<div class="abs" style="left:0;right:0;bottom:0;height:150px;background:linear-gradient(rgba(242,243,245,0),var(--ground) 70%);z-index:9"></div>`;
+const ch=(k,mood,s,w,h,style,extra)=>`<canvas class="cv" data-k="${k}" data-mood="${mood}" data-s="${s}" ${extra||''} style="width:${w}px;height:${h}px;${style||''}"></canvas>`;
+const phone=(inner,bg)=>`<div class="ph"><div class="scr"${bg?` style="background:${bg}"`:''}>${inner}</div></div>`;
+const item=(html,b,cap)=>`<div class="item">${html}<p class="cap"><b>${b}</b>${cap}</p></div>`;
+const ref=(f,app,note,url)=>`<div class="ref"><img src="${f}.webp" alt="${app} screen on Mobbin" loading="lazy"><span><b><a href="${url}" style="color:inherit;text-decoration:none">${app}.</a></b> ${note}</span></div>`;
+const AV={M:'#4F86FF',J:'#FF5C7A',S:'#A574FF',A:'#1F4FE0',P:'#E8590C'};
+const avs=`<div class="avs"><i style="background:${AV.M}">M</i><i style="background:${AV.J}">J</i><i style="background:${AV.S}">S</i></div>`;
+const WHIM="Compliment someone's pet.", WHY="The easiest opener there is.";
+const YOURLINE="A puppy named Bean outside the laundromat. Ten out of ten.";
+const MOB=id=>`https://mobbin.com/screens/${id}`;
+
+/* ---------- screens ---------- */
+const today=(whim,why,swapLabel,o)=>{o=o||{};return phone(`${STAT()}
+<div class="tb"><span style="width:44px"></span><span class="tt">Sunday, December 20</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;right:20px;top:116px;bottom:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+ <div style="position:relative;width:300px;height:240px;flex:none">${ch('stranger',0,172,300,240,'left:0;top:0')}</div>
+ <p class="whim" style="max-width:330px;margin-top:4px;font-size:34px">${whim}</p>
+ <p class="why" style="margin-top:12px">${why}</p>
+ <div class="soc" style="margin-top:22px">${o.social||`${avs}<span><b>Maya</b> and 2 friends posted</span>`}</div>
+</div>
+<div class="abs" style="left:20px;right:20px;bottom:180px;text-align:center">${o.pinned?`<span class="btn glass" style="display:inline-flex;height:36px;padding:0 6px 0 14px;font-size:15px;font-weight:500;gap:6px">${IC.pin.replace('<svg','<svg style="width:16px;height:16px"')}On your Lock Screen<span style="margin-left:4px;height:28px;border-radius:14px;padding:0 10px;display:grid;place-items:center;background:rgba(118,118,128,.14);font-weight:600">Stop</span></span>`:`<span style="display:inline-flex;align-items:center;gap:6px;height:44px;font-size:15px;font-weight:500;color:var(--ink2);letter-spacing:-.01em">${IC.pin.replace('<svg','<svg style="width:16px;height:16px"')}Keep it on my Lock Screen</span>`}</div>
+<div class="bar" style="bottom:110px"><span class="btn fit glass">${IC.swap}${swapLabel}</span><span class="btn prom">Post it</span></div>
+${TABS('Today')}${HI()}${o.over||''}`)};
+const yourPost=`<div class="grp" style="display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px">
+ <img src="p237.jpg" alt="Your photo of a black puppy" style="width:56px;height:70px;object-fit:cover;border-radius:14px;flex:none">
+ <div style="min-width:0;flex:1"><div style="font-size:13px;color:var(--ink2);letter-spacing:-.005em">Your post</div><div style="font-size:15px;line-height:1.3;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${YOURLINE}</div></div>
+ <span class="btn" style="height:34px;padding:0 14px;font-size:15px;flex:none;background:rgba(118,118,128,.12)">Show</span></div>`;
+const fpost=(init,name,time,media,line)=>`<div class="post"><div class="who"><i style="background:${AV[init]}">${init}</i><b>${name}</b><span>${time}</span></div><div class="ph4">${media}</div>${line?`<p>${line}</p>`:''}<div class="acts"><span style="background:rgba(118,118,128,.12)">${IC.heart}Nice</span><span style="background:rgba(118,118,128,.12)">${IC.reply}Reply</span></div></div>`;
+const autoCard=(k,line,s)=>`<div class="auto">${ch(k,2,s||150,353,300,'left:0;top:6px')}<p style="margin:0">${line}</p></div>`;
+
+const posted=phone(`${STAT()}
+<div class="tb"><span style="width:44px"></span><span class="tt">Sunday, December 20</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;right:20px;top:106px;display:grid;gap:14px">
+ <div style="position:relative;height:128px">${ch('stranger',2,96,353,128,'left:0;top:0')}</div>
+ ${yourPost}
+ <div style="font-size:22px;font-weight:700;letter-spacing:-.025em;margin-top:14px">Friends today</div>
+ ${fpost('M','Maya','2h ago','<img src="p1025.jpg" alt="Maya\'s photo of a pug wrapped in a blanket">','Asked if I could say hi to her pug. His name is Waffles.')}
+</div>${EDGEB}${TABS('Today')}${HI()}`);
+const friendsEnd=phone(`${STAT()}
+<div class="abs" style="left:20px;right:20px;top:-120px;display:grid;gap:10px">
+ ${fpost('J','Jordan','1h ago','<img src="p837.jpg" alt="Jordan\'s photo of a bulldog">','The bulldog at the bus stop. His owner looked so proud.')}
+</div>
+<div class="abs" style="left:20px;right:20px;top:490px;display:flex;flex-direction:column;align-items:center;text-align:center">
+ <div style="position:relative;width:140px;height:104px">${ch('stranger',1,78,140,104,'left:0;top:0')}</div>
+ <p class="why" style="margin-top:8px;color:var(--ink);font-weight:600">That's everyone for today.</p>
+ <p class="why" style="margin-top:2px;font-size:15px">Tomorrow's whim is ready at 8.</p>
+</div>
+<div class="abs" style="left:0;right:0;top:0;height:178px;z-index:9;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent);background:rgba(242,243,245,.94)"></div>
+<div class="tb"><span style="width:44px"></span><span class="tt">Sunday, December 20</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;top:108px;z-index:10;font-size:17px;font-weight:600;letter-spacing:-.02em">Friends today</div>
+${TABS('Today')}${HI()}`);
+const coldStart=phone(`${STAT()}
+<div class="tb"><span style="width:44px"></span><span class="tt">Sunday, December 20</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;right:20px;top:112px;display:grid;gap:14px">
+ ${yourPost}
+ <div style="margin-top:14px"><div style="font-size:22px;font-weight:700;letter-spacing:-.025em">Friends today</div><p class="why" style="margin-top:4px;font-size:15px">4,212 people posted today. Add a few friends to see theirs.</p></div>
+ <span class="btn prom">${IC.share}Invite friends</span>
+ <span class="btn" style="height:40px;margin-top:-6px;font-weight:500;color:var(--ink)">Find from contacts</span>
+ <div style="font-size:15px;font-weight:600;margin-top:10px;letter-spacing:-.01em">From around Whims</div>
+ ${fpost('P','Priya','1h ago','<img src="p1062.jpg" alt="A pug under a blanket in bed">','My neighbor\'s pug, Noodle. I told her he looked like a cozy little loaf.')}
+</div>${EDGEB}${TABS('Today')}${HI()}`);
+const KB=`<div class="kb">${['qwertyuiop','asdfghjkl'].map(r=>`<div class="kr">${[...r].map(l=>`<span class="k">${l}</span>`).join('')}</div>`).join('')}<div class="kr"><span class="k f" style="flex-basis:44px">${S('<path d="M12 5l7 7h-4v7H9v-7H5z"/>','style="width:20px;height:20px"')}</span><span style="width:6px"></span>${[...'zxcvbnm'].map(l=>`<span class="k">${l}</span>`).join('')}<span style="width:6px"></span><span class="k f" style="flex-basis:44px">${S('<path d="M9 6h10v12H9l-5-6z"/><path d="M12 10l4 4M16 10l-4 4"/>','style="width:20px;height:20px"')}</span></div><div class="kr"><span class="k f" style="flex-basis:88px">123</span><span class="k" style="flex-basis:190px;font-size:16px">space</span><span class="k f" style="flex-basis:88px">return</span></div></div>`;
+const composer=(withPhoto)=>`${STAT()}<div class="dim" style="background:rgba(0,0,0,.18)"></div>
+<div class="sheet full">
+ <div style="display:flex;align-items:center;justify-content:space-between;height:44px;position:relative">
+  <span class="gc" style="background:rgba(118,118,128,.12)">${IC.x}</span>
+  <span class="tt" style="line-height:1.15">Post<br><span style="font-size:13px;font-weight:400;color:var(--ink2);letter-spacing:-.005em">${WHIM}</span></span><span style="width:44px"></span>
+ </div>
+ ${withPhoto?`<div style="margin-top:18px;width:100%;aspect-ratio:4/5;border-radius:26px;overflow:hidden;position:relative;background:#ddd"><img src="p237.jpg" alt="A black puppy on a wooden deck" style="width:100%;height:100%;object-fit:cover;display:block"><span class="btn glass abs" style="right:12px;top:12px;height:36px;padding:0 14px;font-size:15px">${IC.camera.replace('<svg','<svg style="width:18px;height:18px"')}Retake</span></div>
+ <p style="margin:16px 2px 0;font-size:17px;line-height:1.35;letter-spacing:-.015em">${YOURLINE}</p>
+ <div style="flex:1"></div>
+ <div style="display:flex;gap:10px;align-items:center;margin-bottom:24px"><div class="seg" style="flex:1"><span class="on">Friends</span><span>Only me</span></div><span class="btn prom" style="height:44px;padding:0 26px">Post</span></div>`
+ :`<div style="margin-top:18px;width:100%;aspect-ratio:4/5;border-radius:26px;overflow:hidden;position:relative;background:var(--ground)"><span class="btn glass abs" style="right:12px;top:12px;height:36px;padding:0 14px;font-size:15px;z-index:2">${IC.camera.replace('<svg','<svg style="width:18px;height:18px"')}Add photo</span>${ch('stranger',1,170,353,300,'left:0;top:16px')}<p class="abs" style="left:22px;right:22px;bottom:22px;margin:0;font-family:var(--mona);font-weight:360;font-variation-settings:'wdth' 104;font-size:25px;line-height:1.12;letter-spacing:-.02em">Told a man his greyhound looked like a movie star. He said she knows.</p></div>
+ <div style="flex:1"></div>
+ <div style="display:flex;gap:10px;align-items:center;margin-bottom:24px"><div class="seg" style="flex:1"><span class="on">Friends</span><span>Only me</span></div><span class="btn prom" style="height:44px;padding:0 26px">Post</span></div>`}
+</div>${HI()}`;
+const reaction=phone(`${STAT()}
+<div class="abs" style="left:20px;right:20px;top:150px;display:flex;flex-direction:column;align-items:center;text-align:center">
+ <div style="position:relative;width:340px;height:320px">${ch('stranger',2,220,340,320,'left:0;top:0')}</div>
+ <p class="d1" style="margin-top:18px;font-size:46px">Nice.</p>
+ <p class="why" style="margin-top:10px">Maya, Jordan and Sam did it too.</p>
+</div>${HI()}`);
+const WH=WHIM.replace(/\.$/,'');
+const mark=(sz)=>`<span style="position:relative;width:${sz}px;height:${sz}px;flex:none;display:inline-block">${ch('stranger',2,sz*.62,sz,sz,'left:0;top:0','data-w=".06"')}</span>`;
+const msgCard=(w,h,opts)=>{opts=opts||{};return `<div class="card" style="width:${w}px;height:${h}px;${opts.style||''}"><div class="pic">${opts.media||'<img src="p237.jpg" alt="A black puppy">'}</div><div class="body" style="padding:${opts.pad||'12px 16px 14px'};gap:${opts.gap||8}px">${opts.nowhim?'':`<div style="font-size:${opts.small||13.5}px;color:rgba(60,60,67,.82)">${WH} &middot; Dec 20</div>`}<p class="line" style="font-size:${opts.fs||20}px">${opts.line||YOURLINE}</p><div class="foot" style="font-size:${opts.small||12.5}px"><span style="display:flex;align-items:center;gap:6px">${mark(opts.mk||26)}Get your own whim</span><b>whims.app/@alex</b></div></div></div>`};
+const cardSheet=phone(`${STAT()}<div class="dim" style="background:rgba(0,0,0,.18)"></div>
+<div class="sheet full">
+ <div style="display:flex;align-items:center;justify-content:space-between;height:44px;position:relative"><span class="gc" style="background:rgba(118,118,128,.12)">${IC.x}</span><span class="tt">Your card</span><span class="gc" style="background:rgba(118,118,128,.12)">${IC.more}</span></div>
+ <div style="display:flex;justify-content:center;margin-top:18px">${msgCard(344,452,{fs:22})}</div>
+ <div style="flex:1"></div>
+ <div style="display:grid;gap:10px;margin-bottom:24px">
+  <span class="btn prom">${IC.qr}Show them</span>
+  <div style="display:flex;gap:10px"><span class="btn" style="flex:1;background:rgba(118,118,128,.12)">${S('<path d="M12 4.5c4.7 0 8.5 3 8.5 6.8s-3.8 6.8-8.5 6.8c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.3c-1.7-1.3-2.7-3-2.7-4.9C3.5 7.5 7.3 4.5 12 4.5z"/>')}Messages</span><span class="btn" style="flex:1;background:rgba(118,118,128,.12)">${IC.share}Share</span></div>
+ </div>
+</div>${HI()}`);
+const showThem=phone(`${STAT()}
+<div class="tb"><span class="gc glass">${IC.x}</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;right:20px;top:118px;display:flex;flex-direction:column;align-items:center;text-align:center">
+ ${msgCard(196,245,{fs:14,small:8.5,pad:'9px 12px 10px',gap:5,nowhim:1,mk:17})}
+ <div id="qr" style="margin-top:34px;width:212px;height:212px;position:relative"></div>
+ <p class="why" style="margin-top:22px;color:var(--ink);font-weight:600">Scan to get your own whim.</p>
+ <p class="why" style="margin-top:2px;font-size:15px">whims.app/@alex</p>
+</div>${HI()}`,'#FFFFFF');
+
+const notifAsk=phone(`${STAT()}
+<div class="tb"><span style="width:44px"></span><span class="tt">Sunday, December 20</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;right:20px;top:106px;display:grid;gap:14px"><div style="position:relative;height:128px">${ch('stranger',2,96,353,128,'left:0;top:0')}</div>${yourPost}</div>
+<div class="dim"></div>
+<div class="sheet">
+ <div class="grab"></div>
+ <div class="notif" style="background:var(--ground);margin-top:6px"><span class="ic">${ch('reach',1,26,38,38,'left:0;top:0')}</span><div><b>Whims</b>Today: text someone you haven't talked to in a while.</div><span class="tm">8:00 AM</span></div>
+ <p class="d2" style="margin-top:24px">Want tomorrow's whim in the morning?</p>
+ <p class="why" style="margin-top:8px;font-size:16px">One notification a day, at the time you pick.</p>
+ <div class="li" style="background:var(--ground);border-radius:16px;margin-top:20px;padding:0 10px 0 16px">Time<span class="v" style="color:var(--ink);background:rgba(118,118,128,.14);border-radius:9px;padding:6px 11px;font-size:17px">8:00 AM</span></div>
+ <span class="btn prom" style="margin-top:24px">Turn on</span>
+ <span class="btn" style="color:var(--ink2);font-weight:500;height:46px;margin-top:4px">Not now</span>
+</div>${HI()}`);
+const lock=phone(`<div class="wall" style="background-image:url(p1011.jpg)"></div><div class="abs" style="inset:0;background:linear-gradient(rgba(0,0,0,.12),rgba(0,0,0,0) 40%,rgba(0,0,0,.28))"></div>${LSTAT}
+<div class="abs" style="left:0;right:0;top:66px;text-align:center;color:#fff">
+ <div style="font-size:21px;font-weight:600;letter-spacing:-.01em;opacity:.92">Sunday, December 20</div>
+ <div style="font-size:104px;font-weight:600;letter-spacing:-.04em;line-height:1;margin-top:2px;opacity:.94;font-variant-numeric:tabular-nums">5:12</div>
+ <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+  <div class="lsg" style="width:70px;height:70px;border-radius:35px;position:relative">${ch('stranger',0,44,70,70,'left:0;top:0','data-col="#fff" data-fill="none"')}</div>
+  <div class="lsg" style="width:160px;height:70px;border-radius:20px;text-align:left;padding:10px 12px;font-size:15px;line-height:1.22;letter-spacing:-.01em"><b style="font-weight:600;display:block;font-size:13px;opacity:.85">Today</b>${WHIM}</div>
+ </div>
+</div>
+<div class="abs" style="left:10px;right:10px;bottom:108px;display:grid;gap:8px">
+ <div class="notif lsd"><span class="ic">${ch('stranger',1,26,38,38,'left:0;top:0')}</span><div><b>Whims</b>Maya and 2 friends posted today.</div><span class="tm">now</span></div>
+ <div class="lsd" style="border-radius:28px;padding:12px 12px 12px 8px;display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center">
+  <div style="position:relative;width:58px;height:52px">${ch('stranger',0,38,58,52,'left:0;top:0')}</div>
+  <div style="font-size:16px;line-height:1.22;letter-spacing:-.015em;font-weight:600;text-wrap:balance">${WHIM}</div>
+  <span class="btn prom" style="height:40px;padding:0 16px;font-size:15px">Post it</span>
+ </div>
+</div>
+<div class="abs" style="left:46px;right:46px;bottom:40px;display:flex;justify-content:space-between"><span class="gc lsg" style="width:50px;height:50px;border-radius:25px">${IC.flash}</span><span class="gc lsg" style="width:50px;height:50px;border-radius:25px">${IC.camera}</span></div>${HI(1)}`);
+const strip=(name,line)=>`<div class="abs lsg" style="left:8px;right:8px;bottom:8px;border-radius:14px;padding:7px 10px;font-size:12px;line-height:1.2;letter-spacing:-.005em;z-index:2"><b style="font-weight:600">${name}</b> &middot; ${line}</div>`;
+const G=p=>S(p,'style="width:32px;height:32px" stroke-width="1.8"');
+const ICONS=[['#34C759',G('<path d="M7 4.5l2.5-.5 1.8 4-1.6 1.2a9 9 0 0 0 5 5l1.2-1.6 4 1.8-.5 2.5c-.3 1-1.2 1.6-2.2 1.6C10.6 18.5 5.5 13.4 5.5 6.7c0-1 .6-1.9 1.5-2.2z"/>')],['#34C759',G('<path d="M12 5c4.4 0 8 2.8 8 6.3s-3.6 6.3-8 6.3c-1 0-1.9-.1-2.7-.4L5.5 19l1.1-3c-1.6-1.2-2.6-2.9-2.6-4.7C4 7.8 7.6 5 12 5z"/>')],['#0A84FF',G('<rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M4.5 7l7.5 6 7.5-6"/>')],['#FF2D55',G('<path d="M9 17V6.5l10-2V15"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="15" r="2"/>')],['#8E8E93',G('<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M20.5 12h-2.2M5.7 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6"/>')],['#1C1C1E',G('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.8l1.4-2h4.6l1.4 2h1.8A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/>')],['#FF9500',G('<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>')],['#5AC8FA',G('<path d="M7 17h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 7.8 9.5 3.8 3.8 0 0 0 7 17z"/>')]];
+const icons=(a)=>a.map(i=>`<span class="icn" style="background:${ICONS[i][0]}">${ICONS[i][1]}</span>`).join('');
+
+const home=phone(`<div class="wall" style="background-image:url(p1035.jpg)"></div><div class="abs" style="inset:0;background:rgba(0,0,0,.08)"></div>${STAT('#fff').replace('9:41','5:12')}
+<div class="abs" style="left:27px;right:27px;top:72px;display:grid;grid-template-columns:158px 1fr;gap:22px">
+ <div class="wdg" style="width:158px;height:158px"><img src="p1025.jpg" alt="" style="width:100%;height:100%;object-fit:cover">${strip('Maya','said hi to Waffles')}</div>
+ <div style="display:grid;grid-template-columns:62px 62px;gap:34px 12px;justify-content:space-between">${icons([6,7,2,4])}</div>
+</div>
+<div class="abs" style="left:27px;right:27px;top:258px;height:158px;display:grid;grid-template-columns:1fr 1fr;gap:6px;border-radius:24px;overflow:hidden">
+ <div style="position:relative"><img src="p837.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">${strip('Jordan','the bus stop bulldog')}</div>
+ <div style="position:relative;background:#E4E7EC">${ch('stranger',2,72,166,118,'left:0;top:2px')}${strip('Sam','the bodega cat').replace('class="abs lsg"','class="abs lsd"')}</div>
+</div>
+<div class="abs" style="left:27px;right:27px;top:446px;display:grid;grid-template-columns:repeat(4,62px);justify-content:space-between;gap:34px 0">${icons([3,5,7,6,2,4,3,5])}</div>
+<div class="abs lsg" style="left:12px;right:12px;bottom:14px;height:94px;border-radius:36px;display:grid;grid-template-columns:repeat(4,62px);justify-content:space-around;align-items:center">${icons([0,1,5,3])}</div>${HI(1)}`);
+const calDays=()=>{const done=new Set([1,2,3,5,6,7,8,10,11,13,14,15,16,17,18,20]);const K=['reach','say','stranger','share','wander'];let h=['S','M','T','W','T','F','S'].map(d=>`<span class="dw">${d}</span>`).join('');h+='<span></span><span></span>';for(let d=1;d<=31;d++){const k=K[(d+2)%5];h+=done.has(d)?`<span class="d${d===20?' t':''}" style="align-content:end;padding-bottom:1px;font-size:11px;color:${d===20?'var(--ink)':'var(--ink2)'}">${ch(k,2,23,46,32,'left:50%;top:0;margin-left:-23px','data-w=".065"')}${d}</span>`:`<span class="d${d===20?' t':''}">${d}</span>`}return h};
+
+const you=phone(`${STAT()}
+<div class="tb"><span style="width:44px"></span><span class="gc glass">${IC.gear}</span></div>
+<div class="abs" style="left:20px;right:20px;top:104px">
+ <div style="font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1">You</div>
+ <div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span style="width:54px;height:54px;border-radius:27px;background:${AV.A};color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px">AK</span><div style="flex:1;min-width:0"><div style="font-size:20px;font-weight:600;letter-spacing:-.02em">Alex Kim</div><div style="font-size:15px;color:var(--ink2)">whims.app/@alex</div></div><span class="btn glass" style="height:36px;padding:0 14px;font-size:15px">${IC.share.replace('<svg','<svg style="width:17px;height:17px"')}Your link</span></div>
+ <div style="font-size:22px;font-weight:700;letter-spacing:-.025em;margin:28px 0 10px">December</div>
+ <div class="cal">${calDays()}</div>
+ <div class="grp" style="margin-top:18px"><div class="li">${IC.people.replace('<svg','<svg style="width:22px;height:22px"')}<span>Friends</span>${IC.chev}</div><div class="li">${IC.plus.replace('<svg','<svg style="width:22px;height:22px"')}<span>Invite friends</span>${IC.chev}</div></div>
+</div>${EDGEB}${TABS('You')}${HI()}`);
+const settings=phone(`${STAT()}
+<div class="abs" style="left:20px;right:20px;top:122px;display:grid;gap:18px">
+ <div><div class="gh">Notifications</div><div class="grp"><div class="li">Morning whim<span class="v">8:00 AM</span>${IC.chev}</div><div class="li">When friends post<span class="sw"></span></div><div class="li">When someone taps Nice<span class="sw"></span></div><div class="li">Lock Screen button on Today<span class="sw"></span></div></div></div>
+ <div><div class="gh">Privacy</div><div class="grp"><div class="li">Who sees my posts<span class="v">Friends</span>${IC.chev}</div><div class="li">Let Whims feature my posts<span class="sw off"></span></div><div class="li"><span>Blocked people</span>${IC.chev}</div></div></div>
+ <div><div class="gh">Account</div><div class="grp"><div class="li">Name<span class="v">Alex Kim</span>${IC.chev}</div><div class="li">Sign out</div><div class="li" style="color:#FF3B30">Delete account</div></div></div>
+</div>
+<div class="abs" style="left:0;right:0;top:0;height:112px;z-index:9;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);background:rgba(242,243,245,.75)"></div>
+<div class="tb"><span class="gc glass">${IC.back}</span><span class="tt">Settings</span><span style="width:44px"></span></div>
+${TABS('You')}${HI()}`);
+const welcome=phone(`${STAT()}
+<div class="abs" style="left:0;right:0;top:96px;height:380px"><canvas class="cv" data-scene="cast" style="left:0;top:0;width:393px;height:380px"></canvas></div>
+<div class="abs" style="left:28px;right:28px;top:500px;text-align:center">
+ <p class="d1">One small brave thing a day.</p>
+ <p class="why" style="margin-top:14px">Everyone gets the same one. Do it, then see how your friends did theirs.</p>
+</div>
+<div class="abs" style="left:20px;right:20px;bottom:92px"><span class="btn prom">See today's whim</span></div>
+<div class="abs" style="left:20px;right:20px;bottom:42px;text-align:center;font-size:17px;color:var(--ink2);letter-spacing:-.01em">I have an account</div>${HI()}`);
+const welcomeInvite=phone(`${STAT()}
+<div class="abs" style="left:20px;right:20px;top:120px;display:flex;flex-direction:column;align-items:center;text-align:center">
+ ${msgCard(236,300,{fs:15.5,small:9.5,pad:'10px 13px 11px',gap:6,mk:20,media:'<img src="p1025.jpg" alt="Maya\'s photo of a pug in a blanket">',line:'Asked if I could say hi to her pug. His name is Waffles.'}).replace('rotate','')}
+ <p class="d1" style="margin-top:34px;font-size:34px">Maya sent you today's whim.</p>
+ <p class="why" style="margin-top:12px">Do it too and you'll see each other's.</p>
+</div>
+<div class="abs" style="left:20px;right:20px;bottom:92px"><span class="btn prom">See today's whim</span></div>
+<div class="abs" style="left:20px;right:20px;bottom:42px;text-align:center;font-size:17px;color:var(--ink2);letter-spacing:-.01em">I have an account</div>${HI()}`);
+const save=phone(`${composer(true).replace('<div class="dim" style="background:rgba(0,0,0,.18)"></div>','')}<div class="dim" style="z-index:40"></div>
+<div class="sheet" style="z-index:41">
+ <div class="grab"></div>
+ <p class="d2" style="margin-top:12px">Keep this one?</p>
+ <p class="why" style="margin-top:8px;font-size:16px">Sign in so your posts and friends are saved.</p>
+ <span class="btn" style="background:#000;color:#fff;margin-top:24px">${IC.apple}Sign in with Apple</span>
+ <span class="btn" style="color:var(--ink2);font-weight:500;height:46px;margin-top:4px">Not now</span>
+</div>`);
+const firstDay=today(WHIM,WHY,'Swap',{social:`<span style="color:var(--ink)">Do it, then come back and post it.</span>`});
+const locked=today(WHIM,WHY,'Swap',{over:`<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="avs" style="margin-top:10px">${['M','J','S'].map(i=>`<i style="width:44px;height:44px;border-radius:22px;font-size:15px;border:3px solid #fff;margin-left:-10px;background:${AV[i]}">${i}</i>`).join('').replace('margin-left:-10px','margin-left:0')}</div><p class="d2" style="margin-top:16px">Maya, Jordan and Sam posted.</p><p class="why" style="margin-top:8px;font-size:16px">Post yours to see theirs.</p><span class="btn prom" style="margin-top:24px">Post it</span><span class="btn" style="color:var(--ink2);font-weight:500;height:46px;margin-top:4px">Not now</span></div>`});
+const ctxMenu=phone(`${STAT()}
+<div class="tb"><span style="width:44px"></span><span class="tt">Sunday, December 20</span><span style="width:44px"></span></div>
+<div class="abs" style="left:20px;right:20px;top:106px;display:grid;gap:14px"><div style="position:relative;height:128px"></div>${yourPost}</div>
+${TABS('Today')}<div class="blur"></div>
+<div class="abs" style="left:34px;right:34px;top:96px;z-index:31;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.3)"><div style="aspect-ratio:4/5;position:relative">${autoCard('stranger','The bodega cat. His name is Pepper and he ignored me completely.',130).replace('font-size','x')}</div></div>
+<div class="menu" style="left:34px;width:250px;top:520px"><div class="mi">Reply${IC.reply}</div><div class="mi">Report${S('<path d="M6 21V4.5M6 4.5h11l-2.5 4 2.5 4H6"/>')}</div><div class="mi" style="color:#FF3B30">Block Sam${S('<circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/>')}</div></div>${HI()}`);
+
+/* ---------- moments ---------- */
+const M=[
+{t:'First run',p:'No account and no setup before the first whim. Welcome is one screen, then Today. Sign in is asked only when you post, because that is the first time there is something to keep.',
+ refs:[],took:'<b>Native patterns, no reference needed.</b> One sentence and one button, then the real product. Sign in with Apple appears as a short sheet over your first post, with "Not now" keeping the post on your phone.',
+ ours:[item(welcome,'Welcome','The five characters, one line, one button.'),item(welcomeInvite,'Welcome from a friend\'s link','Opened from Maya\'s card or QR. Signing in makes you friends.'),item(save,'Keep this one?','Shown once, over your first post. The sheet fits its content.')]},
+{t:'Today',p:'The whole app on most days. The character, the whim, why it works, who has posted, and one thing to do.',
+ refs:[ref('tiimo','Tiimo','Line-drawn character on a soft blob, one centered question.',MOB('ed164b6c-6952-48e5-b56b-32a747e08c73')),ref('pillowtalk','pillowtalk','The prompt is the screen. Actions sit in glass at the bottom.',MOB('8e846c17-2fcd-4906-8a40-630c8c6839e2'))],
+ took:'<b>From Tiimo:</b> the centered, quiet composition and a line character sitting on soft color. <b>From pillowtalk:</b> the prompt as the biggest thing, with the action pinned low where the thumb is. "Keep it on my Lock Screen" starts the opt-in Live Activity.',
+ ours:[item(today(WHIM,WHY,'Swap'),'Today','"Post it" works all day. There is no join step. Friends who posted show as faces only.'),item(today('Say good morning to someone you pass.','A small hello changes the mood of a place.','Switch back',{pinned:1}),'After a swap, pinned','Same kind, same character. You can switch back until you post. The Lock Screen pin is on.'),item(locked,'Tapping a friend\'s face','Their posts unlock when yours is up.')]},
+{t:'Post',p:'A photo or the auto card, plus one line. Nothing else.',
+ refs:[ref('vsco','VSCO','Photo, caption under it, one black Post button.',MOB('81aef1f4-0be0-429a-9885-02b61a0da329')),ref('x','X','Close on the left, media big, audience as one quiet line.',MOB('59bc11e2-d872-442e-8849-e5beff29e9c4'))],
+ took:'<b>From VSCO:</b> the photo carries the screen and the line sits directly under it, with no field chrome. <b>From X:</b> close on the left and the audience choice as a quiet control near the action. The card starts as the auto card, so "no photo" is the default, not a second path.',
+ ours:[item(phone(composer(false)),'No photo','You type straight onto the card, which is what gets posted. "Add photo" swaps the character for your photo.'),item(phone(composer(true)),'With a photo','The line sits under the photo, the way it will on the card. Retake on the photo.')]},
+{t:'The reaction',p:'About a second. The character jumps into its done pose with a haptic, then the card slides up. Tap to skip. Reduce Motion crossfades the poses.',
+ refs:[ref('alan','Alan','Character centered, two short lines, lots of air.',MOB('78ceaa47-e48b-4cd4-913e-69c8bb776ccd')),ref('meplus','Me+','The character is the whole celebration.',MOB('20ba2fcf-f312-486f-947a-9a338f3c2085'))],
+ took:'<b>From Alan:</b> the vertical rhythm, character high and short centered text under it. We drop the button because the screen moves on by itself, and the word fits the act: Nice for a compliment, Brave for talking to someone new, Lovely for a thank-you.',
+ ours:[item(reaction,'Nice.','The second line names friends who did it today. With no friends, it says how many people did.')]},
+{t:'The card',p:'One card with two destinations. The person it was for comes first, then stories and X.',
+ refs:[ref('places','Places','The card is the screen. Destinations in one row under it.',MOB('84581639-f860-45ab-a6f0-4f6633adf8eb')),ref('partiful','Partiful','"Sending to someone?" Messages is the main action.',MOB('e24af6da-4d79-4a79-9aec-dd9abc96adef')),ref('lovi','Lovi','Big preview, round share targets, quiet close.',MOB('47b36f7b-b406-4afe-b2f0-6eedb21cac71'))],
+ took:'<b>From Places and Lovi:</b> a big preview with round destinations under it. <b>From Partiful:</b> sending to the one person is the main action, not one icon among many. On Stranger days "Show them" leads. On every other day Messages does. Share opens the system sheet with the story and square versions ready. Edit line and Delete sit in the ••• menu.',
+ ours:[item(cardSheet,'Your card','Comes up right after the reaction, and from any day in You.')],
+ extra:'formats'},
+{t:'Show them',p:'For strangers, in person. Your card and a QR code, full screen and bright. Scanning it gets them the app and makes you friends.',
+ refs:[ref('bereal_qr','BeReal','Close top left, code in the middle, nothing else competing.',MOB('e5b9b1e9-4b31-40a1-9db6-99cb252caeb7')),ref('lapse_qr','Lapse','One line under the code says what scanning does.',MOB('2d8996ab-d88d-4c88-901d-26ee1592cc7c'))],
+ took:'<b>From BeReal:</b> a near-empty screen with one close button, so the phone can be handed over. <b>From Lapse:</b> one plain line saying what scanning does. Ours shows the card above the code, so the stranger sees what you did before they scan.',
+ ours:[item(showThem,'Show them','Screen brightness goes up while it is open.')]},
+{t:'Friends today',p:'Unlocks when you post. A list of today\'s posts that ends. Two ways to respond: a private Nice, or Reply, which opens Messages.',
+ refs:[ref('tonal','Tonal','Friends\' activity as full-width posts with one quiet action.',MOB('85dc8846-2e23-4722-9ffa-eeb588de600f')),ref('sora','Sora','A real ending with a small drawing and one line.',MOB('dc59a44b-cfb1-4b5e-a6ba-d678e3f6b3fc'))],
+ took:'<b>From Tonal:</b> one post at a time, full width, with the action row under it. <b>From Sora:</b> the list ends with a drawing and a sentence instead of loading more. No counts on Nice, ever.',
+ ours:[item(posted,'Today, after you post','The character in its done pose, your post, then friends.'),item(friendsEnd,'The end of the list','A drawing, one line, and when tomorrow\'s is ready. Nothing loads after it.'),item(ctxMenu,'Long-press a post','Reply, Report, Block. Report opens three reasons and a note. Sam posted without a photo, so his post is the auto card.'),item(coldStart,'No friends yet','The count, Invite friends as the one dark button, and a post from someone who chose to be featured.')]},
+{t:'Notifications',p:'Asked once, right after your first post. Asked one more time after your third post if you said Not now, then never.',
+ refs:[ref('ahead','Ahead','The real notification on top, a time, a clear Not now.',MOB('82507060-99c2-4662-9495-011e1048ad43')),ref('vocab','Vocabulary','Shows exactly what you\'ll get before asking.',MOB('e992e0e3-bea7-4f37-b9bc-5dd096236d7d'))],
+ took:'<b>From Ahead:</b> the notification preview first, then the question, then a time, then the buttons. <b>From Vocabulary:</b> say how many notifications you\'ll get. We ask for one a day. "Friends posted" comes at most once, after 4 pm, and only if you haven\'t posted.',
+ ours:[item(notifAsk,'Morning whim','A sheet over Today after the first card is closed. The preview uses tomorrow\'s real whim, a different kind from today.')]},
+{t:'Lock Screen and widgets',p:'The widget is the main daily surface. Before you post it shows today\'s whim. After, it shows your friends\' posts. The Live Activity only runs if you pin it.',
+ refs:[ref('locket','Locket','Friends\' photos on the Home Screen, edge to edge.',MOB('f9e1e08c-0e08-4355-9a9b-6e7313f27ffe'))],
+ took:'<b>From Locket:</b> the friend\'s photo fills the widget and the name sits on a small glass strip. Photo-less posts show the character on its paint with the same name strip, so the widget never shows an empty box.',
+ ours:[item(lock,'Lock Screen, 5 pm, not posted yet','Widgets show today\'s whim, a friend notification, and the pinned Live Activity with Post it.'),item(home,'Home Screen, after you post','Small and medium widgets rotate through friends\' posts for today, each with a name.')],
+ extra:'widgets'},
+{t:'You',p:'Your month, your link, your friends and settings. No streak and no totals.',refs:[],
+ took:'<b>Native patterns.</b> Large title, a calendar where each day you posted shows that day\'s character, and inset grouped settings.',
+ ours:[item(you,'You','Tap a day to open its card. No totals anywhere.'),item(settings,'Settings','Every control here is a system one. Delete account asks twice.')]}
+];
+
+const formats=`<div class="fmts">
+ <div class="item" style="width:180px"><div style="width:180px;height:320px;border-radius:22px;background:var(--ground);display:grid;place-items:center;box-shadow:0 0 0 1px rgba(17,18,22,.06)">${msgCard(150,188,{fs:10.5,small:6.5,pad:'7px 9px 8px',gap:4,nowhim:1,mk:13})}</div><p class="cap"><b>Story, 9:16</b>Card centered with the top and bottom kept clear for Instagram's controls.</p></div>
+ <div class="item" style="width:240px"><div class="card" style="width:240px;height:240px;flex-direction:row"><div class="pic" style="margin:10px 0 10px 10px;flex:none;width:110px"><img src="p237.jpg" alt=""></div><div class="body" style="padding:14px 14px 12px;align-content:space-between;flex:1"><div style="font-size:10px;color:var(--ink2)">Dec 20</div><p class="line" style="font-size:15.5px">${YOURLINE}</p><div style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--ink2)">${mark(18)}whims.app/@alex</div></div></div><p class="cap"><b>Square, 1:1</b>For X. Photo left, words right.</p></div>
+ <div class="item" style="width:200px">${msgCard(200,250,{fs:14,small:8.5,pad:'9px 12px 10px',gap:6,mk:17})}<p class="cap"><b>Message, 4:5</b>Messages and Show them.</p></div>
+ <div class="item" style="width:200px">${msgCard(200,250,{fs:14,small:8.5,pad:'9px 12px 10px',gap:6,media:`<div style="position:absolute;inset:0;background:var(--ground)">${ch('stranger',2,96,176,150,'left:0;top:2px')}</div>`,line:'Told a man his greyhound looked like a movie star.',mk:17})}<p class="cap"><b>No photo</b>The character takes the photo's place, never inside it.</p></div>
+</div>`;
+const widgets=`<div class="fmts">
+ <div class="item" style="width:158px"><div class="wdg" style="width:158px;height:158px;background:#fff;box-shadow:0 0 0 1px rgba(17,18,22,.06)">${ch('stranger',0,74,158,96,'left:0;top:6px')}<p class="abs" style="left:14px;right:12px;bottom:12px;margin:0;font-family:var(--mona);font-weight:380;font-size:15px;line-height:1.14;letter-spacing:-.015em">${WHIM}</p></div><p class="cap"><b>Small, before you post</b>Today's character and the whim.</p></div>
+ <div class="item" style="width:338px"><div class="wdg" style="width:338px;height:158px;background:#fff;box-shadow:0 0 0 1px rgba(17,18,22,.06)">${ch('stranger',0,100,150,158,'left:4px;top:0')}<div class="abs" style="left:150px;right:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:6px"><p style="margin:0;font-family:var(--mona);font-weight:380;font-size:19px;line-height:1.12;letter-spacing:-.02em">${WHIM}</p><p style="margin:0;font-size:13px;color:var(--ink2)">Maya and 2 friends posted</p></div></div><p class="cap"><b>Medium, before you post</b>The whim and who has posted, never what they posted.</p></div>
+</div>`;
+
+const states=`<section class="m"><div class="sh"><h2>States that look like Today</h2><p>These change nothing on screen, on purpose.</p></div><div class="tw"><table class="states"><tr><th>State</th><th>What happens</th></tr>
+<tr><td>Missed yesterday</td><td>Today looks exactly the same. No "welcome back", no broken streak.</td></tr>
+<tr><td>Back after weeks</td><td>Same. You shows blank days with no comment.</td></tr>
+<tr><td>After midnight</td><td>Until 4 am, yesterday's whim stays up with "Yesterday" as the title.</td></tr>
+<tr><td>Offline</td><td>Whims ship with the app, so Today works. Posts wait and send later. Counts hide instead of showing old numbers.</td></tr>
+<tr><td>Not signed in</td><td>Friends today shows one Sign in with Apple button. Your post stays on your phone.</td></tr>
+<tr><td>Not today</td><td>After 6 pm a quiet "Not today" under the buttons lets you see friends without posting.</td></tr>
+</table></div></section>`;
+
+document.getElementById('moments').innerHTML=M.map(m=>`<section class="m"><div class="sh"><h2>${m.t}</h2><p>${m.p}</p></div><div class="row">${m.refs.length?`<div class="refs">${m.refs.join('')}</div>`:''}${m.ours.join('')}</div><div class="took">${m.took}</div>${m.extra==='formats'?formats:m.extra==='widgets'?widgets:''}</section>`).join('')+states+`<section class="m"><div class="sh"><h2>What the critics still flag</h2><p>Two independent reviews, then one re-check after fixes. Final scores out of 10: spacing 7, hierarchy 7.5, Liquid Glass 6.5, copy 7.5, fidelity to references 6.5, serves the loop 8.</p></div><div class="crit"><ul>
+<li><b>Glass in HTML is not Liquid Glass.</b> A browser blur can't show real lensing. The material is only settled in SwiftUI or Figma with the iOS 26 kit.</li>
+<li><b>Ink primary vs glass prominent.</b> The one dark capsule is a brand choice. iOS 26's own primary is tinted glass, and a strict eye may read ours as less native.</li>
+<li><b>Today centers the character, not the whim.</b> The whim is 34 pt but the character is still the biggest thing, so pillowtalk's "prompt is biggest" logic is only half copied.</li>
+<li><b>Cold start needs content we won't have.</b> Featured posts need people who opted in. Most first days will be the count plus Invite friends.</li>
+<li><b>Stranger days lose a destination.</b> There is no one to Message, so the card is mostly Show them plus Share.</li>
+<li><b>The card sheet still has some air</b> between the card and the buttons, because the card can't grow past the sheet's width at 4:5.</li>
+</ul></div></section>`;
+
+/* QR */
+(function(){const el=document.getElementById('qr');if(!el||typeof qrcode==='undefined')return;const q=qrcode(0,'Q');q.addData('https://whims.app/@alex');q.make();const n=q.getModuleCount(),s=212/n;let svg=`<svg viewBox="0 0 212 212" width="212" height="212">`;
+ const finder=(r,c)=>(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(finder(r,c)||!q.isDark(r,c))continue;svg+=`<circle cx="${(c+.5)*s}" cy="${(r+.5)*s}" r="${s*.44}" fill="#111216"/>`}
+ [[0,0],[0,n-7],[n-7,0]].forEach(([r,c])=>{svg+=`<rect x="${c*s+s*.5}" y="${r*s+s*.5}" width="${s*6}" height="${s*6}" rx="${s*1.8}" fill="none" stroke="#111216" stroke-width="${s}"/><rect x="${(c+2)*s}" y="${(r+2)*s}" width="${s*3}" height="${s*3}" rx="${s}" fill="#111216"/>`});
+ svg+=`<rect x="78" y="78" width="56" height="56" rx="16" fill="#fff"/></svg>`;el.innerHTML=svg+`<canvas class="cv" data-k="stranger" data-mood="1" data-s="34" style="left:81px;top:81px;width:50px;height:50px"></canvas>`})();
+
+/* draw */
+const canv=[...document.querySelectorAll('canvas.cv')];const vis=new Set();
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target)),{rootMargin:'200px'});canv.forEach(x=>io.observe(x));
+function frame(cv,t){const d=2,Wc=cv.offsetWidth,Hc=cv.offsetHeight;if(!Wc)return;if(cv._w!==Wc||cv._h!==Hc){cv._w=Wc;cv._h=Hc;cv.width=Wc*d;cv.height=Hc*d}
+ const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,Wc,Hc);const boil=reduce?0:Math.floor(t*3.5)%3;
+ if(cv.dataset.scene==='cast'){const ks=['say','stranger','reach','share','wander'];const pos=[[.27,.26,92],[.73,.22,96],[.5,.52,128],[.24,.74,86],[.77,.76,92]];ks.forEach((k,i)=>drawChar(c,k,Wc*pos[i][0],Hc*pos[i][1],pos[i][2],t,rng(40+i+boil*7),{mood:1}));return}
+ const s=+cv.dataset.s,k=cv.dataset.k;const r=rng(1234+boil*17+k.length*31+s);
+ drawChar(c,k,Wc/2,Hc/2+s*.03,s,t,r,{mood:+cv.dataset.mood,col:cv.dataset.col,faceCol:cv.dataset.col,fill:cv.dataset.fill,w:cv.dataset.w?+cv.dataset.w:undefined})}
+function redrawAll(){const t=performance.now()/1000;canv.forEach(cv=>frame(cv,t))}
+let last=0;function loop(ts){if(ts-last>50){last=ts;vis.forEach(cv=>frame(cv,ts/1000))}if(!reduce)requestAnimationFrame(loop)}
+document.fonts.ready.then(redrawAll);redrawAll();requestAnimationFrame(loop);
+})();
+</script>

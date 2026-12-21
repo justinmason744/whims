@@ -1,0 +1,3 @@
+# A code scan makes a friend request; an invite link makes a friendship
+
+The QR in Your code is mostly shown to strangers, such as the person whose dog you complimented, so scanning it sends you a friend request to accept or ignore. An invite link sent in Messages goes to someone you chose, so redeeming it makes you friends right away. We considered one rule for both, but auto-friending on every scan would put strangers in your friends list, and requiring approval for invites would add a step for people you already know. The two links use different paths (`/c/` and `/i/`) and different server handlers.

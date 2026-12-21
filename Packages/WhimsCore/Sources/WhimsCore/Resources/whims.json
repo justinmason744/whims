@@ -1,0 +1,395 @@
+{
+  "startsOn": "2027-01-01",
+  "days": [
+    {
+      "kind": "reachOut",
+      "main": {
+        "id": "text-someone-you-miss",
+        "text": "Text someone you miss.",
+        "linePrompt": "Who did you text?"
+      },
+      "other": {
+        "id": "send-a-friend-a-photo-that-reminds-you-of-them",
+        "text": "Send a friend a photo that reminds you of them.",
+        "linePrompt": "What was the photo?"
+      }
+    },
+    {
+      "kind": "sayIt",
+      "main": {
+        "id": "tell-a-friend-one-specific-thing-you-admire-about-them",
+        "text": "Tell a friend one specific thing you admire about them.",
+        "linePrompt": "What do you admire?"
+      },
+      "other": {
+        "id": "tell-someone-they-were-right-about-something",
+        "text": "Tell someone they were right about something.",
+        "linePrompt": "What were they right about?"
+      }
+    },
+    {
+      "kind": "stranger",
+      "main": {
+        "id": "compliment-a-stranger",
+        "text": "Compliment a stranger.",
+        "linePrompt": "What did you say?"
+      },
+      "other": {
+        "id": "say-good-morning-to-someone-you-pass",
+        "text": "Say good morning to someone you pass.",
+        "linePrompt": "Who said it back?"
+      }
+    },
+    {
+      "kind": "share",
+      "main": {
+        "id": "bring-a-friend-a-snack-or-a-coffee",
+        "text": "Bring a friend a snack or a coffee.",
+        "linePrompt": "Who got it?"
+      },
+      "other": {
+        "id": "share-your-lunch-or-a-snack-with-someone",
+        "text": "Share your lunch or a snack with someone.",
+        "linePrompt": "What did you share?"
+      }
+    },
+    {
+      "kind": "wander",
+      "main": {
+        "id": "walk-through-a-neighborhood-youve-never-explored",
+        "text": "Walk through a neighborhood you've never explored.",
+        "linePrompt": "Where did you go?"
+      },
+      "other": {
+        "id": "take-a-different-route-home",
+        "text": "Take a different route home.",
+        "linePrompt": "What did you notice?"
+      }
+    },
+    {
+      "kind": "sayIt",
+      "main": {
+        "id": "thank-someone-for-something-they-did-months-ago",
+        "text": "Thank someone for something they did months ago.",
+        "linePrompt": "What did they do?"
+      },
+      "other": {
+        "id": "write-a-two-line-thank-you-note-and-hand-it-over",
+        "text": "Write a two-line thank-you note and hand it over.",
+        "linePrompt": "Who got the note?"
+      }
+    },
+    {
+      "kind": "reachOut",
+      "main": {
+        "id": "call-a-family-member-just-to-chat",
+        "text": "Call a family member just to chat.",
+        "linePrompt": "Who picked up?"
+      },
+      "other": {
+        "id": "send-a-voice-memo-to-a-friend-instead-of-a-text",
+        "text": "Send a voice memo to a friend instead of a text.",
+        "linePrompt": "Who did you send it to?"
+      }
+    },
+    {
+      "kind": "wander",
+      "main": {
+        "id": "eat-lunch-somewhere-new",
+        "text": "Eat lunch somewhere new.",
+        "linePrompt": "Where did you go?"
+      },
+      "other": {
+        "id": "order-something-youve-never-tried",
+        "text": "Order something you've never tried.",
+        "linePrompt": "What did you order?"
+      }
+    },
+    {
+      "kind": "stranger",
+      "main": {
+        "id": "ask-a-stranger-for-a-recommendation",
+        "text": "Ask a stranger for a recommendation.",
+        "linePrompt": "What did they recommend?"
+      },
+      "other": {
+        "id": "ask-a-barista-or-cashier-how-their-day-is-going",
+        "text": "Ask a barista or cashier how their day is going.",
+        "linePrompt": "What did they say?"
+      }
+    },
+    {
+      "kind": "share",
+      "main": {
+        "id": "lend-someone-a-book-you-love",
+        "text": "Lend someone a book you love.",
+        "linePrompt": "Which book?"
+      },
+      "other": {
+        "id": "recommend-a-show-or-podcast-to-a-friend",
+        "text": "Recommend a show or podcast to a friend.",
+        "linePrompt": "What did you recommend?"
+      }
+    },
+    {
+      "kind": "stranger",
+      "main": {
+        "id": "compliment-someones-dog-to-its-owner",
+        "text": "Compliment someone's dog to its owner.",
+        "linePrompt": "Whose pet was it?"
+      },
+      "other": {
+        "id": "ask-someone-their-dogs-name",
+        "text": "Ask someone their dog's name.",
+        "linePrompt": "What was the dog's name?"
+      }
+    },
+    {
+      "kind": "wander",
+      "main": {
+        "id": "take-a-15-minute-walk-with-no-headphones",
+        "text": "Take a 15-minute walk with no headphones.",
+        "linePrompt": "What did you hear?"
+      },
+      "other": {
+        "id": "sit-outside-for-ten-minutes-and-look-around",
+        "text": "Sit outside for ten minutes and look around.",
+        "linePrompt": "What did you see?"
+      }
+    },
+    {
+      "kind": "reachOut",
+      "main": {
+        "id": "ask-an-old-friend-how-theyre-really-doing",
+        "text": "Ask an old friend how they're really doing.",
+        "linePrompt": "Who did you ask?"
+      },
+      "other": {
+        "id": "reply-to-a-message-youve-been-putting-off",
+        "text": "Reply to a message you've been putting off.",
+        "linePrompt": "Whose message was it?"
+      }
+    },
+    {
+      "kind": "share",
+      "main": {
+        "id": "teach-someone-something-youre-good-at",
+        "text": "Teach someone something you're good at.",
+        "linePrompt": "What did you teach?"
+      },
+      "other": {
+        "id": "share-a-tip-that-saves-you-time",
+        "text": "Share a tip that saves you time.",
+        "linePrompt": "What was the tip?"
+      }
+    },
+    {
+      "kind": "sayIt",
+      "main": {
+        "id": "tell-a-family-member-something-you-learned-from-them",
+        "text": "Tell a family member something you learned from them.",
+        "linePrompt": "What did you learn?"
+      },
+      "other": {
+        "id": "tell-someone-their-advice-helped-you",
+        "text": "Tell someone their advice helped you.",
+        "linePrompt": "What was the advice?"
+      }
+    },
+    {
+      "kind": "wander",
+      "main": {
+        "id": "visit-a-local-shop-you-always-walk-past",
+        "text": "Visit a local shop you always walk past.",
+        "linePrompt": "Which shop was it?"
+      },
+      "other": {
+        "id": "browse-a-shelf-at-a-bookstore-or-library-youd-normally-skip",
+        "text": "Browse a shelf at a bookstore or library you'd normally skip.",
+        "linePrompt": "What did you find?"
+      }
+    },
+    {
+      "kind": "share",
+      "main": {
+        "id": "bring-flowers-to-a-friend",
+        "text": "Bring flowers to a friend.",
+        "linePrompt": "Who got the flowers?"
+      },
+      "other": {
+        "id": "pick-up-a-small-thing-for-someone-on-your-way",
+        "text": "Pick up a small thing for someone on your way.",
+        "linePrompt": "What did you pick up?"
+      }
+    },
+    {
+      "kind": "sayIt",
+      "main": {
+        "id": "tell-a-coworker-or-classmate-they-did-great-work",
+        "text": "Tell a coworker or classmate they did great work.",
+        "linePrompt": "What did they do?"
+      },
+      "other": {
+        "id": "give-someone-credit-in-front-of-others",
+        "text": "Give someone credit in front of others.",
+        "linePrompt": "Who got the credit?"
+      }
+    },
+    {
+      "kind": "reachOut",
+      "main": {
+        "id": "invite-someone-to-get-coffee-this-week",
+        "text": "Invite someone to get coffee this week.",
+        "linePrompt": "Who said yes?"
+      },
+      "other": {
+        "id": "make-a-plan-with-a-friend-you-keep-meaning-to-see",
+        "text": "Make a plan with a friend you keep meaning to see.",
+        "linePrompt": "What's the plan?"
+      }
+    },
+    {
+      "kind": "stranger",
+      "main": {
+        "id": "start-a-conversation-with-someone-in-line",
+        "text": "Start a conversation with someone in line.",
+        "linePrompt": "What did you talk about?"
+      },
+      "other": {
+        "id": "thank-someone-whose-work-usually-goes-unnoticed",
+        "text": "Thank someone whose work usually goes unnoticed.",
+        "linePrompt": "Who did you thank?"
+      }
+    },
+    {
+      "kind": "share",
+      "main": {
+        "id": "offer-to-help-someone-with-a-chore",
+        "text": "Offer to help someone with a chore.",
+        "linePrompt": "What did you help with?"
+      },
+      "other": {
+        "id": "do-one-chore-that-someone-else-usually-does",
+        "text": "Do one chore that someone else usually does.",
+        "linePrompt": "Which chore was it?"
+      }
+    },
+    {
+      "kind": "stranger",
+      "main": {
+        "id": "learn-the-name-of-someone-you-see-often-but-never-talk-to",
+        "text": "Learn the name of someone you see often but never talk to.",
+        "linePrompt": "What's their name?"
+      },
+      "other": {
+        "id": "hold-a-door-and-say-something-kind",
+        "text": "Hold a door and say something kind.",
+        "linePrompt": "What did you say?"
+      }
+    },
+    {
+      "kind": "reachOut",
+      "main": {
+        "id": "text-a-former-teacher-or-mentor-to-say-thanks",
+        "text": "Text a former teacher or mentor to say thanks.",
+        "linePrompt": "Who did you thank?"
+      },
+      "other": {
+        "id": "check-in-on-a-coworker-or-classmate-whos-been-quiet",
+        "text": "Check in on a coworker or classmate who's been quiet.",
+        "linePrompt": "Who did you check in on?"
+      }
+    },
+    {
+      "kind": "wander",
+      "main": {
+        "id": "find-the-best-spot-in-a-nearby-park",
+        "text": "Find the best spot in a nearby park.",
+        "linePrompt": "Where was the spot?"
+      },
+      "other": {
+        "id": "watch-the-sunset-from-somewhere-outside",
+        "text": "Watch the sunset from somewhere outside.",
+        "linePrompt": "Where did you watch it?"
+      }
+    },
+    {
+      "kind": "sayIt",
+      "main": {
+        "id": "tell-a-friend-why-youre-glad-you-met",
+        "text": "Tell a friend why you're glad you met.",
+        "linePrompt": "How did you meet?"
+      },
+      "other": {
+        "id": "tell-someone-what-you-like-about-their-style",
+        "text": "Tell someone what you like about their style.",
+        "linePrompt": "What did you notice?"
+      }
+    },
+    {
+      "kind": "reachOut",
+      "main": {
+        "id": "send-a-friend-a-song-that-made-you-think-of-them",
+        "text": "Send a friend a song that made you think of them.",
+        "linePrompt": "What song was it?"
+      },
+      "other": {
+        "id": "wish-someone-luck-on-something-coming-up-for-them",
+        "text": "Wish someone luck on something coming up for them.",
+        "linePrompt": "What's coming up for them?"
+      }
+    },
+    {
+      "kind": "wander",
+      "main": {
+        "id": "invite-someone-on-a-short-walk",
+        "text": "Invite someone on a short walk.",
+        "linePrompt": "Who came along?"
+      },
+      "other": {
+        "id": "take-a-photo-of-something-beautiful-on-your-way",
+        "text": "Take a photo of something beautiful on your way.",
+        "linePrompt": "What did you find?"
+      }
+    },
+    {
+      "kind": "share",
+      "main": {
+        "id": "send-a-photo-from-a-good-memory-to-the-people-in-it",
+        "text": "Send a photo from a good memory to the people in it.",
+        "linePrompt": "What was the memory?"
+      },
+      "other": {
+        "id": "give-something-you-dont-use-to-someone-who-will",
+        "text": "Give something you don't use to someone who will.",
+        "linePrompt": "What did you give away?"
+      }
+    },
+    {
+      "kind": "sayIt",
+      "main": {
+        "id": "tell-someone-youre-proud-of-them",
+        "text": "Tell someone you're proud of them.",
+        "linePrompt": "Who did you tell?"
+      },
+      "other": {
+        "id": "tell-someone-youre-glad-theyre-in-your-life",
+        "text": "Tell someone you're glad they're in your life.",
+        "linePrompt": "Who did you tell?"
+      }
+    },
+    {
+      "kind": "stranger",
+      "main": {
+        "id": "ask-someone-where-they-got-something-you-like",
+        "text": "Ask someone where they got something you like.",
+        "linePrompt": "What was it?"
+      },
+      "other": {
+        "id": "leave-a-kind-note-somewhere-for-a-stranger-to-find",
+        "text": "Leave a kind note somewhere for a stranger to find.",
+        "linePrompt": "Where did you leave it?"
+      }
+    }
+  ]
+}
