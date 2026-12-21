@@ -62,6 +62,17 @@
                ReferencedContainer = "container:Packages/WhimsUI">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "WhimsDataTests"
+               BuildableName = "WhimsDataTests"
+               BlueprintName = "WhimsDataTests"
+               ReferencedContainer = "container:Packages/WhimsData">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

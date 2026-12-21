@@ -1,0 +1,156 @@
+import Foundation
+import Observation
+import UserNotifications
+import WhimsCore
+import WhimsData
+
+/// Today: the whim, the hold, your note and friends' notes.
+@MainActor
+@Observable
+final class TodayModel {
+    enum Sheet: Identifiable {
+        case note
+        case signIn
+        case code
+
+        var id: Self { self }
+    }
+
+    private(set) var today: Today?
+    private(set) var friendDays: [FriendDay] = []
+    private(set) var me: Person = FakeBackend.alex
+    private(set) var defaultAudience: Audience?
+    private(set) var dailyWhimMinute = 8 * 60
+    var sheet: Sheet?
+    /// 0...1 while "I did it" is held.
+    var holdProgress = 0.0
+    /// The paint bloom right after the hold finishes.
+    var blooming = false
+
+    private var services: Services?
+    private var askedOn: [Ask: WhimDay] = [:]
+
+    func load(_ services: Services, day: WhimDay = WhimDay(now: .now)) async {
+        self.services = services
+        let daily = services.schedule.dailyWhims(for: day)
+        let record = await services.days.record(for: day)
+        today = (try? Today(daily, done: record?.done, note: record?.note)) ?? Today(daily)
+        let account = await services.account.account()
+        me = account.me
+        defaultAudience = account.defaultAudience
+        dailyWhimMinute = account.notifications.dailyWhimMinute
+        friendDays = await (try? services.friends.friendDays(on: day)) ?? []
+    }
+
+    // MARK: Derived
+
+    var whim: Whim? { today?.whim }
+    var isDone: Bool { today?.isDone ?? false }
+
+    /// Friends who are done today: shown as faces before you're done, as notes after.
+    var doneNames: String { namesList(friendDays.map(\.person.firstName)) }
+
+    /// Friends' notes you may read now (ADR 0002): only once you're done, only audience Friends.
+    var visibleFriendDays: [FriendDay] {
+        guard let today else { return [] }
+        return friendDays.filter { friendDay in
+            guard let note = friendDay.note else { return today.friendsUnlocked }
+            return FriendNoteVisibility(noteDay: note.day, audience: note.audience, viewer: today) == .visible
+        }
+    }
+
+    var tomorrowTime: String {
+        let date = Calendar.current.date(bySettingHour: dailyWhimMinute / 60, minute: dailyWhimMinute % 60, second: 0, of: .now) ?? .now
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    func canUndo(at now: Date = .now) -> Bool { today?.canUndo(at: now) ?? false }
+
+    // MARK: Actions
+
+    func switchWhim() {
+        try? today?.switchWhim()
+    }
+
+    /// The hold finished: bloom, mark done, then open the note sheet.
+    func holdFinished() async {
+        guard var state = today, let services else { return }
+        blooming = true
+        do {
+            try state.markDone(at: .now)
+        } catch { return }
+        if let done = state.done { try? await services.days.markDone(done) }
+        try? await Task.sleep(for: .milliseconds(1100))
+        today = state
+        holdProgress = 0
+        try? await Task.sleep(for: .milliseconds(250))
+        blooming = false
+        sheet = .note
+    }
+
+    func undoDone() async {
+        guard var state = today, let services else { return }
+        try? state.undoDone(at: .now)
+        try? await services.days.undoDone(on: state.day)
+        today = state
+    }
+
+    /// Saves after the audience is known. `audience` is set when this note answered the one-time question.
+    func save(_ draft: NoteDraft, choosing audience: Audience?) async {
+        guard var state = today, let services else { return }
+        if let audience, defaultAudience == nil {
+            try? await services.account.setDefaultAudience(audience)
+            defaultAudience = audience
+        }
+        let id = state.note?.id ?? Note.ID()
+        guard let note = try? draft.makeNote(id: id, day: state.day, defaultAudience: defaultAudience) else { return }
+        try? await services.days.save(note)
+        try? state.setNote(note)
+        today = state
+    }
+
+    func deleteNote() async {
+        guard var state = today, let services else { return }
+        try? await services.days.deleteNote(on: state.day)
+        try? state.setNote(nil)
+        today = state
+    }
+
+    func toggleNice(_ friendDay: FriendDay) async {
+        guard let index = friendDays.firstIndex(where: { $0.id == friendDay.id }), let services else { return }
+        friendDays[index].isNicedByMe.toggle()
+        try? await services.friends.nice(friendDay.id, on: friendDays[index].isNicedByMe)
+    }
+
+    /// The note sheet closed after done: maybe one gentle ask (never more than one a day).
+    func doneFlowFinished() async {
+        guard let services, let state = today else { return }
+        let account = await services.account.account()
+        let doneDays = await Set(services.days.records(from: state.day.advanced(by: -365), through: state.day).map(\.day))
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        let askState = AskState(
+            today: state.day,
+            doneDays: doneDays,
+            isSignedIn: account.isSignedIn,
+            notificationsUndecided: settings.authorizationStatus == .notDetermined,
+            widgetSkippedInOnboarding: false,
+            hasWidget: false,
+            asked: askedOn
+        )
+        guard let ask = AskPolicy.ask(at: .doneFlowFinished, given: askState) else { return }
+        askedOn[ask] = state.day
+        try? await Task.sleep(for: .milliseconds(500))
+        switch ask {
+        case .signIn:
+            sheet = .signIn
+        case .notifications:
+            _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+        case .widget:
+            break
+        }
+    }
+
+    func signIn(with provider: SignInProvider) async {
+        try? await services?.account.signIn(with: provider)
+    }
+}
