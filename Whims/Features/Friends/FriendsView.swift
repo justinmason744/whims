@@ -11,6 +11,7 @@ struct FriendsView: View {
     @State private var requests: [FriendRequest] = []
     @State private var invite: URL?
     @State private var showingCode = false
+    @State private var justAdded: Person.ID?
 
     var body: some View {
         List {
@@ -50,6 +51,7 @@ struct FriendsView: View {
                     }
                     .padding(.vertical, Spacing.xxSmall)
                 }
+                .transition(.asymmetric(insertion: .opacity, removal: .opacity.combined(with: .scale(scale: 0.96))))
             }
             Section {
                 if friends.isEmpty {
@@ -62,8 +64,15 @@ struct FriendsView: View {
                         HStack(spacing: Spacing.small) {
                             FriendFace(size: 40) { RefImage(ref: person.avatar) }
                             Text(person.name).whimsType(.bodyLarge)
+                            if justAdded == person.id {
+                                Text("New friend")
+                                    .font(FeedType.meta())
+                                    .foregroundStyle(Palette.ink.opacity(0.5))
+                                    .transition(.blurFade)
+                            }
                         }
                     }
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
         }
@@ -85,10 +94,19 @@ struct FriendsView: View {
         invite = await services.account.inviteLink()
     }
 
+    /// The request folds away; an accepted friend slides in at the top of your list.
     private func answer(_ request: FriendRequest, accept: Bool) {
         Task {
             try? await services.friends.answer(request.id, accept: accept)
-            withAnimation { Task { await load() } }
+            let newFriends = await (try? services.friends.friends()) ?? friends
+            let newRequests = await (try? services.friends.requests()) ?? []
+            withAnimation(.smooth(duration: 0.45)) {
+                requests = newRequests
+                friends = newFriends
+            }
+            if accept { justAdded = request.from.id }
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.smooth(duration: 0.6)) { justAdded = nil }
         }
     }
 }

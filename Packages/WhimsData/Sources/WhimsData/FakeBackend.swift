@@ -103,7 +103,7 @@ public actor FakeBackend: DayRepository, FriendsRepository, AccountService {
     public func answer(_ id: FriendRequest.ID, accept: Bool) throws {
         guard let index = pending.firstIndex(where: { $0.id == id }) else { throw RepositoryError.notFound }
         let request = pending.remove(at: index)
-        if accept { friendList.append(request.from) }
+        if accept { friendList.insert(request.from, at: 0) }
     }
 
     public func remove(_ id: Person.ID) {

@@ -195,4 +195,21 @@ final class TourTests: XCTestCase {
         app.swipeUp(velocity: .slow)
         shot("38-references-3", after: 2)
     }
+
+    @MainActor
+    func testFriendsTour() {
+        app = XCUIApplication()
+        app.launchArguments += ["-whims.onboarded", "YES"]
+        app.launch()
+        app.tabBars.buttons["You"].tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Friends'")).firstMatch.tap()
+        shot("50-friends", after: 1.5)
+        let accept = app.buttons["Accept"].firstMatch
+        if accept.waitForExistence(timeout: 3) {
+            accept.tap()
+            shot("51-friends-accepted", after: 0.6)
+        }
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Show your code'")).firstMatch.tap()
+        shot("52-your-code", after: 2)
+    }
 }

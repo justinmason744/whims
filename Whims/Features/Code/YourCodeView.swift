@@ -4,7 +4,8 @@ import WhimsCore
 import WhimsData
 import WhimsUI
 
-/// Your code: today's whim and a QR that makes a friend request when scanned. White, almost no chrome.
+/// Your code: today's whim on top as the reason to join, then the code itself in ink on the ground,
+/// your face in its middle and your name under it. No card, no instructions.
 struct YourCodeView: View {
     let whim: Whim?
     var me: Person?
@@ -21,9 +22,23 @@ struct YourCodeView: View {
             ZStack {
                 Ground()
                 VStack(spacing: 0) {
+                    if let whim {
+                        VStack(spacing: Spacing.xSmall) {
+                            CharacterView(kind: whim.kind, mood: .done, reveal: true)
+                                .frame(width: 96, height: 96)
+                            Text("Today's whim")
+                                .font(FeedType.meta())
+                                .foregroundStyle(Palette.ink.opacity(0.5))
+                            Text(whim.text)
+                                .whimsType(.title2)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, Spacing.xxLarge)
+                        }
+                        .padding(.top, Spacing.xSmall)
+                    }
                     Spacer(minLength: 0)
-                    card
-                        .scaleEffect(shown ? 1 : 0.94)
+                    code
+                        .scaleEffect(shown ? 1 : 0.96)
                         .opacity(shown ? 1 : 0)
                     Spacer(minLength: 0)
                     if let link {
@@ -60,9 +75,9 @@ struct YourCodeView: View {
         return "Today's whim: \(whim.text) Do it with me on Whims."
     }
 
-    /// The card a friend scans: who you are, and today's whim as the reason to join.
-    private var card: some View {
-        VStack(spacing: 18) {
+    /// The code a friend scans, in ink straight on the ground, with your face and name.
+    private var code: some View {
+        VStack(spacing: Spacing.medium) {
             ZStack {
                 if let link, let qr = QRCode.image(for: link.absoluteString) {
                     Image(uiImage: qr)
@@ -71,42 +86,15 @@ struct YourCodeView: View {
                         .scaledToFit()
                         .accessibilityLabel("Your friend code")
                 }
-                Circle().fill(.white).frame(width: 70, height: 70)
+                Circle().fill(Color(red: 0.97, green: 0.975, blue: 0.98)).frame(width: 68, height: 68)
                 if let person {
-                    FriendFace(size: 58) { RefImage(ref: person.avatar) }
+                    FriendFace(size: 56) { RefImage(ref: person.avatar) }
                 }
             }
-            .frame(width: 210, height: 210)
-            VStack(spacing: 2) {
-                Text(person?.firstName ?? "")
-                    .whimsType(.title2)
-                Text("Scan to be friends on Whims")
-                    .whimsType(.caption)
-                    .foregroundStyle(Palette.ink.opacity(0.55))
-            }
-            if let whim {
-                HStack(spacing: 10) {
-                    CharacterView(kind: whim.kind, mood: .done)
-                        .frame(width: 52, height: 52)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Today's whim")
-                            .whimsType(.caption)
-                            .foregroundStyle(Palette.ramp(for: whim.kind).deep)
-                        Text(whim.text)
-                            .whimsType(.bodyMedium)
-                            .fontWeight(.medium)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(12)
-                .background(Palette.ramp(for: whim.kind).wash, in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
-            }
+            .frame(width: 224, height: 224)
+            Text(person?.firstName ?? "")
+                .whimsType(.title2)
         }
-        .padding(22)
-        .frame(width: 300)
-        .background(.white, in: RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
-        .shadow(color: .black.opacity(0.06), radius: 24, y: 8)
     }
 }
 
@@ -115,7 +103,12 @@ enum QRCode {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(string.utf8)
         filter.correctionLevel = "H"
-        guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
+        // Ink modules on nothing, so the code sits right on the ground.
+        let tint = CIFilter.falseColor()
+        tint.inputImage = filter.outputImage
+        tint.color0 = CIColor(red: 0.07, green: 0.07, blue: 0.09)
+        tint.color1 = CIColor(red: 1, green: 1, blue: 1, alpha: 0)
+        guard let output = tint.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
               let cgImage = CIContext().createCGImage(output, from: output.extent) else { return nil }
         return UIImage(cgImage: cgImage)
     }
