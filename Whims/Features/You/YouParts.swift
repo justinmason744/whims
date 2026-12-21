@@ -28,6 +28,7 @@ struct ProfileHeader: View {
                             .frame(width: 20, height: 20)
                             .glassEffect(.regular, in: .circle)
                             .offset(x: 3, y: 3)
+                            .accessibilityHidden(true)
                     }
             }
             .accessibilityLabel("Change photo")
