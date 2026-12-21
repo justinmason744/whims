@@ -107,7 +107,11 @@ struct OnboardingView: View {
     }
 
     private func primaryLabel(_ title: String) -> some View {
-        Text(title).whimsType(.bodyLarge).frame(maxWidth: .infinity).frame(height: 40)
+        // One label style for every main button, light or dark.
+        Text(title)
+            .font(Allo.font(.medium, size: 18, relativeTo: .body))
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
     }
 }
 
@@ -130,8 +134,9 @@ private struct ProgressSegments: View {
 }
 
 /// The headline every research step shares, at the board's height (548 of 852).
-/// 1. "Every day, one small ___ that makes someone's day. Yours too." The word and its character
-/// change together, the word in a fixed slot so nothing reflows.
+/// 1. "A whim is one small (character) compliment that makes someone's day." The character sits
+/// inside the sentence, right above the word it acts out; both change together in fixed slots.
+/// The one step that keeps picture and words together in the middle instead of text at the bottom.
 private struct WhatAWhimIs: View {
     @State private var index = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -142,29 +147,40 @@ private struct WhatAWhimIs: View {
 
     var body: some View {
         let (word, kind) = Self.words[index]
-        StepLayout(design: CGSize(width: 260, height: 260)) {
-            ZStack {
-                CharacterView(kind: kind, reveal: true)
-                    .id(kind)
-                    .transition(.blurFade)
-            }
-            .frame(width: 240, height: 240)
-        } words: {
-            // One size and one ink, like every other step; only the changing word steps up a weight.
+        VStack(spacing: 0) {
+            Color.clear.frame(height: StepLayout<EmptyView, EmptyView>.headerSpace)
+            Spacer(minLength: 0)
             VStack(spacing: 0) {
-                Text("Every day, one small")
+                (Text("A ") + Text("whim").fontWeight(.medium).foregroundStyle(Palette.ink)
+                    + Text(" is one small"))
+                    .whimsType(.whim)
+                    .foregroundStyle(Palette.ink.opacity(0.55))
+                ZStack {
+                    CharacterView(kind: kind, reveal: true)
+                        .id(kind)
+                        .transition(.blurFade)
+                }
+                .frame(width: 210, height: 210)
+                .padding(.vertical, 6)
                 ZStack {
                     Text(word)
-                        .fontWeight(.medium)
+                        .font(Allo.font(.medium, size: 36, relativeTo: .largeTitle))
+                        .tracking(-0.6)
+                        .foregroundStyle(Palette.ink)
                         .id(word)
                         .transition(.blurFade)
                 }
-                .frame(maxWidth: .infinity)
+                .frame(height: 46)
                 Text("that makes someone's day.")
+                    .whimsType(.whim)
+                    .foregroundStyle(Palette.ink.opacity(0.55))
+                    .padding(.top, 4)
             }
-            .whimsType(.whim)
             .multilineTextAlignment(.center)
+            Spacer(minLength: 0)
+            Color.clear.frame(height: StepLayout<EmptyView, EmptyView>.buttonSpace - 24)
         }
+        .frame(maxWidth: .infinity)
         .task {
             guard !reduceMotion else { return }
             while !Task.isCancelled {
@@ -173,17 +189,17 @@ private struct WhatAWhimIs: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Every day, one small hello, compliment, favor, dare or adventure that makes someone's day. Yours too.")
+        .accessibilityLabel("A whim is one small hello, compliment, favor, dare or adventure that makes someone's day.")
     }
 }
 
-/// 2. Low on the left, what you picture: a shrug. Then, rising into place above it, what you get.
+/// 2. Side by side on one baseline: what you picture (a shrug), then what you get, rising into place.
 private struct OtherPeople: View {
     @State private var sparks = 0.0
 
     var body: some View {
-        StepLayout(design: CGSize(width: 340, height: 330)) {
-            ZStack(alignment: .topLeading) {
+        StepLayout(design: CGSize(width: 340, height: 300)) {
+            HStack(alignment: .bottom, spacing: 18) {
                 VStack(spacing: 10) {
                     ZStack {
                         PaintPool(Palette.greyPaint)
@@ -193,9 +209,8 @@ private struct OtherPeople: View {
                     Text("You picture a shrug.")
                         .whimsType(.bodyMedium)
                         .foregroundStyle(Palette.ink.opacity(0.5))
+                        .fixedSize()
                 }
-                .frame(width: 150)
-                .offset(x: 0, y: 186)
                 .rise(0.3)
                 VStack(spacing: 10) {
                     ZStack {
@@ -204,14 +219,13 @@ private struct OtherPeople: View {
                         InkSparks(grow: sparks).frame(width: 236, height: 236).opacity(sparks)
                     }
                     .frame(width: 188, height: 188)
-                    Text("You get a grin.")
+                    Text("You get a grin!")
                         .whimsType(.bodyMedium)
+                        .fixedSize()
                 }
-                .frame(width: 200)
-                .offset(x: 140, y: 0)
                 .rise(1.1, distance: 36)
             }
-            .frame(width: 340, height: 330, alignment: .topLeading)
+            .frame(width: 340, height: 300, alignment: .bottom)
         } words: {
             StepHeadline(text: "People want to hear from you more than you think.")
         }
@@ -241,10 +255,10 @@ private struct DayWithAWhim: View {
             GeometryReader { box in
                 let size = box.size
                 ZStack(alignment: .topLeading) {
-                    InkPath(Self.down, progress: drawn, width: 3.2, color: Palette.ink.opacity(0.3))
+                    InkPath(Self.down, progress: drawn, width: 3.2, color: Palette.ink.opacity(0.16))
                     InkPath(Self.up, progress: drawn, width: 4)
                     if ends {
-                        CharacterView(kind: .sayIt, mood: .holding, grey: true, painted: false)
+                        CharacterView(kind: .share, mood: .holding, grey: true, painted: false)
                             .frame(width: 66, height: 66)
                             .position(x: size.width * 0.82, y: size.height * 0.82)
                             .opacity(0.6)
@@ -253,18 +267,17 @@ private struct DayWithAWhim: View {
                             .frame(width: 104, height: 104)
                             .position(x: size.width * 0.84, y: size.height * 0.2)
                     }
-                    Text("A day with a whim")
+                    // Each label centered under its own character.
+                    Text("Whim completed")
                         .whimsType(.bodyMedium)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.trailing, 22)
-                        .offset(y: size.height * 0.367)
+                        .fixedSize()
+                        .position(x: size.width * 0.84, y: size.height * 0.2 + 66)
                         .opacity(ends ? 1 : 0)
                     Text("A regular day")
                         .whimsType(.bodyMedium)
-                        .foregroundStyle(Palette.ink.opacity(0.5))
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.trailing, 22)
-                        .offset(y: size.height * 0.917)
+                        .foregroundStyle(Palette.ink.opacity(0.45))
+                        .fixedSize()
+                        .position(x: size.width * 0.82, y: size.height * 0.82 + 48)
                         .opacity(ends ? 1 : 0)
                 }
             }
@@ -295,7 +308,7 @@ private struct AddWidget: View {
                 ))
                 .growIn(0.2, duration: 1.2, from: 0.97, rise: 24)
         } words: {
-            StepHeadline(text: "Keep your whim on your Home Screen.")
+            StepHeadline(text: "Keep the day's whim on your Home Screen.")
         }
     }
 }
