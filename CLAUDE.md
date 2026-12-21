@@ -12,7 +12,7 @@ Design-Twitter-level craft. Native iOS 26 (Liquid Glass, SF-native spacing). If 
 | --- | --- | --- |
 | Core loop, product decisions, "are we locked in?" | `grill-me` / `grilling` (mattpocock), `ux-strategy:frame-problem` | Critique agent (see below) |
 | Turning a decision into a spec | `to-spec`, then `to-tickets` (mattpocock) | `wait-what` |
-| References | Mobbin MCP (screens and flows), recent.design | — |
+| References | Mobbin MCP (screens and flows), recent.design, 60fps.design (motion, layout, color; MCP at mcp.60fps.design once Justin connects it) | — |
 | Any UI: screens, widgets, notifications, motion | `impeccable` (and `construct-design` MCP once its key is added) | `impeccable-finish-reviewer` agent + `visual-critique:critique-screen` |
 | Platform fit | `ui-design:platform-audit`, `figma:figma-swiftui` | — |
 | Copy | `designer-toolkit:ux-writing`; no Gen Z slang, no cute filler, plain and warm | Read aloud test |

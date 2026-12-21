@@ -3,87 +3,115 @@ import WhimsCore
 import WhimsData
 import WhimsUI
 
-/// First run: why a whim is worth doing, in six short steps, then today's whim. No account, no permissions.
+/// First run: why a whim is worth doing, in five short steps, then today's whim. No account, no permissions.
+///
+/// Slow on purpose: each step's picture plays once when the step opens, and Next wakes up a
+/// beat later so people read before they tap.
 struct OnboardingView: View {
     @Environment(AppModel.self) private var app
-    @State private var step = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Tours can start on a later step with `-whims.onboardingStep N`.
+    @State private var step = UserDefaults.standard.integer(forKey: "whims.onboardingStep")
+    @State private var canAdvance = false
     @State private var info: InfoTopic?
     @State private var showingWidgetSteps = false
-    private let steps = 6
+    private let steps = 5
 
     var body: some View {
-        ZStack {
-            Ground()
-            VStack(spacing: 0) {
-                ProgressSegments(count: steps, current: step)
-                    .padding(.horizontal, Spacing.medium)
-                    .padding(.top, Spacing.xSmall)
-                HStack {
-                    if let topic = InfoTopic(step: step) {
-                        Button("About this", systemImage: "info.circle") { info = topic }
-                            .labelStyle(.iconOnly)
-                            .foregroundStyle(Palette.inkSecondary)
+        GeometryReader { _ in
+            ZStack(alignment: .top) {
+                Ground()
+                Group {
+                    switch step {
+                    case 0: WhatAWhimIs()
+                    case 1: OtherPeople()
+                    case 2: DayWithAWhim()
+                    case 3: TogetherStep()
+                    default: AddWidget()
                     }
+                }
+                .id(step)
+                .transition(.asymmetric(
+                    insertion: .opacity.combined(with: .offset(x: reduceMotion ? 0 : 28)),
+                    removal: .opacity.combined(with: .offset(x: reduceMotion ? 0 : -28))
+                ))
+                header
+                VStack {
                     Spacer()
-                    if step > 0 {
-                        Button("Skip") { app.finishOnboarding() }
-                            .whimsType(.bodyMedium)
-                    }
+                    bottomButtons
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 12)
                 }
-                .frame(height: 44)
-                .padding(.horizontal, Spacing.medium)
-                .foregroundStyle(Palette.ink)
-
-                TabView(selection: $step) {
-                    WhatAWhimIs().tag(0)
-                    OtherPeople().tag(1)
-                    You().tag(2)
-                    Variety().tag(3)
-                    Together().tag(4)
-                    AddWidget().tag(5)
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-
-                bottomButtons
-                    .padding(.horizontal, Spacing.xLarge)
-                    .padding(.bottom, Spacing.small)
             }
         }
         .sensoryFeedback(.selection, trigger: step)
+        .task(id: step) {
+            canAdvance = false
+            try? await Task.sleep(for: .seconds(reduceMotion ? 0.4 : 1.1))
+            withAnimation(.easeOut(duration: 0.4)) { canAdvance = true }
+        }
         .sheet(item: $info) { topic in InfoSheet(topic: topic) }
         .sheet(isPresented: $showingWidgetSteps, onDismiss: { app.finishOnboarding() }, content: {
             WidgetStepsSheet()
         })
     }
 
-    @ViewBuilder private var bottomButtons: some View {
-        if step == steps - 1 {
-            VStack(spacing: Spacing.small) {
-                Button { showingWidgetSteps = true } label: {
-                    Text("Add the widget").whimsType(.bodyLarge).frame(maxWidth: .infinity).padding(.vertical, 6)
+    private var header: some View {
+        VStack(spacing: 0) {
+            ProgressSegments(count: steps, current: step)
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+            HStack {
+                if let topic = InfoTopic(step: step) {
+                    Button("About the research", systemImage: "info.circle") { info = topic }
+                        .labelStyle(.iconOnly)
+                        .font(.system(size: 20))
+                        .foregroundStyle(Palette.inkTertiary)
+                        .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.glassProminent)
-                .foregroundStyle(.white)
-                Button("Not now") {
-                    app.widgetSkippedInOnboarding = true
-                    app.finishOnboarding()
+                Spacer()
+                if step > 0 {
+                    Button("Skip") {
+                        if step == steps - 1 { app.widgetSkippedInOnboarding = true }
+                        app.finishOnboarding()
+                    }
+                    .whimsType(.bodyLarge)
+                    .foregroundStyle(Palette.ink)
+                    .frame(height: 44)
                 }
-                .whimsType(.bodyMedium)
-                .foregroundStyle(Palette.ink)
-                .frame(height: 36)
             }
-            .controlSize(.large)
-        } else {
-            Button {
-                withAnimation(.easeInOut(duration: 0.35)) { step += 1 }
-            } label: {
-                Text("Next").whimsType(.bodyLarge).frame(maxWidth: .infinity).padding(.vertical, 6)
-            }
-            .buttonStyle(.glass)
-            .controlSize(.large)
-            .foregroundStyle(Palette.ink)
-            .padding(.bottom, 44)
+            .padding(.horizontal, 12)
+            .padding(.top, 2)
         }
+    }
+
+    /// One main action per step. Skipping lives in the top corner, so there is no "Not now" here.
+    private var bottomButtons: some View {
+        Group {
+            if step == steps - 1 {
+                Button { showingWidgetSteps = true } label: { primaryLabel("Add the widget") }
+                    .buttonStyle(.glassProminent)
+                    .foregroundStyle(.white)
+            } else {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.6)) { step += 1 }
+                } label: { primaryLabel("Next") }
+                    .buttonStyle(.glass)
+                    .foregroundStyle(Palette.ink)
+            }
+        }
+        .controlSize(.large)
+        .disabled(!canAdvance)
+        .opacity(canAdvance ? 1 : 0.4)
+        .padding(.bottom, 32)
+    }
+
+    private func primaryLabel(_ title: String) -> some View {
+        // One label style for every main button, light or dark.
+        Text(title)
+            .font(Allo.font(.medium, size: 18, relativeTo: .body))
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
     }
 }
 
@@ -95,384 +123,195 @@ private struct ProgressSegments: View {
         HStack(spacing: 6) {
             ForEach(0 ..< count, id: \.self) { index in
                 Capsule()
-                    .fill(Palette.ink.opacity(index <= current ? 0.85 : 0.15))
+                    .fill(index <= current ? Palette.ink : Palette.ink.opacity(0.14))
                     .frame(height: 3)
             }
         }
-        .animation(.easeInOut(duration: 0.3), value: current)
+        .animation(.easeInOut(duration: 0.5), value: current)
         .accessibilityElement()
         .accessibilityLabel("Step \(current + 1) of \(count)")
     }
 }
 
-/// Plays a one-time entrance the first time a step shows. Nothing loops except ambient motion.
-private struct Entrance: ViewModifier {
-    let delay: Double
-    @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(shown ? 1 : 0)
-            .scaleEffect(shown || reduceMotion ? 1 : 0.6)
-            .onAppear {
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.6).delay(delay)) { shown = true }
-            }
-    }
-}
-
-private extension View {
-    func entrance(_ delay: Double = 0) -> some View { modifier(Entrance(delay: delay)) }
-}
-
-private struct Headline: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .whimsType(.title1)
-            .foregroundStyle(Palette.ink)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: 320)
-    }
-}
-
-// MARK: Steps
-
+/// The headline every research step shares, at the board's height (548 of 852).
+/// 1. "A whim is one small (character) compliment that makes someone's day." The character sits
+/// inside the sentence, right above the word it acts out; both change together in fixed slots.
+/// The one step that keeps picture and words together in the middle instead of text at the bottom.
 private struct WhatAWhimIs: View {
-    private let words = ["dare", "hello", "favor", "challenge", "adventure"]
     @State private var index = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    private static let words: [(String, Kind)] = [
+        ("hello", .reachOut), ("compliment", .sayIt), ("favor", .share), ("dare", .stranger), ("adventure", .wander)
+    ]
+
     var body: some View {
-        VStack(spacing: Spacing.xxLarge) {
-            Spacer()
-            HStack(spacing: -6) {
-                ForEach(Array(Kind.allCases.enumerated()), id: \.element) { offset, kind in
-                    CharacterView(kind: kind, mood: .done)
-                        .frame(width: 60, height: 60)
-                        .offset(y: offset.isMultiple(of: 2) ? 0 : -14)
-                        .entrance(Double(offset) * 0.12)
+        let (word, kind) = Self.words[index]
+        VStack(spacing: 0) {
+            Color.clear.frame(height: StepLayout<EmptyView, EmptyView>.headerSpace)
+            Spacer(minLength: 0)
+            VStack(spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("A")
+                    Text("whim").fontWeight(.medium)
+                    Text("is one small")
                 }
-            }
-            VStack(spacing: 2) {
-                Text("A whim is a small")
-                // The word sits in its own fixed slot, so nothing around it moves.
+                .whimsType(.whim)
                 ZStack {
-                    Text("adventure").hidden()
-                    Text(words[index])
-                        .font(Allo.font(.medium, size: 28, relativeTo: .title))
-                        .id(index)
-                        .transition(reduceMotion ? .opacity : .asymmetric(
-                            insertion: .offset(y: 14).combined(with: .opacity),
-                            removal: .offset(y: -14).combined(with: .opacity)
-                        ))
+                    CharacterView(kind: kind, reveal: true)
+                        .id(kind)
+                        .transition(.blurFade)
                 }
-                .clipped()
-                Text("that makes someone's day,\nincluding yours.")
+                .frame(width: 176, height: 176)
+                .padding(.top, 10)
+                ZStack {
+                    Text(word)
+                        .font(Allo.font(.medium, size: 36, relativeTo: .largeTitle))
+                        .tracking(-0.6)
+                        .id(word)
+                        .transition(.blurFade)
+                }
+                .frame(height: 46)
+                Text("that makes someone's day.")
+                    .whimsType(.whim)
+                    .padding(.top, 6)
             }
-            .font(Allo.font(.regular, size: 28, relativeTo: .title))
-            .tracking(-0.6)
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
-            .accessibilityElement()
-            .accessibilityLabel("A whim is a small dare that makes someone's day, including yours.")
-            Spacer()
+            Spacer(minLength: 0)
+            Color.clear.frame(height: StepLayout<EmptyView, EmptyView>.buttonSpace - 24)
+        }
+        .frame(maxWidth: .infinity)
+        .task {
+            guard !reduceMotion else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3.4))
+                withAnimation(.smooth(duration: 0.7)) { index = (index + 1) % Self.words.count }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("A whim is one small hello, compliment, favor, dare or adventure that makes someone's day.")
+    }
+}
+
+/// 2. Side by side on one baseline: what you picture (a shrug), then what you get, rising into place.
+private struct OtherPeople: View {
+    @State private var sparks = 0.0
+
+    var body: some View {
+        StepLayout(design: CGSize(width: 340, height: 300)) {
+            HStack(alignment: .bottom, spacing: 18) {
+                VStack(spacing: 10) {
+                    ZStack {
+                        PaintPool(Palette.greyPaint)
+                        CharacterView(kind: .sayIt, mood: .holding, grey: true, painted: false)
+                            .padding([.horizontal, .top], 24)
+                            .padding(.bottom, 12)
+                    }
+                    .frame(width: 112, height: 112)
+                    Text("You picture a shrug.")
+                        .whimsType(.bodyMedium)
+                        .foregroundStyle(Palette.ink.opacity(0.5))
+                        .fixedSize()
+                }
+                .rise(0.3)
+                VStack(spacing: 10) {
+                    ZStack {
+                        PaintPool(Palette.ramp(for: .reachOut))
+                        CharacterView(kind: .reachOut, mood: .done, painted: false).padding(12)
+                        InkSparks(grow: sparks).frame(width: 236, height: 236).opacity(sparks)
+                    }
+                    .frame(width: 188, height: 188)
+                    Text("You get a grin!")
+                        .whimsType(.bodyMedium)
+                        .fixedSize()
+                }
+                .rise(1.1, distance: 36)
+            }
+            .frame(width: 340, height: 300, alignment: .bottom)
+        } words: {
+            StepHeadline(text: "People want to hear from you more than you think.")
         }
         .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(reduceMotion ? 3 : 2.2))
-                withAnimation(Motion.swapWordIn.animation(reduceMotion: reduceMotion)) {
-                    index = (index + 1) % words.count
-                }
-            }
+            try? await Task.sleep(for: .seconds(1.8))
+            withAnimation(.smooth(duration: 0.8)) { sparks = 1 }
         }
     }
 }
 
-private struct OtherPeople: View {
-    var body: some View {
-        VStack(spacing: Spacing.xxLarge) {
-            Spacer()
-            HStack(alignment: .bottom, spacing: Spacing.xLarge) {
-                VStack(spacing: Spacing.small) {
-                    CharacterView(kind: .sayIt, mood: .waiting, boils: false, grey: true)
-                        .frame(width: 84, height: 84)
-                    Text("What you expect").whimsType(.caption).foregroundStyle(Palette.inkSecondary)
-                }
-                VStack(spacing: Spacing.small) {
-                    CharacterView(kind: .reachOut, mood: .done)
-                        .frame(width: 170, height: 170)
-                        .entrance(0.25)
-                    Text("How they feel").whimsType(.caption).foregroundStyle(Palette.ink)
-                }
-            }
-            Headline(text: "People want to hear from you more than you think.")
-            Spacer()
-        }
-    }
-}
+/// 3. Two paths draw out from the left: a day with a whim climbs, a regular day sags.
+private struct DayWithAWhim: View {
+    @State private var drawn = 0.0
+    @State private var ends = false
 
-private struct You: View {
-    @State private var drawn = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let up: [UnitPoint] = [
+        UnitPoint(x: 0.087, y: 0.56), UnitPoint(x: 0.28, y: 0.538), UnitPoint(x: 0.46, y: 0.44),
+        UnitPoint(x: 0.62, y: 0.33), UnitPoint(x: 0.74, y: 0.26)
+    ]
+    private static let down: [UnitPoint] = [
+        UnitPoint(x: 0.087, y: 0.56), UnitPoint(x: 0.3, y: 0.593), UnitPoint(x: 0.48, y: 0.7),
+        UnitPoint(x: 0.62, y: 0.76), UnitPoint(x: 0.72, y: 0.79)
+    ]
 
     var body: some View {
-        VStack(spacing: Spacing.xxLarge) {
-            Spacer()
-            ZStack(alignment: .topLeading) {
-                ForkPaths()
-                    .trim(from: 0, to: drawn || reduceMotion ? 1 : 0)
-                    .stroke(Palette.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                ForkPaths(lower: true)
-                    .trim(from: 0, to: drawn || reduceMotion ? 1 : 0)
-                    .stroke(Palette.inkTertiary, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [2, 6]))
-                CharacterView(kind: .stranger, mood: .done)
-                    .frame(width: 76, height: 76)
-                    .offset(x: 250, y: 4)
-                    .opacity(drawn ? 1 : 0)
-                Text("A day with a whim").whimsType(.caption).offset(x: 196, y: 92)
-                CharacterView(kind: .stranger, mood: .waiting, boils: false, grey: true)
-                    .frame(width: 44, height: 44)
-                    .offset(x: 268, y: 160)
-                Text("A regular day").whimsType(.caption).foregroundStyle(Palette.inkSecondary).offset(x: 222, y: 210)
-            }
-            .frame(width: 330, height: 230, alignment: .topLeading)
-            .accessibilityHidden(true)
-            Headline(text: "Small kind acts make your own day better, too.")
-            Spacer()
-        }
-        .onAppear { withAnimation(.easeOut(duration: 1.1)) { drawn = true } }
-    }
-}
-
-private struct ForkPaths: Shape {
-    var lower = false
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let start = CGPoint(x: 10, y: rect.midY + 10)
-        path.move(to: start)
-        if lower {
-            path.addCurve(to: CGPoint(x: 258, y: 180), control1: CGPoint(x: 120, y: start.y), control2: CGPoint(x: 180, y: 180))
-        } else {
-            path.addCurve(to: CGPoint(x: 262, y: 56), control1: CGPoint(x: 120, y: start.y), control2: CGPoint(x: 180, y: 60))
-        }
-        return path
-    }
-}
-
-private struct Variety: View {
-    var body: some View {
-        VStack(spacing: Spacing.xxLarge) {
-            Spacer()
-            HStack(spacing: Spacing.xSmall) {
-                ForEach(Array(Kind.allCases.enumerated()), id: \.element) { offset, kind in
-                    CharacterView(kind: kind, mood: .done)
-                        .frame(width: 60, height: 60)
-                        .entrance(Double(offset) * 0.18)
-                }
-            }
-            Headline(text: "Every morning, a new whim for everyone.")
-            Spacer()
-        }
-    }
-}
-
-private struct Together: View {
-    private let people = [FakeBackend.maya, FakeBackend.jordan, FakeBackend.sam, FakeBackend.priya, FakeBackend.alex]
-    private let slots: [(CGFloat, CGFloat, CGFloat)] = [(-120, 30, 56), (90, -90, 46), (120, 90, 38), (140, 10, 52), (-90, -80, 44)]
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        VStack(spacing: Spacing.xxLarge) {
-            Spacer()
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
-                let time = context.date.timeIntervalSinceReferenceDate
-                ZStack {
-                    CharacterView(kind: .stranger, mood: .done).frame(width: 96, height: 96)
-                    ForEach(Array(people.enumerated()), id: \.element.id) { index, person in
-                        let (x, y, size) = slots[index]
-                        FriendFace(size: size) { RefImage(ref: person.avatar) }
-                            .offset(x: x + CGFloat(sin(time / 3 + Double(index))) * 6, y: y + CGFloat(cos(time / 3.5 + Double(index))) * 5)
-                            .entrance(0.1 + Double(index) * 0.1)
+        StepLayout(design: CGSize(width: 353, height: 340)) {
+            GeometryReader { box in
+                let size = box.size
+                ZStack(alignment: .topLeading) {
+                    InkPath(Self.down, progress: drawn, width: 3.2, color: Palette.ink.opacity(0.16))
+                    InkPath(Self.up, progress: drawn, width: 4)
+                    if ends {
+                        CharacterView(kind: .share, mood: .holding, grey: true, painted: false)
+                            .frame(width: 66, height: 66)
+                            .position(x: size.width * 0.82, y: size.height * 0.82)
+                            .opacity(0.6)
+                            .transition(.opacity.animation(.easeOut(duration: 0.5)))
+                        CharacterView(kind: .stranger, mood: .done, reveal: true)
+                            .frame(width: 104, height: 104)
+                            .position(x: size.width * 0.84, y: size.height * 0.2)
                     }
+                    // Each label centered under its own character.
+                    Text("Whim completed")
+                        .whimsType(.bodyMedium)
+                        .fixedSize()
+                        .position(x: size.width * 0.84, y: size.height * 0.2 + 66)
+                        .opacity(ends ? 1 : 0)
+                    Text("A regular day")
+                        .whimsType(.bodyMedium)
+                        .foregroundStyle(Palette.ink.opacity(0.45))
+                        .fixedSize()
+                        .position(x: size.width * 0.82, y: size.height * 0.82 + 48)
+                        .opacity(ends ? 1 : 0)
                 }
-                .frame(height: 260)
             }
-            .accessibilityHidden(true)
-            VStack(spacing: Spacing.small) {
-                Headline(text: "You're never doing it alone.")
-                Text("41,208 people did today's whim")
-                    .whimsType(.caption)
-                    .foregroundStyle(Palette.inkSecondary)
-            }
-            Spacer()
+        } words: {
+            StepHeadline(text: "Small kind acts make your own day better, too.")
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(0.3))
+            withAnimation(.timingCurve(0.33, 1, 0.68, 1, duration: 1.6)) { drawn = 1 }
+            try? await Task.sleep(for: .seconds(1.36))
+            withAnimation(.easeOut(duration: 0.5)) { ends = true }
         }
     }
 }
 
+/// 5. The widget, on a real-looking phone held straight on, fading out at the bottom of the picture.
 private struct AddWidget: View {
     var body: some View {
-        VStack(spacing: Spacing.xxLarge) {
-            Spacer()
-            WidgetMock()
-                .entrance(0.1)
-            Headline(text: "Keep your whim on your Home Screen.")
-            Spacer()
-        }
-    }
-}
-
-/// A medium Home Screen widget, as it will look.
-struct WidgetMock: View {
-    var body: some View {
-        let whim = Schedule.bundled.dailyWhims(for: WhimDay(now: .now)).main
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(WhimDay(now: .now).date.formatted(.dateTime.weekday(.wide)))
-                    .whimsType(.caption)
-                    .foregroundStyle(Palette.inkSecondary)
-                Text(whim.text)
-                    .whimsType(.title2)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Spacing.small)
-            CharacterView(kind: whim.kind, mood: .waiting)
-                .frame(width: 64, height: 64)
-        }
-        .padding(Spacing.large)
-        .frame(width: 330, height: 156, alignment: .topLeading)
-        .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .shadow(color: .black.opacity(0.05), radius: 14, y: 4)
-    }
-}
-
-// MARK: Sheets
-
-enum InfoTopic: String, Identifiable {
-    case people, you, variety, together
-
-    var id: String { rawValue }
-
-    init?(step: Int) {
-        switch step {
-        case 1: self = .people
-        case 2: self = .you
-        case 3: self = .variety
-        case 4: self = .together
-        default: return nil
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .people: "People want to hear from you more than you think."
-        case .you: "Small kind acts lift the mood of the person doing them."
-        case .variety: "Mixing up what you do keeps it working."
-        case .together: "Everyone gets the same whim each day."
-        }
-    }
-
-    var body: String {
-        switch self {
-        case .people:
-            "In studies with thousands of people, those who sent a quick note or a thank-you guessed it would barely matter. "
-                + "The people who got them were much happier than the senders expected."
-        case .you:
-            "A review of 27 studies found that doing small kind things lifts your own mood, not just the other person's."
-        case .variety:
-            "Doing the same kind act again and again wears off. Changing what you do each day keeps the lift."
-        case .together:
-            "It's easier to say hello to a stranger when you know your friends are doing the same today. "
-                + "That's why everyone gets one shared whim."
-        }
-    }
-}
-
-private struct InfoSheet: View {
-    let topic: InfoTopic
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.medium) {
-            Text(topic.title).whimsType(.title2)
-            Text(topic.body).whimsType(.bodyLarge)
-            Text("Sources are in Settings, under References.")
-                .whimsType(.caption)
-                .foregroundStyle(Palette.inkSecondary)
-        }
-        .foregroundStyle(Palette.ink)
-        .padding(Spacing.xLarge)
-        .presentationDetents([.height(330)])
-        .presentationDragIndicator(.visible)
-    }
-}
-
-struct WidgetStepsSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.large) {
-            Text("Add it in three steps").whimsType(.title2)
-            ForEach(Array([
-                "Touch and hold an empty spot on your Home Screen.",
-                "Tap Edit, then Add Widget.",
-                "Search for Whims and pick a size."
-            ].enumerated()), id: \.offset) { index, line in
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.small) {
-                    Text("\(index + 1)")
-                        .whimsType(.caption)
-                        .fontWeight(.medium)
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(Palette.ink, in: Circle())
-                    Text(line).whimsType(.bodyLarge)
-                }
-            }
-            Button { dismiss() } label: {
-                Text("Got it").whimsType(.bodyLarge).frame(maxWidth: .infinity).padding(.vertical, 6)
-            }
-            .buttonStyle(.glassProminent)
-            .foregroundStyle(.white)
-            .controlSize(.large)
-        }
-        .foregroundStyle(Palette.ink)
-        .padding(Spacing.xLarge)
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.visible)
-    }
-}
-
-/// From onboarding into the first whim: the date, the character comes alive, the whim, then Today.
-struct FirstWhimSplash: View {
-    @Environment(AppModel.self) private var app
-    @State private var shown = false
-
-    var body: some View {
-        let today = WhimDay(now: .now)
-        let whim = Schedule.bundled.dailyWhims(for: today).main
-        ZStack {
-            Ground()
-            VStack(spacing: Spacing.large) {
-                Text(today.longTitle).whimsType(.bodyMedium).foregroundStyle(Palette.inkSecondary)
-                CharacterView(kind: whim.kind, mood: .waiting)
-                    .frame(width: 132, height: 132)
-                    .scaleEffect(shown ? 1 : 0.3)
-                    .opacity(shown ? 1 : 0)
-                Text(whim.text)
-                    .whimsType(.whim)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 270)
-                    .opacity(shown ? 1 : 0)
-                    .offset(y: shown ? 0 : 14)
-            }
-            .foregroundStyle(Palette.ink)
-        }
-        .task {
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.2)) { shown = true }
-            try? await Task.sleep(for: .seconds(2.2))
-            app.enterApp()
+        StepLayout(design: CGSize(width: 320, height: 430)) {
+            AngledPhone()
+                .frame(width: 300, height: 613, alignment: .top)
+                .frame(width: 320, height: 430, alignment: .top)
+                .clipped()
+                .mask(LinearGradient(
+                    stops: [.init(color: .black, location: 0.72), .init(color: .clear, location: 1)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ))
+                .growIn(0.2, duration: 1.2, from: 0.97, rise: 24)
+        } words: {
+            StepHeadline(text: "Keep the day's whim on your Home Screen.")
         }
     }
 }

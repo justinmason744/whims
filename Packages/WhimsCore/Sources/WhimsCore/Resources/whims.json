@@ -6,12 +6,15 @@
       "main": {
         "id": "text-someone-you-miss",
         "text": "Text someone you miss.",
-        "linePrompt": "Who did you text?"
+        "linePrompt": "Who did you text?",
+        "done": "texted someone they miss"
       },
       "other": {
         "id": "send-a-friend-a-photo-that-reminds-you-of-them",
         "text": "Send a friend a photo that reminds you of them.",
-        "linePrompt": "What was the photo?"
+        "linePrompt": "What was the photo?",
+        "done": "sent a friend a photo",
+        "kind": "share"
       }
     },
     {
@@ -19,12 +22,15 @@
       "main": {
         "id": "tell-a-friend-one-specific-thing-you-admire-about-them",
         "text": "Tell a friend one specific thing you admire about them.",
-        "linePrompt": "What do you admire?"
+        "linePrompt": "What do you admire?",
+        "done": "told a friend what they admire about them"
       },
       "other": {
         "id": "tell-someone-they-were-right-about-something",
         "text": "Tell someone they were right about something.",
-        "linePrompt": "What were they right about?"
+        "linePrompt": "What were they right about?",
+        "done": "told someone they were right",
+        "kind": "reachOut"
       }
     },
     {
@@ -32,12 +38,15 @@
       "main": {
         "id": "compliment-a-stranger",
         "text": "Compliment a stranger.",
-        "linePrompt": "What did you say?"
+        "linePrompt": "What did you say?",
+        "done": "complimented a stranger"
       },
       "other": {
         "id": "say-good-morning-to-someone-you-pass",
         "text": "Say good morning to someone you pass.",
-        "linePrompt": "Who said it back?"
+        "linePrompt": "Who said it back?",
+        "done": "said good morning to a passerby",
+        "kind": "sayIt"
       }
     },
     {
@@ -45,12 +54,15 @@
       "main": {
         "id": "bring-a-friend-a-snack-or-a-coffee",
         "text": "Bring a friend a snack or a coffee.",
-        "linePrompt": "Who got it?"
+        "linePrompt": "Who got it?",
+        "done": "brought a friend a coffee"
       },
       "other": {
         "id": "share-your-lunch-or-a-snack-with-someone",
         "text": "Share your lunch or a snack with someone.",
-        "linePrompt": "What did you share?"
+        "linePrompt": "What did you share?",
+        "done": "shared their lunch",
+        "kind": "reachOut"
       }
     },
     {
@@ -58,12 +70,15 @@
       "main": {
         "id": "walk-through-a-neighborhood-youve-never-explored",
         "text": "Walk through a neighborhood you've never explored.",
-        "linePrompt": "Where did you go?"
+        "linePrompt": "Where did you go?",
+        "done": "explored a new neighborhood"
       },
       "other": {
         "id": "take-a-different-route-home",
         "text": "Take a different route home.",
-        "linePrompt": "What did you notice?"
+        "linePrompt": "What did you notice?",
+        "done": "took a different way home",
+        "kind": "stranger"
       }
     },
     {
@@ -71,12 +86,15 @@
       "main": {
         "id": "thank-someone-for-something-they-did-months-ago",
         "text": "Thank someone for something they did months ago.",
-        "linePrompt": "What did they do?"
+        "linePrompt": "What did they do?",
+        "done": "thanked someone for something from months ago"
       },
       "other": {
         "id": "write-a-two-line-thank-you-note-and-hand-it-over",
         "text": "Write a two-line thank-you note and hand it over.",
-        "linePrompt": "Who got the note?"
+        "linePrompt": "Who got the note?",
+        "done": "handed someone a thank-you note",
+        "kind": "reachOut"
       }
     },
     {
@@ -84,12 +102,15 @@
       "main": {
         "id": "call-a-family-member-just-to-chat",
         "text": "Call a family member just to chat.",
-        "linePrompt": "Who picked up?"
+        "linePrompt": "Who picked up?",
+        "done": "called family just to chat"
       },
       "other": {
         "id": "send-a-voice-memo-to-a-friend-instead-of-a-text",
         "text": "Send a voice memo to a friend instead of a text.",
-        "linePrompt": "Who did you send it to?"
+        "linePrompt": "Who did you send it to?",
+        "done": "sent a friend a voice memo",
+        "kind": "share"
       }
     },
     {
@@ -97,12 +118,15 @@
       "main": {
         "id": "eat-lunch-somewhere-new",
         "text": "Eat lunch somewhere new.",
-        "linePrompt": "Where did you go?"
+        "linePrompt": "Where did you go?",
+        "done": "ate lunch somewhere new"
       },
       "other": {
         "id": "order-something-youve-never-tried",
         "text": "Order something you've never tried.",
-        "linePrompt": "What did you order?"
+        "linePrompt": "What did you order?",
+        "done": "ordered something new",
+        "kind": "stranger"
       }
     },
     {
@@ -110,12 +134,15 @@
       "main": {
         "id": "ask-a-stranger-for-a-recommendation",
         "text": "Ask a stranger for a recommendation.",
-        "linePrompt": "What did they recommend?"
+        "linePrompt": "What did they recommend?",
+        "done": "asked a stranger for a recommendation"
       },
       "other": {
         "id": "ask-a-barista-or-cashier-how-their-day-is-going",
         "text": "Ask a barista or cashier how their day is going.",
-        "linePrompt": "What did they say?"
+        "linePrompt": "What did they say?",
+        "done": "asked a barista how their day was going",
+        "kind": "sayIt"
       }
     },
     {
@@ -123,12 +150,15 @@
       "main": {
         "id": "lend-someone-a-book-you-love",
         "text": "Lend someone a book you love.",
-        "linePrompt": "Which book?"
+        "linePrompt": "Which book?",
+        "done": "lent someone a favorite book"
       },
       "other": {
         "id": "recommend-a-show-or-podcast-to-a-friend",
         "text": "Recommend a show or podcast to a friend.",
-        "linePrompt": "What did you recommend?"
+        "linePrompt": "What did you recommend?",
+        "done": "recommended a show to a friend",
+        "kind": "reachOut"
       }
     },
     {
@@ -136,12 +166,15 @@
       "main": {
         "id": "compliment-someones-dog-to-its-owner",
         "text": "Compliment someone's dog to its owner.",
-        "linePrompt": "Whose pet was it?"
+        "linePrompt": "Whose pet was it?",
+        "done": "complimented someone's dog"
       },
       "other": {
         "id": "ask-someone-their-dogs-name",
         "text": "Ask someone their dog's name.",
-        "linePrompt": "What was the dog's name?"
+        "linePrompt": "What was the dog's name?",
+        "done": "asked someone their dog's name",
+        "kind": "sayIt"
       }
     },
     {
@@ -149,12 +182,15 @@
       "main": {
         "id": "take-a-15-minute-walk-with-no-headphones",
         "text": "Take a 15-minute walk with no headphones.",
-        "linePrompt": "What did you hear?"
+        "linePrompt": "What did you hear?",
+        "done": "took a walk with no headphones"
       },
       "other": {
         "id": "sit-outside-for-ten-minutes-and-look-around",
         "text": "Sit outside for ten minutes and look around.",
-        "linePrompt": "What did you see?"
+        "linePrompt": "What did you see?",
+        "done": "sat outside and looked around",
+        "kind": "stranger"
       }
     },
     {
@@ -162,12 +198,15 @@
       "main": {
         "id": "ask-an-old-friend-how-theyre-really-doing",
         "text": "Ask an old friend how they're really doing.",
-        "linePrompt": "Who did you ask?"
+        "linePrompt": "Who did you ask?",
+        "done": "checked in on an old friend"
       },
       "other": {
         "id": "reply-to-a-message-youve-been-putting-off",
         "text": "Reply to a message you've been putting off.",
-        "linePrompt": "Whose message was it?"
+        "linePrompt": "Whose message was it?",
+        "done": "answered a message they'd put off",
+        "kind": "share"
       }
     },
     {
@@ -175,12 +214,15 @@
       "main": {
         "id": "teach-someone-something-youre-good-at",
         "text": "Teach someone something you're good at.",
-        "linePrompt": "What did you teach?"
+        "linePrompt": "What did you teach?",
+        "done": "taught someone something"
       },
       "other": {
         "id": "share-a-tip-that-saves-you-time",
         "text": "Share a tip that saves you time.",
-        "linePrompt": "What was the tip?"
+        "linePrompt": "What was the tip?",
+        "done": "shared a time-saving tip",
+        "kind": "reachOut"
       }
     },
     {
@@ -188,12 +230,15 @@
       "main": {
         "id": "tell-a-family-member-something-you-learned-from-them",
         "text": "Tell a family member something you learned from them.",
-        "linePrompt": "What did you learn?"
+        "linePrompt": "What did you learn?",
+        "done": "thanked family for a lesson"
       },
       "other": {
         "id": "tell-someone-their-advice-helped-you",
         "text": "Tell someone their advice helped you.",
-        "linePrompt": "What was the advice?"
+        "linePrompt": "What was the advice?",
+        "done": "told someone their advice helped",
+        "kind": "reachOut"
       }
     },
     {
@@ -201,12 +246,15 @@
       "main": {
         "id": "visit-a-local-shop-you-always-walk-past",
         "text": "Visit a local shop you always walk past.",
-        "linePrompt": "Which shop was it?"
+        "linePrompt": "Which shop was it?",
+        "done": "visited a local shop"
       },
       "other": {
         "id": "browse-a-shelf-at-a-bookstore-or-library-youd-normally-skip",
         "text": "Browse a shelf at a bookstore or library you'd normally skip.",
-        "linePrompt": "What did you find?"
+        "linePrompt": "What did you find?",
+        "done": "browsed a new shelf at the library",
+        "kind": "stranger"
       }
     },
     {
@@ -214,12 +262,15 @@
       "main": {
         "id": "bring-flowers-to-a-friend",
         "text": "Bring flowers to a friend.",
-        "linePrompt": "Who got the flowers?"
+        "linePrompt": "Who got the flowers?",
+        "done": "brought a friend flowers"
       },
       "other": {
         "id": "pick-up-a-small-thing-for-someone-on-your-way",
         "text": "Pick up a small thing for someone on your way.",
-        "linePrompt": "What did you pick up?"
+        "linePrompt": "What did you pick up?",
+        "done": "picked up a little something for someone",
+        "kind": "reachOut"
       }
     },
     {
@@ -227,12 +278,15 @@
       "main": {
         "id": "tell-a-coworker-or-classmate-they-did-great-work",
         "text": "Tell a coworker or classmate they did great work.",
-        "linePrompt": "What did they do?"
+        "linePrompt": "What did they do?",
+        "done": "told someone they did great work"
       },
       "other": {
         "id": "give-someone-credit-in-front-of-others",
         "text": "Give someone credit in front of others.",
-        "linePrompt": "Who got the credit?"
+        "linePrompt": "Who got the credit?",
+        "done": "gave someone credit out loud",
+        "kind": "reachOut"
       }
     },
     {
@@ -240,12 +294,15 @@
       "main": {
         "id": "invite-someone-to-get-coffee-this-week",
         "text": "Invite someone to get coffee this week.",
-        "linePrompt": "Who said yes?"
+        "linePrompt": "Who said yes?",
+        "done": "invited someone for coffee"
       },
       "other": {
         "id": "make-a-plan-with-a-friend-you-keep-meaning-to-see",
         "text": "Make a plan with a friend you keep meaning to see.",
-        "linePrompt": "What's the plan?"
+        "linePrompt": "What's the plan?",
+        "done": "made plans with a friend",
+        "kind": "share"
       }
     },
     {
@@ -253,12 +310,15 @@
       "main": {
         "id": "start-a-conversation-with-someone-in-line",
         "text": "Start a conversation with someone in line.",
-        "linePrompt": "What did you talk about?"
+        "linePrompt": "What did you talk about?",
+        "done": "chatted with someone in line"
       },
       "other": {
         "id": "thank-someone-whose-work-usually-goes-unnoticed",
         "text": "Thank someone whose work usually goes unnoticed.",
-        "linePrompt": "Who did you thank?"
+        "linePrompt": "Who did you thank?",
+        "done": "thanked someone who usually goes unthanked",
+        "kind": "sayIt"
       }
     },
     {
@@ -266,12 +326,15 @@
       "main": {
         "id": "offer-to-help-someone-with-a-chore",
         "text": "Offer to help someone with a chore.",
-        "linePrompt": "What did you help with?"
+        "linePrompt": "What did you help with?",
+        "done": "helped someone with a chore"
       },
       "other": {
         "id": "do-one-chore-that-someone-else-usually-does",
         "text": "Do one chore that someone else usually does.",
-        "linePrompt": "Which chore was it?"
+        "linePrompt": "Which chore was it?",
+        "done": "did someone else's chore",
+        "kind": "reachOut"
       }
     },
     {
@@ -279,12 +342,15 @@
       "main": {
         "id": "learn-the-name-of-someone-you-see-often-but-never-talk-to",
         "text": "Learn the name of someone you see often but never talk to.",
-        "linePrompt": "What's their name?"
+        "linePrompt": "What's their name?",
+        "done": "learned a familiar face's name"
       },
       "other": {
         "id": "hold-a-door-and-say-something-kind",
         "text": "Hold a door and say something kind.",
-        "linePrompt": "What did you say?"
+        "linePrompt": "What did you say?",
+        "done": "held a door and said something kind",
+        "kind": "sayIt"
       }
     },
     {
@@ -292,12 +358,15 @@
       "main": {
         "id": "text-a-former-teacher-or-mentor-to-say-thanks",
         "text": "Text a former teacher or mentor to say thanks.",
-        "linePrompt": "Who did you thank?"
+        "linePrompt": "Who did you thank?",
+        "done": "thanked an old teacher"
       },
       "other": {
         "id": "check-in-on-a-coworker-or-classmate-whos-been-quiet",
         "text": "Check in on a coworker or classmate who's been quiet.",
-        "linePrompt": "Who did you check in on?"
+        "linePrompt": "Who did you check in on?",
+        "done": "checked in on someone who's been quiet",
+        "kind": "share"
       }
     },
     {
@@ -305,12 +374,15 @@
       "main": {
         "id": "find-the-best-spot-in-a-nearby-park",
         "text": "Find the best spot in a nearby park.",
-        "linePrompt": "Where was the spot?"
+        "linePrompt": "Where was the spot?",
+        "done": "found the best spot in the park"
       },
       "other": {
         "id": "watch-the-sunset-from-somewhere-outside",
         "text": "Watch the sunset from somewhere outside.",
-        "linePrompt": "Where did you watch it?"
+        "linePrompt": "Where did you watch it?",
+        "done": "watched the sunset",
+        "kind": "stranger"
       }
     },
     {
@@ -318,12 +390,15 @@
       "main": {
         "id": "tell-a-friend-why-youre-glad-you-met",
         "text": "Tell a friend why you're glad you met.",
-        "linePrompt": "How did you meet?"
+        "linePrompt": "How did you meet?",
+        "done": "told a friend why they're glad they met"
       },
       "other": {
         "id": "tell-someone-what-you-like-about-their-style",
         "text": "Tell someone what you like about their style.",
-        "linePrompt": "What did you notice?"
+        "linePrompt": "What did you notice?",
+        "done": "complimented someone's style",
+        "kind": "reachOut"
       }
     },
     {
@@ -331,12 +406,15 @@
       "main": {
         "id": "send-a-friend-a-song-that-made-you-think-of-them",
         "text": "Send a friend a song that made you think of them.",
-        "linePrompt": "What song was it?"
+        "linePrompt": "What song was it?",
+        "done": "sent a friend a song"
       },
       "other": {
         "id": "wish-someone-luck-on-something-coming-up-for-them",
         "text": "Wish someone luck on something coming up for them.",
-        "linePrompt": "What's coming up for them?"
+        "linePrompt": "What's coming up for them?",
+        "done": "wished someone luck",
+        "kind": "share"
       }
     },
     {
@@ -344,12 +422,15 @@
       "main": {
         "id": "invite-someone-on-a-short-walk",
         "text": "Invite someone on a short walk.",
-        "linePrompt": "Who came along?"
+        "linePrompt": "Who came along?",
+        "done": "went on a walk with someone"
       },
       "other": {
         "id": "take-a-photo-of-something-beautiful-on-your-way",
         "text": "Take a photo of something beautiful on your way.",
-        "linePrompt": "What did you find?"
+        "linePrompt": "What did you find?",
+        "done": "photographed something beautiful",
+        "kind": "stranger"
       }
     },
     {
@@ -357,12 +438,15 @@
       "main": {
         "id": "send-a-photo-from-a-good-memory-to-the-people-in-it",
         "text": "Send a photo from a good memory to the people in it.",
-        "linePrompt": "What was the memory?"
+        "linePrompt": "What was the memory?",
+        "done": "shared a photo from a good memory"
       },
       "other": {
         "id": "give-something-you-dont-use-to-someone-who-will",
         "text": "Give something you don't use to someone who will.",
-        "linePrompt": "What did you give away?"
+        "linePrompt": "What did you give away?",
+        "done": "gave away something to someone who'll use it",
+        "kind": "reachOut"
       }
     },
     {
@@ -370,12 +454,15 @@
       "main": {
         "id": "tell-someone-youre-proud-of-them",
         "text": "Tell someone you're proud of them.",
-        "linePrompt": "Who did you tell?"
+        "linePrompt": "Who did you tell?",
+        "done": "told someone they're proud of them"
       },
       "other": {
         "id": "tell-someone-youre-glad-theyre-in-your-life",
         "text": "Tell someone you're glad they're in your life.",
-        "linePrompt": "Who did you tell?"
+        "linePrompt": "Who did you tell?",
+        "done": "told someone they're glad they're around",
+        "kind": "reachOut"
       }
     },
     {
@@ -383,12 +470,15 @@
       "main": {
         "id": "ask-someone-where-they-got-something-you-like",
         "text": "Ask someone where they got something you like.",
-        "linePrompt": "What was it?"
+        "linePrompt": "What was it?",
+        "done": "asked someone where they got something"
       },
       "other": {
         "id": "leave-a-kind-note-somewhere-for-a-stranger-to-find",
         "text": "Leave a kind note somewhere for a stranger to find.",
-        "linePrompt": "Where did you leave it?"
+        "linePrompt": "Where did you leave it?",
+        "done": "left a kind note for a stranger",
+        "kind": "sayIt"
       }
     }
   ]

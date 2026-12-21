@@ -6,8 +6,11 @@ import WhimsUI
 /// After the hold: an optional photo, one line and a feeling. One job; who sees it is the next sheet.
 struct NoteSheet: View {
     @Bindable var model: TodayModel
-    @Environment(\.dismiss) private var dismiss
+    let onClose: () -> Void
     @Environment(\.services) private var services
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The watercolor has filled the screen and the composer is showing.
+    @State private var open = false
 
     @State private var draft = NoteDraft()
     @State private var pickerItem: PhotosPickerItem?
@@ -16,15 +19,34 @@ struct NoteSheet: View {
     @FocusState private var lineFocused: Bool
 
     var body: some View {
+        ZStack {
+            WatercolorFill(filled: open, ramp: Palette.ramp(for: model.whim?.kind ?? .stranger))
+            composer
+                .opacity(open ? 1 : 0)
+                .offset(y: open || reduceMotion ? 0 : 18)
+        }
+        .onAppear {
+            withAnimation(.smooth(duration: reduceMotion ? 0.2 : 0.75)) { open = true }
+        }
+    }
+
+    /// Fades the composer and drains the watercolor, then closes.
+    private func dismiss() {
+        lineFocused = false
+        withAnimation(.smooth(duration: 0.45)) { open = false }
+        Task {
+            try? await Task.sleep(for: .seconds(0.45))
+            onClose()
+        }
+    }
+
+    private var composer: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: Spacing.large) {
-                PhotoSlot(
-                    photo: draft.photo,
-                    kind: model.whim?.kind ?? .stranger,
-                    feeling: draft.feeling,
-                    compact: lineFocused,
-                    pickerItem: $pickerItem
-                )
+                if let whim = model.whim {
+                    WhimRecap(whim: whim, feeling: draft.feeling, compact: lineFocused)
+                }
+                PhotoSlot(photo: draft.photo, compact: lineFocused, pickerItem: $pickerItem)
 
                 TextField(model.whim?.linePrompt ?? "One line about it", text: $draft.line, axis: .vertical)
                     .whimsType(.title2)
@@ -45,8 +67,13 @@ struct NoteSheet: View {
                 Spacer(minLength: 0)
 
                 if !lineFocused {
-                    FeelingPicker(selection: $draft.feeling) { customFeeling = true }
-                        .transition(.opacity)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("How did it make you feel?")
+                            .whimsType(.bodyMedium)
+                            .foregroundStyle(Palette.ink.opacity(0.5))
+                        FeelingPicker(selection: $draft.feeling, kind: model.whim?.kind ?? .stranger) { customFeeling = true }
+                    }
+                    .transition(.opacity)
                 }
             }
             .padding(.horizontal, Spacing.medium)
@@ -54,6 +81,8 @@ struct NoteSheet: View {
             .animation(.easeInOut(duration: 0.25), value: lineFocused)
             .navigationTitle("Add a note")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
+            .background(Color.clear)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "xmark") { dismiss() }
@@ -66,7 +95,7 @@ struct NoteSheet: View {
                 }
             }
         }
-        .presentationDragIndicator(.visible)
+        .containerBackground(.clear, for: .navigation)
         .onAppear {
             if let note = model.today?.note { draft = NoteDraft(editing: note) }
         }
@@ -84,12 +113,15 @@ struct NoteSheet: View {
                 Task {
                     await model.save(draft, choosing: audience)
                     askingAudience = false
+                    try? await Task.sleep(for: .seconds(0.35))
                     dismiss()
                 }
             }
+            // Keep the painted composer as it is behind the sheet: no dimming.
+            .presentationBackgroundInteraction(.enabled)
         }
         .sheet(isPresented: $customFeeling) {
-            CustomFeelingSheet { feeling in
+            CustomFeelingSheet(kind: model.whim?.kind ?? .stranger) { feeling in
                 draft.feeling = .custom(feeling)
             }
         }
@@ -109,11 +141,36 @@ struct NoteSheet: View {
     }
 }
 
-/// The 1:1 photo slot. Empty, it picks a photo; with a photo, the character sits in the corner.
+/// What you did, with its character wearing the feeling you pick. Comes to life once the sheet has settled.
+private struct WhimRecap: View {
+    let whim: Whim
+    let feeling: Feeling?
+    let compact: Bool
+
+    var body: some View {
+        HStack(spacing: Spacing.small) {
+            Group {
+                if let feeling {
+                    CharacterView(kind: whim.kind, wearing: feeling)
+                } else {
+                    CharacterView(kind: whim.kind, mood: .done, reveal: true, revealDelay: 0.45)
+                }
+            }
+            .frame(width: compact ? 44 : 64, height: compact ? 44 : 64)
+            Text(whim.text)
+                .whimsType(.bodyLarge)
+                .fontWeight(.medium)
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .animation(.easeInOut(duration: 0.25), value: compact)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The 1:1 photo slot. Empty, a soft tile that picks a photo.
 private struct PhotoSlot: View {
     let photo: ImageRef?
-    let kind: Kind
-    let feeling: Feeling?
     /// Smaller while typing, so the line stays above the keyboard.
     let compact: Bool
     @Binding var pickerItem: PhotosPickerItem?
@@ -125,31 +182,23 @@ private struct PhotoSlot: View {
                 if let photo {
                     RefImage(ref: photo)
                 } else {
-                    RoundedRectangle(cornerRadius: Radius.large, style: .continuous)
-                        .strokeBorder(Palette.ink.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-                    if !compact {
-                        VStack(spacing: Spacing.xSmall) {
-                            Image(systemName: "camera")
-                                .font(.system(size: 20))
-                                .accessibilityHidden(true)
+                    Palette.ink.opacity(0.045)
+                    VStack(spacing: Spacing.xSmall) {
+                        Image(systemName: "camera")
+                            .font(.system(size: compact ? 17 : 22))
+                            .accessibilityHidden(true)
+                        if !compact {
                             Text("Add a photo")
                                 .whimsType(.bodyMedium)
                         }
-                        .foregroundStyle(Palette.ink)
-                    } else {
-                        Image(systemName: "camera").foregroundStyle(Palette.ink).accessibilityHidden(true)
                     }
+                    .foregroundStyle(Palette.ink.opacity(0.6))
                 }
             }
-            .frame(width: compact ? 112 : nil, height: compact ? 112 : nil)
+            .frame(width: compact ? 96 : nil, height: compact ? 96 : nil)
             .frame(maxWidth: compact ? nil : .infinity)
             .aspectRatio(1, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: Radius.large, style: .continuous))
-            .overlay(alignment: .bottomTrailing) {
-                CharacterView(kind: kind, mood: .done, feeling: feeling?.face)
-                    .frame(width: compact ? 40 : 64, height: compact ? 40 : 64)
-                    .offset(x: compact ? 10 : 8, y: compact ? 10 : 8)
-            }
         }
         .buttonStyle(.plain)
         .photosPicker(isPresented: $picking, selection: $pickerItem, matching: .images)
@@ -158,9 +207,10 @@ private struct PhotoSlot: View {
     }
 }
 
-/// "Your own" plus the six preset feelings. Tapping the selected one clears it.
+/// "Draw one" to make your own first, then the six preset feelings. Tapping the selected one clears it.
 private struct FeelingPicker: View {
     @Binding var selection: Feeling?
+    let kind: Kind
     let onCustom: () -> Void
 
     var body: some View {
@@ -170,20 +220,20 @@ private struct FeelingPicker: View {
                     VStack(spacing: Spacing.xxSmall) {
                         ZStack {
                             if case let .custom(custom) = selection {
-                                CharacterView(kind: .stranger, feeling: custom.face, boils: false)
+                                CharacterView(kind: kind, wearing: .custom(custom), boils: false)
                             } else {
                                 Circle()
-                                    .strokeBorder(Palette.ink.opacity(0.7), style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
-                                    .padding(8)
-                                Image(systemName: "plus").font(.system(size: 15)).accessibilityHidden(true)
+                                    .fill(Palette.ink.opacity(0.06))
+                                    .padding(6)
+                                Image(systemName: "plus").font(.system(size: 18)).accessibilityHidden(true)
                             }
                         }
-                        .frame(width: 52, height: 52)
-                        Text(customName ?? "Your own")
+                        .frame(width: 68, height: 68)
+                        Text(customName ?? "Draw one")
                             .whimsType(.caption)
                             .lineLimit(1)
                     }
-                    .frame(width: 66)
+                    .frame(width: 78)
                     .opacity(isDimmed(custom: true) ? 0.4 : 1)
                 }
                 ForEach(FeelingPreset.allCases, id: \.self) { preset in
@@ -194,14 +244,14 @@ private struct FeelingPicker: View {
                         }
                     } label: {
                         VStack(spacing: Spacing.xxSmall) {
-                            CharacterView(kind: .stranger, feeling: preset, boils: isOn)
-                                .frame(width: 52, height: 52)
-                                .scaleEffect(isOn ? 1.15 : 1)
+                            CharacterView(kind: kind, feeling: preset, boils: isOn)
+                                .frame(width: 68, height: 68)
+                                .scaleEffect(isOn ? 1.12 : 1)
                             Text(preset.rawValue.capitalized)
                                 .whimsType(.caption)
                                 .fontWeight(isOn ? .medium : .regular)
                         }
-                        .frame(width: 66)
+                        .frame(width: 78)
                         .opacity(isDimmed(preset: preset) ? 0.4 : 1)
                     }
                     .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -215,6 +265,12 @@ private struct FeelingPicker: View {
         .scrollEdgeEffectStyle(.soft, for: .horizontal)
         .padding(.horizontal, -Spacing.medium)
         .contentMargins(.horizontal, Spacing.medium, for: .scrollContent)
+        // The row fades out at the trailing edge so the last feelings read as "more this way", not cut off.
+        .mask(
+            LinearGradient(stops: [
+                .init(color: .black, location: 0), .init(color: .black, location: 0.86), .init(color: .clear, location: 1)
+            ], startPoint: .leading, endPoint: .trailing)
+        )
         .padding(.bottom, Spacing.xSmall)
     }
 

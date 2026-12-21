@@ -2,51 +2,66 @@ import SwiftUI
 import WhimsData
 import WhimsUI
 
-/// Offered once, after the first done day. Whims works without an account; signing in keeps days safe
-/// and lets friends see your notes.
+/// Offered once, after the first done day. Whims works without an account; an account is what lets
+/// friends see your notes and keeps your days if you lose your phone.
 struct SignInSheet: View {
     let model: TodayModel
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: Spacing.large) {
-            CharacterView(kind: .reachOut, mood: .done)
-                .frame(width: 88, height: 88)
-                .padding(.top, Spacing.large)
-            Text("Keep your days and\nsee friends' notes")
-                .whimsType(.title2)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Palette.ink)
+            CharacterView(kind: .reachOut, mood: .done, reveal: true, revealDelay: 0.35)
+                .frame(width: 150, height: 130)
+                .padding(.top, Spacing.medium)
             VStack(spacing: Spacing.small) {
+                Text("Let friends see your notes")
+                    .whimsType(.whim)
+                    .multilineTextAlignment(.center)
+                Text("It takes one tap, and your days stay safe if you switch phones.")
+                    .whimsType(.bodyMedium)
+                    .foregroundStyle(Palette.ink.opacity(0.65))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Palette.ink)
+            VStack(spacing: 10) {
                 Button {
                     signIn(.apple)
                 } label: {
                     Label("Continue with Apple", systemImage: "apple.logo")
-                        .whimsType(.bodyLarge)
+                        .font(Allo.font(.medium, size: 18, relativeTo: .body))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                        .frame(height: 44)
                 }
                 .buttonStyle(.glassProminent)
+                .tint(Palette.ink)
                 .foregroundStyle(.white)
                 Button {
                     signIn(.google)
                 } label: {
-                    Text("Continue with Google")
-                        .whimsType(.bodyLarge)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                    HStack(spacing: 8) {
+                        Image("google_g")
+                            .resizable()
+                            .frame(width: 18, height: 18)
+                            .accessibilityHidden(true)
+                        Text("Continue with Google")
+                            .font(Allo.font(.medium, size: 18, relativeTo: .body))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
                 }
                 .buttonStyle(.glass)
+                .foregroundStyle(Palette.ink)
                 Button("Not now") { dismiss() }
                     .whimsType(.bodyMedium)
+                    .foregroundStyle(Palette.ink.opacity(0.6))
                     .padding(.top, Spacing.xxSmall)
             }
             .controlSize(.large)
-            .foregroundStyle(Palette.ink)
         }
         .padding(.horizontal, Spacing.xLarge)
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.visible)
+        .padding(.bottom, Spacing.small)
+        .fitSheet()
     }
 
     private func signIn(_ provider: SignInProvider) {

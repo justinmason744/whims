@@ -14,7 +14,7 @@ let package = Package(
         .target(
             name: "WhimsUI",
             dependencies: ["WhimsCore"],
-            resources: [.copy("Resources/Fonts"), .process("Resources/Characters.xcassets")],
+            resources: [.copy("Resources/Fonts")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
         .testTarget(

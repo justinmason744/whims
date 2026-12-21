@@ -70,8 +70,14 @@ private extension Schedule {
 
         init(_ day: File.Day) {
             kind = day.kind
-            main = Whim(id: day.main.id, text: day.main.text, kind: day.kind, linePrompt: day.main.linePrompt)
-            other = Whim(id: day.other.id, text: day.other.text, kind: day.kind, linePrompt: day.other.linePrompt)
+            main = Whim(id: day.main.id, text: day.main.text, kind: day.kind, linePrompt: day.main.linePrompt, done: day.main.done ?? "")
+            other = Whim(
+                id: day.other.id,
+                text: day.other.text,
+                kind: day.other.kind ?? day.kind,
+                linePrompt: day.other.linePrompt,
+                done: day.other.done ?? ""
+            )
         }
     }
 
@@ -80,6 +86,9 @@ private extension Schedule {
             let id: Whim.ID
             let text: String
             let linePrompt: String
+            let done: String?
+            /// The other whim's own character; the day's kind when missing.
+            let kind: Kind?
         }
 
         struct Day: Decodable {

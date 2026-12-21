@@ -8,58 +8,69 @@ struct AudienceSheet: View {
     @State private var choice: Audience = .friends
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.large) {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
             Text("Who sees this note?")
                 .whimsType(.title2)
                 .foregroundStyle(Palette.ink)
-            HStack(spacing: Spacing.small) {
-                option(.friends, title: "Friends", detail: "Friends see it once they've done today's whim too", symbol: "person.2")
-                option(.onlyMe, title: "Only me", detail: "It stays in your calendar", symbol: "lock")
-            }
+                .padding(.bottom, 4)
+            option(
+                .friends,
+                title: "Friends",
+                detail: "They see it once they've done today's whim too. No peeking.",
+                symbol: "person.2.fill"
+            )
+            option(.onlyMe, title: "Only me", detail: "Tucked away in your calendar, just for you.", symbol: "lock.fill")
             Button {
                 onSave(choice)
             } label: {
                 Text("Save note")
-                    .whimsType(.bodyLarge)
+                    .font(Allo.font(.medium, size: 18, relativeTo: .body))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    .frame(height: 44)
             }
             .buttonStyle(.glassProminent)
+            .tint(Palette.ink)
             .foregroundStyle(.white)
             .controlSize(.large)
-            Text("You can change this later in Settings.")
-                .whimsType(.caption)
-                .foregroundStyle(Palette.inkSecondary)
-                .frame(maxWidth: .infinity)
+            .padding(.top, 4)
         }
-        .padding(Spacing.xLarge)
-        .presentationDetents([.height(380)])
-        .presentationDragIndicator(.visible)
+        .padding(.horizontal, Spacing.xLarge)
+        .padding(.top, Spacing.large)
+        .padding(.bottom, Spacing.small)
+        .fitSheet()
         .sensoryFeedback(.selection, trigger: choice)
     }
 
     private func option(_ audience: Audience, title: String, detail: String, symbol: String) -> some View {
         let isOn = choice == audience
         return Button {
-            choice = audience
+            withAnimation(.easeInOut(duration: 0.2)) { choice = audience }
         } label: {
-            VStack(alignment: .leading, spacing: Spacing.xSmall) {
+            HStack(spacing: Spacing.small) {
                 Image(systemName: symbol)
+                    .font(.system(size: 17))
+                    .frame(width: 28)
                     .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).whimsType(.bodyLarge).fontWeight(.medium)
+                    Text(detail)
+                        .whimsType(.caption)
+                        .foregroundStyle(Palette.ink.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer(minLength: 0)
-                Text(title).whimsType(.bodyLarge).fontWeight(.medium)
-                Text(detail)
-                    .whimsType(.caption)
-                    .foregroundStyle(Palette.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(Palette.ink)
-            .frame(maxWidth: .infinity, minHeight: 130, alignment: .topLeading)
-            .padding(Spacing.medium)
-            .background(.white.opacity(isOn ? 0.95 : 0.6), in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous))
+            .padding(.horizontal, Spacing.medium)
+            .padding(.vertical, 14)
+            // The outline alone marks the choice: no radio circles.
+            .background(
+                Color.white.opacity(isOn ? 0.8 : 0.35),
+                in: RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
+            )
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.medium, style: .continuous)
-                    .strokeBorder(Palette.ink, lineWidth: isOn ? 2 : 0)
+                    .strokeBorder(Palette.ink.opacity(isOn ? 0.9 : 0), lineWidth: 1.5)
             }
         }
         .buttonStyle(.plain)

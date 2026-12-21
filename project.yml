@@ -60,6 +60,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Whims.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Whims"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  WhimsFlowTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - WhimsFlowTests
+    dependencies:
+      - target: Whims
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.justinmason.whims.flowtests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Whims
 schemes:
   Whims:
     build:
@@ -72,6 +84,7 @@ schemes:
       gather_coverage_data: false
       targets:
         - WhimsTests
+        - WhimsFlowTests
         - package: WhimsUI/WhimsUITests
         - package: WhimsData/WhimsDataTests
     archive:

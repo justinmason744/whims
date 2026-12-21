@@ -2,7 +2,7 @@ Copyright 2026 Josh Puckett (https://joshpuckett.me). Portions Copyright (c) 201
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
 
-(The copyright line and the notice above are taken from name IDs 0 and 13 of Allo-Regular.otf and Allo-Medium.otf. The full license text follows.)
+(The copyright line and the notice above are taken from name IDs 0 and 13 of Allo. The bundled AlloWhims*.ttf files are Modified Versions: static instances of AlloVariable at Roundness 25, weights 370 and 460, Text and Display optical sizes. The full license text follows.)
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

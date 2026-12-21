@@ -60,7 +60,7 @@ A permission slip: small brave things, done together, that you'd never do on you
 
 ## Core Loop (decided 2026-12-20)
 
-- One shared whim a day, plus one swap to a backup of the same kind. No points, no leaderboards, no punishing streaks.
+- One shared whim a day, plus one swap to a backup whim with its own character. No points, no leaderboards, no punishing streaks.
 - No join step. You do it, then post it: a photo or an auto-made card, plus one line. The post replaces the journal.
 - No ratings, sliders or calibration stats after posting (rejected: no immediate value). The payoff is the character reacting, the card, and friends' posts.
 - The post becomes one card with two destinations: sent to the person it was for (Messages, or shown or QR'd in person for strangers), and shared to stories or X. Card carries a small "get your own whim" footer.

@@ -1,100 +1,173 @@
 import SwiftUI
 import WhimsCore
 
-/// A whim's character: one per kind, with its own face, painted in watercolor.
+/// A whim's character, drawn live: wobbly hand-inked lines over real watercolor.
 ///
-/// The line boils (Squigglevision): every few frames the drawing shifts by a hair, so it feels
-/// hand-drawn and alive. Boil stops with Reduce Motion.
+/// The line boils (Squigglevision): three redraws a second from three seeds, so it feels
+/// hand-drawn and alive without being busy. With `reveal`, the character comes to life when it
+/// appears: paint, then the outline draws itself, then the face, then arms. Reduce Motion
+/// stops the boil and shows the character at once.
 public struct CharacterView: View {
     public enum Mood: String, Sendable {
         case waiting, holding, done
-    }
 
-    let kind: Kind
-    let mood: Mood
-    let feeling: FeelingPreset?
-    let boils: Bool
-    let grey: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// - Parameters:
-    ///   - feeling: Shows the feeling's face instead of the kind's own (used on notes and the picker).
-    ///   - grey: A faded, unpainted version, for "before" states in onboarding.
-    public init(kind: Kind, mood: Mood = .waiting, feeling: FeelingPreset? = nil, boils: Bool = true, grey: Bool = false) {
-        self.kind = kind
-        self.mood = mood
-        self.feeling = feeling
-        self.boils = boils
-        self.grey = grey
-    }
-
-    public var body: some View {
-        let image = Image(assetName, bundle: .module)
-            .resizable()
-            .interpolation(.high)
-            .scaledToFit()
-            .saturation(grey ? 0 : 1)
-            .opacity(grey ? 0.45 : 1)
-            .accessibilityHidden(true)
-
-        if boils, !reduceMotion {
-            TimelineView(.periodic(from: .now, by: 1.0 / 8)) { context in
-                let frame = Int(context.date.timeIntervalSinceReferenceDate * 8) % 3
-                image.modifier(Boil(frame: frame))
+        var character: CharacterMood {
+            switch self {
+            case .waiting: .waiting
+            case .holding: .holding
+            case .done: .done
             }
-        } else {
-            image
         }
     }
 
-    var assetName: String {
-        if let feeling { return "stranger-feeling-\(feeling.rawValue)" }
-        return "\(kind.assetPrefix)-\(mood.rawValue)"
+    let spec: CharacterSpec
+    let boils: Bool
+    let reveal: Bool
+    let revealDelay: Double
+    let style: InkStyle
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var revealStart: Date?
+    @State private var revealing = false
+
+    /// How long coming to life takes. Slow on purpose: it is the moment people watch.
+    public static let revealDuration: Double = 1.6
+
+    /// - Parameters:
+    ///   - feeling: Shows the feeling's face and paint instead of the kind's own.
+    ///   - grey: A faded version, for "before" states in onboarding.
+    ///   - painted: Off draws the line only, for characters standing in their own pool of paint.
+    ///   - reveal: Plays come-to-life when the view appears (and when its identity changes).
+    public init(
+        kind: Kind,
+        mood: Mood = .waiting,
+        feeling: FeelingPreset? = nil,
+        boils: Bool = true,
+        grey: Bool = false,
+        painted: Bool = true,
+        reveal: Bool = false,
+        revealDelay: Double = 0
+    ) {
+        var spec = CharacterSpec(
+            body: BodyShape(kind),
+            face: feeling.map { .expression(Expression($0)) } ?? .own,
+            mood: mood.character,
+            paint: feeling.map { Palette.ramp(for: $0) } ?? Palette.ramp(for: kind),
+            paintAngle: feeling.map(\.paintAngle) ?? kind.paintAngle
+        )
+        if grey {
+            spec.paint = Palette.greyPaint
+            spec.line = Palette.greyLine
+        }
+        if !painted { spec.paint = nil }
+        self.init(spec: spec, boils: boils, reveal: reveal, revealDelay: revealDelay)
     }
-}
 
-/// Three slightly different "redraws" of the same drawing.
-private struct Boil: ViewModifier {
-    let frame: Int
-
-    private struct Redraw {
-        let shift: CGSize
-        let angle: Double
-        let stretch: CGFloat
+    public init(spec: CharacterSpec, boils: Bool = true, reveal: Bool = false, revealDelay: Double = 0, style: InkStyle = .standard) {
+        self.spec = spec
+        self.boils = boils
+        self.reveal = reveal
+        self.revealDelay = revealDelay
+        self.style = style
     }
 
-    private static let redraws = [
-        Redraw(shift: .zero, angle: 0, stretch: 1),
-        Redraw(shift: CGSize(width: 0.6, height: -0.4), angle: 0.7, stretch: 1.006),
-        Redraw(shift: CGSize(width: -0.5, height: 0.5), angle: -0.6, stretch: 0.995)
-    ]
+    public var body: some View {
+        let animating = reveal && !reduceMotion
+        TimelineView(.animation(
+            minimumInterval: isRevealing ? nil : 1.0 / 3,
+            paused: reduceMotion || (!boils && !isRevealing)
+        )) { timeline in
+            Canvas { context, size in
+                let now = timeline.date
+                let drawing = animating && progress(at: now) < 1
+                // While it draws in, the line holds still so the stroke glides at full frame rate;
+                // the low-fps boil starts once it is drawn.
+                let time = drawing ? (revealStart ?? now).timeIntervalSinceReferenceDate : now.timeIntervalSinceReferenceDate
+                let side = min(size.width, size.height)
+                CharacterRenderer.draw(
+                    spec,
+                    in: context,
+                    center: CGPoint(x: size.width / 2, y: size.height / 2),
+                    size: side * 0.62,
+                    time: (time * 3).rounded(.down) / 3,
+                    boil: boils && !reduceMotion && !drawing ? Int(time * 3) % 3 : 0,
+                    reveal: animating ? progress(at: now) : 1,
+                    style: style,
+                    moving: boils && !reduceMotion && !drawing
+                )
+            }
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            if animating { start(after: revealDelay) }
+        }
+        .onChange(of: spec) {
+            if animating { start(after: 0) }
+        }
+        // Turning `reveal` on later (say, when scrolled into view) plays it then.
+        .onChange(of: reveal) { _, isOn in
+            if isOn, !reduceMotion { start(after: revealDelay) }
+        }
+        .task(id: revealStart) {
+            guard let revealStart else { return }
+            try? await Task.sleep(for: .seconds(max(0, revealStart.timeIntervalSinceNow) + Self.revealDuration))
+            revealing = false
+        }
+    }
 
-    func body(content: Content) -> some View {
-        let redraw = Self.redraws[frame]
-        content
-            .scaleEffect(x: redraw.stretch, y: 2 - redraw.stretch)
-            .rotationEffect(.degrees(redraw.angle))
-            .offset(redraw.shift)
+    private func start(after delay: Double) {
+        revealStart = Date.now.addingTimeInterval(delay)
+        revealing = true
+    }
+
+    private var isRevealing: Bool {
+        reveal && !reduceMotion && (revealing || revealStart == nil)
+    }
+
+    private func progress(at date: Date) -> Double {
+        guard let revealStart else { return 0 }
+        return min(1, max(0, date.timeIntervalSince(revealStart) / Self.revealDuration))
     }
 }
 
 extension Kind {
-    var assetPrefix: String {
+    /// The angle the paint is laid at, from the board palette.
+    var paintAngle: CGFloat {
         switch self {
-        case .reachOut: "reach"
-        case .sayIt: "say"
-        case .stranger: "stranger"
-        case .share: "share"
-        case .wander: "wander"
+        case .reachOut: 0.6
+        case .sayIt: 1.5
+        case .stranger: -1.1
+        case .share: 0.3
+        case .wander: 2.0
+        }
+    }
+}
+
+extension FeelingPreset {
+    var paintAngle: CGFloat {
+        switch self {
+        case .brave: 0.8
+        case .giddy: -1.6
+        case .lucky: 1.9
+        case .proud: 2.4
+        case .awkward: -0.4
+        case .relieved: 0.5
         }
     }
 }
 
 #Preview {
-    HStack {
-        ForEach(Kind.allCases, id: \.self) { kind in
-            CharacterView(kind: kind).frame(width: 64, height: 64)
+    VStack {
+        HStack {
+            ForEach(Kind.allCases, id: \.self) { kind in
+                CharacterView(kind: kind, reveal: true).frame(width: 80, height: 80)
+            }
+        }
+        HStack {
+            ForEach(Kind.allCases, id: \.self) { kind in
+                CharacterView(kind: kind, mood: .done).frame(width: 80, height: 80)
+            }
         }
     }
+    .background(Ground())
 }

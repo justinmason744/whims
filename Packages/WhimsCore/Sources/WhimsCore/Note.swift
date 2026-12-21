@@ -78,6 +78,11 @@ public struct Note: Identifiable, Hashable, Codable, Sendable {
     public var photo: ImageRef? {
         if case let .photo(ref) = media { ref } else { nil }
     }
+
+    /// A photo or some words: something worth showing as a post, not just a feeling.
+    public var hasContent: Bool {
+        photo != nil || !(line ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 }
 
 /// What the note sheet edits: photo, line, feeling, and an optional per-note audience.
