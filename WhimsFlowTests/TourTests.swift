@@ -117,7 +117,11 @@ final class TourTests: XCTestCase {
         hold.press(forDuration: 2.2)
         _ = app.navigationBars["Add a note"].waitForExistence(timeout: 6)
         Thread.sleep(forTimeInterval: 1)
-        app.buttons["Something else"].firstMatch.tap()
+        let custom = app.buttons["Something else"].firstMatch
+        app.buttons["Proud"].firstMatch.swipeLeft(velocity: .fast)
+        app.buttons["Awkward"].firstMatch.swipeLeft(velocity: .fast)
+        Thread.sleep(forTimeInterval: 1)
+        custom.tap()
         _ = app.navigationBars["Draw a feeling"].waitForExistence(timeout: 4)
         shot("20-custom-face", after: 1.5)
         app.buttons["Draw your own face"].tap()
