@@ -22,6 +22,10 @@ struct YouView: View {
     /// Missed days start counting from your first done day.
     private var firstDay: WhimDay { marks.keys.min() ?? today }
 
+    private func missedKind(on day: WhimDay) -> Kind? {
+        day >= firstDay ? services.schedule.dailyWhims(for: day).main.kind : nil
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
@@ -32,7 +36,7 @@ struct YouView: View {
                     }
                     MonthCalendar(
                         month: $month, today: today, marks: marks,
-                        missedKind: { day in day >= firstDay ? services.schedule.dailyWhims(for: day).main.kind : nil }
+                        missedKind: missedKind(on:)
                     ) { path.append(.day($0)) }
                 }
                 .padding(.horizontal, Spacing.medium)
