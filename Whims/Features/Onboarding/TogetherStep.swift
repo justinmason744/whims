@@ -166,6 +166,7 @@ private struct NotePhoto: View {
     var body: some View {
         Image(note.photo)
             .resizable()
+            .accessibilityHidden(true)
             .scaledToFill()
             .frame(width: size.width, height: size.height)
             .overlay(alignment: .bottom) {
@@ -207,8 +208,8 @@ private struct Postcards: View {
     /// A: one big square note at a time, crossfading through the day's notes.
     private var hero: some View {
         let period = 3.2
-        let t = max(0, elapsed - 1.7)
-        let index = Int(t / period) % PostNote.all.count
+        let shown = max(0, elapsed - 1.7)
+        let index = Int(shown / period) % PostNote.all.count
         return ZStack {
             ForEach(Array(PostNote.all.enumerated()), id: \.offset) { i, note in
                 NotePhoto(note: note, size: CGSize(width: 236, height: 236), textSize: 17)
@@ -257,6 +258,7 @@ private struct Postcards: View {
                         let i = row * 3 + col
                         Image(PostNote.all[i % PostNote.all.count].photo)
                             .resizable()
+                            .accessibilityHidden(true)
                             .scaledToFill()
                             .frame(width: 100, height: 100)
                             .saturation(i == lit ? 1 : 0.35)

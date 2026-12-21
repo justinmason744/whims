@@ -82,7 +82,7 @@ struct CustomFeelingSheet: View {
             }
             .scrollDisabled(drawing && part == .face)
             .background(Ground())
-            .navigationTitle("Your own feeling")
+            .navigationTitle("Draw a feeling")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
